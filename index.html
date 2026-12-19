@@ -148,6 +148,8 @@ header nav{display:flex;gap:6px}
 .pri:disabled{background:var(--line);color:var(--mute)}
 .sec{background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:6px 14px;font-weight:800}
 .sec.sel{border-color:var(--sand);background:#1d5562}
+.shint{cursor:pointer}.shint>circle:first-child{fill:#0a1a3acc;stroke:#6ee9ff;stroke-width:2.5;animation:shp 1.6s ease-in-out infinite}.shint .hit{fill:transparent;stroke:none}
+@keyframes shp{50%{stroke-width:5;stroke-opacity:.5}}@media (prefers-reduced-motion:reduce){.shint>circle:first-child{animation:none}}
 .ng h3{margin:18px 0 8px}.ng h3:first-child{margin-top:4px}
 .seg{display:flex;gap:4px;background:#0a1a3a;border:1px solid var(--line);border-radius:12px;padding:4px}
 .seg button{flex:1;min-height:40px;border-radius:9px;background:none;border:0;color:var(--mute);font-weight:800;padding:4px 8px}
@@ -293,7 +295,7 @@ header nav{display:flex;gap:6px}
  <ul>
   <li>Choose it under <b>New game → Expansion</b>. The map is a home cluster plus several small outer clusters separated by open space. <b>First to 12 points wins.</b></li>
   <li><b>Hauler</b> (1 starwood, 1 iridium): built on an edge that borders open space. Haulers chain from your buildings or other haulers; lanes and haulers only join through your own building. Both count toward Longest lane. 15 each.</li>
-  <li>Outposts can be built at the end of your haulers, so they carry you to new clusters. Setup happens on the home cluster only.</li>
+  <li><b>Getting to an outer cluster:</b> (1) have an outpost or colony on the edge of open space (setup spots there show an anchor badge), or build lanes to the edge and put an outpost there; (2) chain haulers from it across open space; (3) build an outpost at the end of the chain on the outer cluster. Setup happens on the home cluster only.</li>
   <li><b>Frontier beacon:</b> your first outpost on each outer cluster is worth +1 point.</li>
   <li><b>Nebula</b> sectors pay whatever resource you hold the least of.</li>
   <li>The raider may also be sent into open space: no haulers can be built on its edges, and you steal from a player with a hauler there.</li>
@@ -585,6 +587,7 @@ function canShip(i,e){
 }
 const shipsFor=i=>G.rim?E.map((_,e)=>e).filter(e=>canShip(i,e)):[];
 function placeShip(i,e){G.ships[e]=i;P(i).pieces.ship--}
+function shipNudge(i,e){const fr=P(i).fr||[];if([E[e].a,E[e].b].some(v=>free(v)&&V[v].h.some(h=>G.tiles[h].c>0&&!fr.includes(G.tiles[h].c))))toast('Landfall! Build an outpost here for a frontier beacon (+1)');else toast('Hauler launched. Keep the chain going toward an outer cluster.')}
 const tileName=t=>t.t==='dunes'?'the black hole':t.t==='void'?'open space':t.t==='neb'?t.n+' nebula':t.n+' '+RN[t.t].toLowerCase();
 function canRoad(i,e){
  if(G.edges[e]!=null||!laneE(e)||(G.ships&&G.ships[e]!=null))return false;
@@ -926,6 +929,7 @@ $('bank').onclick=()=>{bankOpen=!bankOpen;render()};
 async function onTarget(k,x){
  if(!myTurn()||$('sheet-bg').hidden===false)return;
  const i=G.cur,p=P(i);
+ if(k==='sh'){if(G.phase==='main'&&!G.mode&&canShip(i,x)&&afford(p,'ship')){G.mode='ship';pick={k:'e',i:x};render()}return}
  if(k!=='h'&&!(pick&&pick.k===k&&pick.i===x)){pick={k,i:x};render();return}
  pick=null;
  if(k==='v'){
@@ -936,7 +940,7 @@ async function onTarget(k,x){
  }else if(k==='e'){
   if(G.mode==='setupRoad'){setupRoad(i,x);return}
   if(G.mode==='road'&&canRoad(i,x)&&afford(p,'road')){pay(i,'road');placeRoad(i,x);log(`${nm(i)} opened a lane`,i);G.mode=null}
-  else if(G.mode==='ship'&&canShip(i,x)&&afford(p,'ship')){pay(i,'ship');placeShip(i,x);log(`${nm(i)} launched a hauler`,i);G.mode=null}
+  else if(G.mode==='ship'&&canShip(i,x)&&afford(p,'ship')){pay(i,'ship');placeShip(i,x);log(`${nm(i)} launched a hauler`,i);G.mode=null;shipNudge(i,x)}
   else if(G.mode==='freeRoad'&&((p.pieces.road>0&&canRoad(i,x))||canShip(i,x))){if(p.pieces.road>0&&canRoad(i,x)){placeRoad(i,x);log(`${nm(i)} opened a free lane`,i)}else{placeShip(i,x);log(`${nm(i)} launched a free hauler`,i)}G.freeRoads--;if(G.freeRoads<=0||!targets().e.length)G.mode=null}
   else return;
  }else if(k==='h'){
@@ -974,11 +978,23 @@ function buildMode(m){
 }
 $('a-build').onclick=()=>{if(!myTurn()||G.phase!=='main')return;if(G.mode&&G.mode!=='freeRoad'){pick=null;G.mode=null;render();return}if(!G.mode)openBuild()};
 $('b-log').onclick=()=>sheet(`${X}<h2>Log</h2>${G.log.slice().reverse().map(l=>`<div class="logl">${l.i>=0?`<i class="dot" style="display:inline-block;margin-right:6px;--c:${PCOL[P(l.i).col]}"></i>`:''}${esc(l.m)}</div>`).join('')}`,()=>{});
+const coastV=v=>V[v].h.length<3||V[v].h.some(isVoid);
+function whyNot(i,k){
+ const p=P(i);
+ if(k==='charter')return 'The tech deck is empty.';
+ if(k==='road')return p.pieces.road?'No open edge next to your lanes or buildings.':'All 15 lanes are built.';
+ if(k==='town')return p.pieces.town?'You have no outposts to upgrade.':'All 4 colonies are built.';
+ if(k==='village')return p.pieces.village?`No open junction yet. Extend a lane${G.rim?' or hauler':''} so it ends at least 2 edges from every building.`:'All 5 outposts are built. Upgrading one to a colony frees it up.';
+ if(k==='ship'){if(!p.pieces.ship)return 'All 15 haulers are built.';
+  const launch=G.verts.some((b,v)=>b.o===i&&coastV(v))||G.ships.some(o=>o===i);
+  return launch?'The raider is blocking your hauler routes. Move it with a 7 or an Escort.':'Haulers launch from your outpost or colony on the edge of open space. Build lanes to the edge of your cluster, put an outpost there, then launch.'}
+ return 'Not possible right now.';
+}
 function openBuild(){
  const i=G.cur,p=P(i);
  const opts=[['road','Lane','Joins your network. 5+ in a row earns Longest lane.',p.pieces.road>0&&roadsFor(i).length],['village','Outpost','1 point. Collects from every sector it touches.',p.pieces.village>0&&spots(i).length],['town','Colony','Upgrade an outpost: 2 points, double harvest.',p.pieces.town>0&&myVillages(i).length],['charter','Tech card','A hidden card: escort, progress or relic.',G.deck.length>0],...(G.rim?[['ship','Hauler','Crosses open space to outer clusters. Counts toward Longest lane.',p.pieces.ship>0&&shipsFor(i).length]]:[])];
  const cost=k=>Object.entries(COST[k]).flatMap(([r,n])=>[...Array(n)].map((_,x)=>`<svg class="${p.hand[r]>x?'':'no'}"><use href="#i-${r}"/></svg>`)).join('');
- sheet(`${X}<h2>Build</h2><p>Outlined grey icons are cards you still need.</p>${opts.map(([k,n,d,ok])=>{const a=afford(p,k),can=ok&&a;return `<button class="bopt" data-a="b" data-r="${k}" ${can?'':'disabled'}><b>${n}</b><span class="cost">${cost(k)}</span><small>${can?d:!a?'Missing '+missing(p.hand,k)+' card'+(missing(p.hand,k)>1?'s':'')+'. '+d:(k==='charter'?'The tech deck is empty.':'No legal spot or pieces left.')}</small></button>`}).join('')}`,
+ sheet(`${X}<h2>Build</h2><p>Outlined grey icons are cards you still need.</p>${opts.map(([k,n,d,ok])=>{const a=afford(p,k),can=ok&&a;return `<button class="bopt" data-a="b" data-r="${k}" ${can?'':'disabled'}><b>${n}</b><span class="cost">${cost(k)}</span><small>${can?d:!ok?whyNot(i,k):'Missing '+missing(p.hand,k)+' card'+(missing(p.hand,k)>1?'s':'')+'. '+d}</small></button>`}).join('')}`,
  (a,k)=>{closeSheet();if(k==='charter'){if(afford(p,'charter')&&G.deck.length){buyCharter(i);render();checkWin()}}else buildMode(k)});
 }
 $('a-main').onclick=()=>{
@@ -1259,13 +1275,15 @@ function renderBoard(){
   s+=`<g class="${np&&prevB.e[e]!==o?'pop':''}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${PCOL[P(o).col]==='#f5f5f5'?'#3a4356':shade(PCOL[P(o).col],-.55)}" stroke-width="16" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${shade(PCOL[P(o).col],-.15)}" stroke-width="10" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${shade(PCOL[P(o).col],.3)}" stroke-width="4" stroke-linecap="round" transform="translate(-1.2 -1.6)"/></g>`});
  (G.ships||[]).forEach((o,e)=>{if(o==null)return;const a=V[E[e].a],b=V[E[e].b],c=PCOL[P(o).col],dk=c==='#f5f5f5'?'#3a4356':shade(c,-.55),mx=(a.x+b.x)/2,my=(a.y+b.y)/2,ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
   s+=`<g class="${np&&prevB.s&&prevB.s[e]!==o?'pop':''}"><line x1="${a.x+(b.x-a.x)*.12}" y1="${a.y+(b.y-a.y)*.12}" x2="${b.x+(a.x-b.x)*.12}" y2="${b.y+(a.y-b.y)*.12}" stroke="${shade(c,-.1)}" stroke-width="5" stroke-dasharray="1 9" stroke-linecap="round"/><g transform="translate(${mx} ${my}) rotate(${ang})"><path d="M-18,-8 L12,-8 L21,0 L12,8 L-18,8 L-13,0Z" fill="url(#pc${P(o).col})" stroke="${dk}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="5" cy="0" r="3" fill="#13203a" opacity=".7"/></g></g>`});
+ if(G.rim&&myTurn()&&G.phase==='main'&&!G.mode&&afford(P(G.cur),'ship'))shipsFor(G.cur).forEach(e=>{const a=V[E[e].a],b=V[E[e].b],m=emid(e),ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+  s+=`<g class="shint" data-k="sh" data-i="${e}" transform="translate(${m.x} ${m.y})"><circle r="17"/><g transform="rotate(${ang}) scale(.62)"><path d="M-18,-8 L12,-8 L21,0 L12,8 L-18,8 L-13,0Z" fill="#6ee9ff" stroke="#0a1a3a" stroke-width="2.5" stroke-linejoin="round"/></g><circle class="hit" r="22"/></g>`});
  tg.e.forEach(e=>{const a=V[E[e].a],b=V[E[e].b],k=.2,x1=a.x+(b.x-a.x)*k,y1=a.y+(b.y-a.y)*k,x2=b.x+(a.x-b.x)*k,y2=b.y+(a.y-b.y)*k;
   const mx=(x1+x2)/2,my=(y1+y2)/2;s+=`<g class="tgtg"><line class="tgte" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle class="tgtb" cx="${mx}" cy="${my}" r="17"/><ellipse class="tgts" cx="${mx-5}" cy="${my-7}" rx="5.5" ry="3.2" transform="rotate(-25 ${mx-5} ${my-7})"/></g><line class="hit" data-k="e" data-i="${e}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="26"/>`});
  G.verts.forEach((b,v)=>{if(b.o==null)return;const{x,y}=V[v],c=PCOL[P(b.o).col];
   const me=b.o===viewer();s+=`<g class="${np&&prevB.v[v]!==b.o*3+b.k?'pop':''}"><g transform="translate(${x} ${y}) scale(1.6) translate(${-x} ${-y})"><ellipse cx="${x+1}" cy="${y+(b.k===1?9:12)}" rx="${b.k===1?12:17}" ry="3.5" fill="#0006"/>`+(b.k===1?`<path d="M${x-11},${y+9} V${y-2} L${x},${y-13} L${x+11},${y-2} V${y+9}Z" fill="url(#pc${P(b.o).col})" stroke="${c==='#f5f5f5'?'#3a4356':shade(c,-.55)}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="${x}" cy="${y+1}" r="3" fill="#13203a" opacity=".75"/>`
    :`<path d="M${x-16},${y+11} V${y+4} A8,8 0 0 1 ${x-2},${y+1} V${y-14} H${x+5} V${y-1} A9,9 0 0 1 ${x+16},${y+4} V${y+11}Z" fill="url(#pc${P(b.o).col})" stroke="${c==='#f5f5f5'?'#3a4356':shade(c,-.55)}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="${x+1.5}" cy="${y-16}" r="3" fill="#fff"/>`)+'</g></g>'});
  if(pick&&G.mode){const c=PCOL[P(G.cur).col];if(pick.k==='v'){const{x,y}=V[pick.i];s+=`<circle cx="${x}" cy="${y}" r="16" fill="none" stroke="#fff" stroke-width="2"/><circle class="ghost" cx="${x}" cy="${y}" r="11" fill="${c}"/>`}else{const a=V[E[pick.i].a],b=V[E[pick.i].b];s+=`<line class="ghost" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width="9" stroke-linecap="round"/>`}}
- tg.v.forEach(v=>{const{x,y}=V[v];s+=`<g class="tgtv" pointer-events="none"><circle class="tgtr" cx="${x}" cy="${y}" r="12"/><circle class="tgt" cx="${x}" cy="${y}" r="19"/><ellipse class="tgts" cx="${x-6}" cy="${y-8}" rx="6" ry="3.5" transform="rotate(-25 ${x-6} ${y-8})"/>${HINTS&&(()=>{const pv=V[v].h.reduce((a,h)=>a+pips(G.tiles[h].n),0);return `<text class="spv${pv>=10?' hi':pv<=5?' lo':''}" x="${x}" y="${y+5}">${pv}</text>`})()||''}</g><circle class="hit" data-k="v" data-i="${v}" cx="${x}" cy="${y}" r="22"/>`});
+ tg.v.forEach(v=>{const{x,y}=V[v];if(G.rim&&coastV(v))s+=`<g pointer-events="none" transform="translate(${x+15} ${y-22})"><circle r="10" fill="#0a1a3a" stroke="#6ee9ff" stroke-width="2"/><path d="M0 -5v10M-4 -2h8M-5 2a5 5 0 0 0 10 0" stroke="#6ee9ff" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>`;s+=`<g class="tgtv" pointer-events="none"><circle class="tgtr" cx="${x}" cy="${y}" r="12"/><circle class="tgt" cx="${x}" cy="${y}" r="19"/><ellipse class="tgts" cx="${x-6}" cy="${y-8}" rx="6" ry="3.5" transform="rotate(-25 ${x-6} ${y-8})"/>${HINTS&&(()=>{const pv=V[v].h.reduce((a,h)=>a+pips(G.tiles[h].n),0);return `<text class="spv${pv>=10?' hi':pv<=5?' lo':''}" x="${x}" y="${y+5}">${pv}</text>`})()||''}</g><circle class="hit" data-k="v" data-i="${v}" cx="${x}" cy="${y}" r="22"/>`});
  $('layer').innerHTML=s+rs;
  if(np&&lastRob!=null&&lastRob!==G.robber&&!calm()){const a=H[lastRob];$('raider').animate([{transform:`translate(${a.x-r.x}px,${a.y-r.y}px)`},{transform:'none'}],{duration:650,easing:'cubic-bezier(.4,0,.2,1)'})}
  lastRob=G.robber;prevB={id:G.id,e:G.edges.slice(),s:(G.ships||[]).slice(),v:G.verts.map(b=>b.o==null?null:b.o*3+b.k)};
@@ -1313,13 +1331,13 @@ function statusText(){
  if(!myTurn())return G.phase==='discard'?['Waiting for discards…','A 7 was rolled.']:[`${n} is ${G.phase==='setup'?'choosing a spot':'taking their turn'}…`,`${sty(i).n}${sty(i).d?': '+sty(i).d:''}.`];
  const who=n==='You'?'':n+': ',buy=['road','village','town','charter',...(G.rim?['ship']:[])].filter(c=>afford(p,c)).map(c=>({road:'Lane',village:'Outpost',town:'Colony',charter:'Tech',ship:'Hauler'})[c]);
  switch(G.mode){
-  case 'setupVillage':return [who+`Place your ${G.setupIdx<G.n?'first':'second'} outpost`,G.setupIdx<G.n?(HINTS?'The number on each bubble is how often it pays. Green (10+) is great. Mix resources.':'Junctions touching 6s and 8s pay out most. Aim for a mix of resources.'):(HINTS?'Pick a spot touching 3 sectors with a big number: it pays a card from each, right away.':'This one pays a card from every sector it touches, right away.')];
+  case 'setupVillage':return [who+`Place your ${G.setupIdx<G.n?'first':'second'} outpost`,G.rim&&G.setupIdx>=G.n?'Tip: a junction on the edge of open space (anchor badge) lets you launch haulers to the outer clusters right away.':G.setupIdx<G.n?(HINTS?'The number on each bubble is how often it pays. Green (10+) is great. Mix resources.':'Junctions touching 6s and 8s pay out most. Aim for a mix of resources.'):(HINTS?'Pick a spot touching 3 sectors with a big number: it pays a card from each, right away.':'This one pays a card from every sector it touches, right away.')];
   case 'setupRoad':return [who+'Add a lane touching it','Point it toward a station or a good open junction.'];
   case 'road':return ['Open a lane','Tap a glowing edge, then Confirm.'];
   case 'freeRoad':return [`Lane crew: ${G.freeRoads} free lane${G.freeRoads>1?'s':''}`,'Tap a glowing edge, then Confirm.'];
   case 'village':return ['Build an outpost','Tap a glowing junction, then Confirm.'];
   case 'town':return ['Found a colony','Tap one of your outposts, then Confirm.'];
-  case 'ship':return ['Launch a hauler','Tap a glowing edge along open space, then Confirm.'];
+  case 'ship':return ['Launch a hauler','Each hauler must touch your coastal building or the end of your last hauler. Tap a glowing edge, then Confirm.'];
   case 'robber':return ['Move the raider','Tap a sector touching a rival. It stops producing until the raider leaves.'];
  }
  if(G.phase==='roll')return [who+'Roll the dice',hsize(p)>7?'You hold more than 7 cards: a 7 would cost you half.':'Or launch an Escort first to chase off the raider.'];
