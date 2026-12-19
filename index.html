@@ -982,6 +982,7 @@ async function onTarget(k,x){
  if(!myTurn()||$('sheet-bg').hidden===false)return;
  const i=G.cur,p=P(i);
  if(k==='sc'){const sc=G.scouts[x];if(sc&&sc.o===i&&G.phase==='main'&&(!G.mode||G.mode==='move')){if(sc.m>0){G.mode='move';G.selScout=x;pick=null;render()}else toast('This scout has no moves left this turn')}return}
+ if(k==='sch'){if(G.phase==='main'&&!G.mode&&scoutSpots(i).includes(x)&&afford(p,'scout')){G.mode='scout';pick={k:'e',i:x};render()}return}
  if(k==='sh'){if(G.phase==='main'&&!G.mode&&canShip(i,x)&&afford(p,'ship')){G.mode='ship';pick={k:'e',i:x};render()}return}
  if(k!=='h'&&!(pick&&pick.k===k&&pick.i===x)){pick={k,i:x};render();return}
  pick=null;
@@ -1336,6 +1337,7 @@ function renderBoard(){
   s+=`<g class="${np&&prevB.e[e]!==o?'pop':''}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${PCOL[P(o).col]==='#f5f5f5'?'#3a4356':shade(PCOL[P(o).col],-.55)}" stroke-width="16" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${shade(PCOL[P(o).col],-.15)}" stroke-width="10" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${shade(PCOL[P(o).col],.3)}" stroke-width="4" stroke-linecap="round" transform="translate(-1.2 -1.6)"/></g>`});
  (G.ships||[]).forEach((o,e)=>{if(o==null)return;const a=V[E[e].a],b=V[E[e].b],c=PCOL[P(o).col],dk=c==='#f5f5f5'?'#3a4356':shade(c,-.55),mx=(a.x+b.x)/2,my=(a.y+b.y)/2,ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
   s+=`<g class="${np&&prevB.s&&prevB.s[e]!==o?'pop':''}"><line x1="${a.x+(b.x-a.x)*.12}" y1="${a.y+(b.y-a.y)*.12}" x2="${b.x+(a.x-b.x)*.12}" y2="${b.y+(a.y-b.y)*.12}" stroke="${shade(c,-.1)}" stroke-width="5" stroke-dasharray="1 9" stroke-linecap="round"/><g transform="translate(${mx} ${my}) rotate(${ang})"><path d="M-18,-8 L12,-8 L21,0 L12,8 L-18,8 L-13,0Z" fill="url(#pc${P(o).col})" stroke="${dk}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="5" cy="0" r="3" fill="#13203a" opacity=".7"/></g></g>`});
+ if(G.survey&&myTurn()&&G.phase==='main'&&!G.mode&&afford(P(G.cur),'scout')&&!myScouts(G.cur).length)scoutSpots(G.cur).forEach(e=>{const m=emid(e);s+=`<g class="shint" data-k="sch" data-i="${e}" transform="translate(${m.x} ${m.y})"><circle r="17"/><path d="M0,-11 L7,6 L0,3 L-7,6Z" fill="#ffd23f" stroke="#0a1a3a" stroke-width="2"/><circle class="hit" r="22"/></g>`});
  if(G.rim&&myTurn()&&G.phase==='main'&&!G.mode&&afford(P(G.cur),'ship'))shipsFor(G.cur).forEach(e=>{const a=V[E[e].a],b=V[E[e].b],m=emid(e),ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
   s+=`<g class="shint" data-k="sh" data-i="${e}" transform="translate(${m.x} ${m.y})"><circle r="17"/><g transform="rotate(${ang}) scale(.62)"><path d="M-18,-8 L12,-8 L21,0 L12,8 L-18,8 L-13,0Z" fill="#6ee9ff" stroke="#0a1a3a" stroke-width="2.5" stroke-linejoin="round"/></g><circle class="hit" r="22"/></g>`});
  (G.scouts||[]).forEach((sc,k)=>{const a=V[E[sc.e].a],b=V[E[sc.e].b],m=emid(sc.e),dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy),ox=m.x-dy/l*13,oy=m.y+dx/l*13,c=PCOL[P(sc.o).col],dk=c==='#f5f5f5'?'#3a4356':shade(c,-.55),live=sc.o===G.cur&&myTurn()&&G.phase==='main'&&sc.m>0;
