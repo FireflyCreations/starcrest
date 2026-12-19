@@ -557,7 +557,8 @@ function rimGame(o){
   tiles=terr.map((x,h)=>({t:x,n:x==='void'||x==='dunes'?0:nums[k++],c:cl[h]}));
   const red=n=>n===6||n===8;
   const fair=R.every(r=>{const ts=tiles.filter(t=>t.t===r&&t.c===0);return !ts.length||ts.reduce((a,t)=>a+pips(t.n),0)>=ts.length*2.8&&ts.some(t=>pips(t.n)>=4)});
-  if(fair&&tiles.every((t,i)=>!(t.t==='neb'&&red(t.n))&&(!red(t.n)||HN[i].every(j=>!red(tiles[j].n)))))break;
+  const hp=tiles.filter(t=>t.c===0).reduce((x,t)=>x+pips(t.n),0),hr=tiles.filter(t=>t.c===0&&red(t.n)).length;
+  if(fair&&hp>=(home.length-1)*3.2&&hr>=2&&tiles.every((t,i)=>!(t.t==='neb'&&red(t.n))&&(!red(t.n)||HN[i].every(j=>!red(tiles[j].n)))))break;
  }
  if(sv){const nearHome=h=>cl[h]===0||HN[h].some(j=>cl[j]===0);tiles.forEach((t,h)=>{if(!nearHome(h))t.fog=true});
   const far=h=>Math.min(...home.map(k=>Math.hypot(H[k].x-H[h].x,H[k].y-H[h].y)));shuffle(tiles.map((t,h)=>h).filter(h=>tiles[h].fog&&tiles[h].t==='void'&&HN[h].every(j=>tiles[j].t==='void')).sort((a,b)=>far(b)-far(a)).slice(0,9)).slice(0,3).forEach(h=>tiles[h].bounty=true)}

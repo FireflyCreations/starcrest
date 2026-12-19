@@ -1,7 +1,7 @@
 // Starcrest offline cache.
 // IMPORTANT: change VERSION every time any app file changes. That is what tells
 // installed apps an update exists and shows them the update screen.
-const VERSION = 'starcrest-6';
+const VERSION = 'starcrest-7';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'fonts/fonts.css',
   'fonts/Audiowide-latin-1.woff2', 'fonts/Audiowide-latin-ext-0.woff2',
   'fonts/Nunito-latin-3.woff2', 'fonts/Nunito-latin-ext-2.woff2',
