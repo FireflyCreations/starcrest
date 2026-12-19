@@ -1204,7 +1204,7 @@ ${res?(()=>{const r=rankOf(res.a.xp),r0=rankOf(res.before);return `<div class="r
  a=>{if(a==='again')newGame(G.opts);if(a==='setup')openNew();if(a==='copy')copyLog()},true);
 }
 function copyLog(){
- const t=['Starcrest game log',`${new Date().toLocaleString()} · ${SHAPES[G.shape]?SHAPES[G.shape].n:'Uncharted'} cluster, ${H.length} sectors`,'',
+ const t=['Starcrest game log',`${new Date().toLocaleString()} · ${G.rim?`${G.opts.rimMap==='random'?'Uncharted':'Standard'} Rim (Outer Rim expansion), ${G.tiles.filter(t=>t.t!=='void').length} sectors, first to ${G.goal}`:`${SHAPES[G.shape]?SHAPES[G.shape].n:'Uncharted'} cluster, ${H.length} sectors`}`,'',
   'Final scores:',...[...Array(G.n).keys()].sort((a,b)=>vpAll(b)-vpAll(a)).map(j=>`  ${nm(j)}${isBot(j)?' ('+sty(j).n+')':''}: ${vpAll(j)} points (${ptsText(j)})`),'',
   'Log:',...G.log.map(l=>'  '+l.m)].join('\n');
  const fallback=()=>{sheet(`${X}<h2>Game log</h2><p>Select all, then copy.</p><textarea id="logtxt" readonly style="width:100%;height:50vh;font:14px/1.4 monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px">${esc(t)}</textarea><button class="sec" style="width:100%;margin-top:8px" data-a="back">Back to results</button>`,a=>{if(a==='back')showWin()});const ta=$('logtxt');ta.focus();ta.select()};
