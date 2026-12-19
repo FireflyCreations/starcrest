@@ -24,5 +24,5 @@ After the first visit it works offline. It updates itself the next time you open
 ## Files
 
 - `index.html`: the whole game (HTML, CSS and JavaScript in one file).
-- `manifest.webmanifest`, `sw.js`, `icons/`: what makes it installable and offline-ready. Bump `VERSION` in `sw.js` when you change files.
+- `manifest.webmanifest`, `sw.js`, `icons/`: what makes it installable and offline-ready. **Change `VERSION` in `sw.js` every time you change any file.** That is what makes installed apps show the update screen and download the new version. If you forget, installed apps keep the old version.
 - `fonts/`: bundled fonts, so it needs no outside services.
