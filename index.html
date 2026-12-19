@@ -148,6 +148,27 @@ header nav{display:flex;gap:6px}
 .pri:disabled{background:var(--line);color:var(--mute)}
 .sec{background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:6px 14px;font-weight:800}
 .sec.sel{border-color:var(--sand);background:#1d5562}
+.ng h3{margin:18px 0 8px}.ng h3:first-child{margin-top:4px}
+.seg{display:flex;gap:4px;background:#0a1a3a;border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg button{flex:1;min-height:40px;border-radius:9px;background:none;border:0;color:var(--mute);font-weight:800;padding:4px 8px}
+.seg button.on{background:linear-gradient(#3aa0ff,#1d62c4);color:#fff;box-shadow:0 2px 8px #1d62c466}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mode{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;color:var(--ink)}
+.mode b{font-size:16px}.mode small{color:var(--mute);font-size:12.5px;line-height:1.3}
+.mode.on{border-color:#6ec1ff;background:linear-gradient(#24508f,#183a6b);box-shadow:0 0 0 2px #3aa0ff55}
+.mode.on b::after{content:' ✓';color:#6ee9ff}
+.seats{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.seat{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:8px 10px}
+.seat-top{display:flex;align-items:center;gap:8px}.seat-top>b{width:58px}.seat-top .seg{flex:1;padding:3px}.seat-top .seg button{min-height:34px;font-size:14px}
+.sty{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:800;font-size:14px;color:var(--mute)}
+.sty select{flex:1;min-height:38px;border-radius:9px;background:#0a1a3a;color:#fff;border:1px solid var(--line);padding:0 10px;font:inherit;font-weight:800}
+.styd{display:block;color:var(--mute);margin-top:4px;font-size:12.5px}
+.ng .hint{margin:6px 0 0;color:var(--mute);font-size:13px}
+.shapes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.shapes button{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:6px 4px;color:var(--ink);display:flex;flex-direction:column}
+.shapes button small{color:var(--mute);font-size:11.5px}.shapes button.on{border-color:#6ec1ff;background:#24508f}
+.ng-go{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom,0px));margin:16px -16px calc(-16px - env(safe-area-inset-bottom,0px));padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(#10284f00,var(--panel) 18px);text-align:center}
+.ng-go small{display:block;color:var(--mute);margin-bottom:6px;font-weight:700}.ng-go .pri{margin:0;width:100%}
 .sec:disabled{opacity:.4}
 .row{display:flex;gap:6px;flex-wrap:wrap}
 .row5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
@@ -1175,14 +1196,42 @@ function copyLog(){
 }
 function openNew(){
  const o=JSON.parse(JSON.stringify(G?G.opts:{n:4,humans:[true,false,false,false],map:'random',shape:'random',fast:false}));
- const draw=()=>sheet(`${X}<h2>New game</h2>
-<h3>Players</h3><div class="row">${[3,4].map(n=>`<button class="sec${o.n===n?' sel':''}" data-a="n" data-r="${n}">${n} players</button>`).join('')}</div>
-<h3>Seats</h3><p>Tap a seat to cycle: a person (pass-and-play) or a computer with a play style.</p><div class="col">${[...Array(o.n).keys()].map(i=>`<button class="pbtn" data-a="seat" data-r="${i}" style="--c:${PCOL[i]}"><i></i>${PNAME[i]}: ${o.humans[i]?'Person':'Computer, '+(STY[(o.styles||[])[i]]?STY[o.styles[i]].n+' ('+STY[o.styles[i]].d+')':'surprise style')}</button>`).join('')}</div>
-<h3>Board</h3><div class="row">${['random',...Object.keys(SHAPES)].map(k=>`<button class="sec${o.map!=='starter'&&(o.shape||'random')===k?' sel':''}" data-a="shape" data-r="${k}">${k==='random'?'Uncharted (random size and shape)':SHAPES[k].n+' · '+SHAPES[k].rows.reduce((a,b)=>a+b)}</button>`).join('')}<button class="sec${o.map==='starter'?' sel':''}" data-a="map" data-r="starter">Starter (classic, same each time)</button></div>
-<h3>Expansion</h3><div class="row"><button class="sec${!o.rim?' sel':''}" data-a="rim" data-r="0">None</button><button class="sec${o.rim?' sel':''}" data-a="rim" data-r="1">Outer Rim · haulers, nebulae, 12 points</button></div>${o.rim?`<h3>Rim map</h3><div class="row"><button class="sec${o.rimMap!=='random'?' sel':''}" data-a="rimMap" data-r="std">Standard Rim · ${o.n===3?3:4} outer clusters</button><button class="sec${o.rimMap==='random'?' sel':''}" data-a="rimMap" data-r="random">Uncharted Rim (random size, cluster count and layout)</button></div><p>Outer Rim uses its own maps, so the board choice above is ignored.</p>`:''}
-<h3>Computer speed</h3><div class="row"><button class="sec${!o.fast?' sel':''}" data-a="fast" data-r="0">Relaxed</button><button class="sec${o.fast?' sel':''}" data-a="fast" data-r="1">Quick</button></div>
-<button class="pri" data-a="go">Start game</button>`,
- (a,r)=>{if(a==='n')o.n=+r;if(a==='seat'){const q=['human','random','builder','tycoon','raider','trader'],k=+r;o.styles=o.styles||[];const c=o.humans[k]?'human':(STY[o.styles[k]]?o.styles[k]:'random'),nx=q[(q.indexOf(c)+1)%q.length];o.humans[k]=nx==='human';o.styles[k]=nx==='human'?'random':nx}if(a==='map')o.map=r;if(a==='shape'){o.shape=r;o.map='random'}if(a==='fast')o.fast=r==='1';if(a==='rim')o.rim=r==='1';if(a==='rimMap')o.rimMap=r;if(a==='go'){newGame(o);return}draw()});
+ o.styles=o.styles||[];o.humans=[0,1,2,3].map(k=>!!o.humans[k]);
+ const seg=(a,items,cur)=>`<div class="seg">${items.map(([v,t])=>`<button data-a="${a}" data-r="${v}" class="${String(cur)===String(v)?'on':''}" aria-pressed="${String(cur)===String(v)}">${t}</button>`).join('')}</div>`;
+ const mapMode=()=>o.map==='starter'?'starter':(SHAPES[o.shape]?'pick':'random');
+ const draw=()=>{
+  const sy=$('sheet').scrollTop;
+  const nh=o.humans.slice(0,o.n).filter(Boolean).length,nb=o.n-nh,mm=mapMode();
+  const mapName=o.rim?(o.rimMap==='random'?'Uncharted Rim':'Standard Rim'):mm==='starter'?'Starter board':mm==='pick'?SHAPES[o.shape].n+' board':'Random board';
+  sheet(`${X}<h2>New game</h2>
+<div class="ng">
+<h3>1. Game</h3>
+<div class="modes">${[[0,'Base game','First to 10 points.'],[1,'Outer Rim','Expansion: haulers, nebulae and outer clusters. First to 12.']].map(([v,t,d])=>`<button data-a="rim" data-r="${v}" class="mode${!!o.rim===!!v?' on':''}" aria-pressed="${!!o.rim===!!v}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>
+<h3>2. Players</h3>
+${seg('n',[[3,'3 players'],[4,'4 players']],o.n)}
+<div class="seats">${[...Array(o.n).keys()].map(i=>{const st=STY[o.styles[i]]?o.styles[i]:'random';return `<div class="seat" style="--c:${PCOL[i]}"><div class="seat-top"><i class="dot"></i><b>${PNAME[i]}</b>${seg('who'+i,[['h','Person'],['c','Computer']],o.humans[i]?'h':'c')}</div>${o.humans[i]?'':`<label class="sty"><span>Style</span><select data-seat="${i}">${[['random','Surprise me'],...Object.keys(STY).filter(k=>k!=='balanced').map(k=>[k,STY[k].n])].map(([k,n])=>`<option value="${k}"${st===k?' selected':''}>${n}</option>`).join('')}</select></label><small class="styd">${st==='random'?'A random style, revealed as you play.':STY[st].d[0].toUpperCase()+STY[st].d.slice(1)+'.'}</small>`}</div>`}).join('')}</div>
+<p class="hint">More than one person? Pass the phone between turns.</p>
+<h3>3. Map</h3>
+${o.rim?seg('rimMap',[['std','Standard'],['random','Uncharted']],o.rimMap==='random'?'random':'std')+`<p class="hint">${o.rimMap==='random'?'Random size, number of clusters and layout.':`A home cluster and ${o.n===3?3:4} outer clusters, laid out fresh each game.`}</p>`
+ :seg('mm',[['random','Random'],['pick','Choose'],['starter','Starter']],mm)+(mm==='pick'?`<div class="shapes">${Object.keys(SHAPES).map(k=>`<button data-a="shape" data-r="${k}" class="${o.shape===k?'on':''}"><b>${SHAPES[k].n}</b><small>${SHAPES[k].rows.reduce((a,b)=>a+b)} sectors</small></button>`).join('')}</div>`:`<p class="hint">${mm==='starter'?'The same balanced board every time. Good for learning.':'A new shape, size and layout every game.'}</p>`)}
+<h3>4. Computer speed</h3>
+${seg('fast',[[0,'Relaxed'],[1,'Quick']],o.fast?1:0)}
+</div>
+<div class="ng-go"><small>${o.n} players · ${nh===0?'all computers':nh===1?(nb?`you vs ${nb} computer${nb>1?'s':''}`:'just you'):`${nh} people${nb?` + ${nb} computer${nb>1?'s':''}`:''}`} · ${mapName}</small><button class="pri" data-a="go">Start game</button></div>`,
+  (a,r)=>{
+   if(a==='rim')o.rim=r==='1';
+   if(a==='n')o.n=+r;
+   if(a.startsWith('who')){const k=+a.slice(3);o.humans[k]=r==='h'}
+   if(a==='rimMap')o.rimMap=r;
+   if(a==='mm'){if(r==='starter')o.map='starter';else{o.map='random';o.shape=r==='pick'?(SHAPES[o.shape]?o.shape:'classic'):'random'}}
+   if(a==='shape'){o.shape=r;o.map='random'}
+   if(a==='fast')o.fast=r==='1';
+   if(a==='go'){newGame(o);return}
+   draw();
+  });
+  $('sheet').scrollTop=sy;
+  $('sheet').querySelectorAll('select[data-seat]').forEach(el=>el.onchange=()=>{o.styles[+el.dataset.seat]=el.value;draw()});
+ };
  draw();
 }
 let tt=0;
