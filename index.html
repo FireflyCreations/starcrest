@@ -150,11 +150,12 @@ header nav{display:flex;gap:6px}
 .sec.sel{border-color:var(--sand);background:#1d5562}
 .shint{cursor:pointer}.shint>circle:first-child{fill:#0a1a3acc;stroke:#6ee9ff;stroke-width:2.5;animation:shp 1.6s ease-in-out infinite}.shint .hit{fill:transparent;stroke:none}
 @keyframes shp{50%{stroke-width:5;stroke-opacity:.5}}@media (prefers-reduced-motion:reduce){.shint>circle:first-child{animation:none}}
+.scout{cursor:pointer}.scout .ring{fill:none;stroke:none}.scout.live .ring{fill:#0a1a3a99;stroke:#fff;stroke-width:2;animation:shp 1.6s ease-in-out infinite}.scout.sel .ring{stroke:#ffd23f;stroke-width:4}.scout .hit{fill:transparent}
 .ng h3{margin:18px 0 8px}.ng h3:first-child{margin-top:4px}
 .seg{display:flex;gap:4px;background:#0a1a3a;border:1px solid var(--line);border-radius:12px;padding:4px}
 .seg button{flex:1;min-height:40px;border-radius:9px;background:none;border:0;color:var(--mute);font-weight:800;padding:4px 8px}
 .seg button.on{background:linear-gradient(#3aa0ff,#1d62c4);color:#fff;box-shadow:0 2px 8px #1d62c466}
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
 .mode{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;color:var(--ink)}
 .mode b{font-size:16px}.mode small{color:var(--mute);font-size:12.5px;line-height:1.3}
 .mode.on{border-color:#6ec1ff;background:linear-gradient(#24508f,#183a6b);box-shadow:0 0 0 2px #3aa0ff55}
@@ -300,6 +301,13 @@ header nav{display:flex;gap:6px}
   <li><b>Nebula</b> sectors pay whatever resource you hold the least of.</li>
   <li>The raider may also be sent into open space: no haulers can be built on its edges, and you steal from a player with a hauler there.</li>
   <li>Lane crew can lay haulers too.</li>
+ </ul>
+ <h3>Deep Survey expansion (optional)</h3>
+ <ul>
+  <li>Uses the Outer Rim rules (haulers, nebulae, beacons) on a tall map: your home cluster is at the bottom and everything else starts hidden. <b>First to 13 points wins.</b></li>
+  <li><b>Scout</b> (1 starwood, 1 biogel, 3 each): built on an open-space edge touching your building. From your next turn, tap it and fly up to 3 edges per turn. Scouts and haulers reveal hidden sectors as they pass: you get 1 card of that sector's type, or a card you're short of for empty space.</li>
+  <li><b>Colonist</b> (outpost cost): load onto a scout that touches one of your buildings. Fly it anywhere and <b>Land colonists</b> to found an outpost at its spot, no lanes needed. Distance rules still apply.</li>
+  <li><b>Derelict beacons:</b> 3 are hidden in deep space. The first scout to reach one claims +1 point and a free card.</li>
  </ul>
  <h3>Setup</h3>
  <p>Each player places an outpost and a lane, then a second pair in reverse order. Your second outpost pays out one card from each sector it touches.</p>
@@ -520,12 +528,12 @@ function newGame(o){
 }
 
 function rimGame(o){
- const wild=o.rimMap==='random',RR=[[5,6,7,8,7,6,5],[6,7,8,9,8,7,6],[5,6,7,8,9,8,7,6,5],[7,8,9,10,9,8,7],[4,5,6,7,8,7,6,5,4],[6,7,8,9,10,9,8,7,6]];
- const rows=wild?RR[Math.floor(Math.random()*RR.length)]:(o.n===3?RR[0]:RR[1]);buildGeo('rim',rows);
- const N=H.length,nIs=wild?3+Math.floor(Math.random()*Math.min(4,Math.max(1,Math.floor(N/14)))):(o.n===3?3:4),hs=wild?15+Math.floor(Math.random()*6):17;let cl;
+ const sv=!!o.survey,wild=!sv&&o.rimMap==='random',RR=[[5,6,7,8,7,6,5],[6,7,8,9,8,7,6],[5,6,7,8,9,8,7,6,5],[7,8,9,10,9,8,7],[4,5,6,7,8,7,6,5,4],[6,7,8,9,10,9,8,7,6]];
+ const rows=sv?[7,8,7,8,7,8,7,8,7]:wild?RR[Math.floor(Math.random()*RR.length)]:(o.n===3?RR[0]:RR[1]);buildGeo('rim',rows);
+ const N=H.length,nIs=wild?3+Math.floor(Math.random()*Math.min(4,Math.max(1,Math.floor(N/14)))):sv?5+Math.floor(Math.random()*2):(o.n===3?3:4),hs=wild?15+Math.floor(Math.random()*6):sv?16:17;let cl;
  for(let tr=0;tr<500;tr++){
   cl=Array(N).fill(-1);
-  const xs=H.map(h=>h.x),x0=Math.min(...xs),x1=Math.max(...xs),tx=x0+(x1-x0)*(.27+Math.random()*.06),ty=(Math.random()-.5)*S;
+  const xs=H.map(h=>h.x),x0=Math.min(...xs),x1=Math.max(...xs),ys=H.map(h=>h.y),tx=sv?(Math.random()-.5)*S:x0+(x1-x0)*(.27+Math.random()*.06),ty=sv?Math.min(...ys)+(Math.max(...ys)-Math.min(...ys))*.97:(Math.random()-.5)*S;
   const seed=maxBy([...Array(N).keys()],k=>-Math.hypot(H[k].x-tx,H[k].y-ty));
   const grow=(sd,n,id,ok)=>{const got=[sd];cl[sd]=id;while(got.length<n){const fr=[...new Set(got.flatMap(k=>HN[k]))].filter(k=>cl[k]===-1&&ok(k));if(!fr.length)break;const c=maxBy(fr,k=>-(Math.hypot(H[k].x-H[sd].x,H[k].y-H[sd].y)+Math.random()*50));cl[c]=id;got.push(c)}return got};
   grow(seed,hs,0,()=>true);
@@ -533,11 +541,11 @@ function rimGame(o){
   for(let id=1;id<=nIs&&ok;id++){
    const lone=k=>cl[k]===-1&&HN[k].every(j=>cl[j]===-1);
    const cand=[...Array(N).keys()].filter(lone);if(!cand.length){ok=false;break}
-   const sd=cand[Math.floor(Math.random()*cand.length)],sz=wild?2+Math.floor(Math.random()*4):2+Math.floor(Math.random()*3);
+   const sd=cand[Math.floor(Math.random()*cand.length)],sz=sv?2+Math.floor(Math.random()*3):wild?2+Math.floor(Math.random()*4):2+Math.floor(Math.random()*3);
    const g=grow(sd,sz,id,k=>HN[k].every(j=>cl[j]===-1||cl[j]===id));if(g.length<2)ok=false;
   }
   const land=cl.filter(c=>c>0).length;
-  if(ok&&(wild?land>=nIs*2.5&&cl.filter(c=>c===0).length===hs:land>=10&&land<=15))break;
+  if(ok&&(sv?land>=nIs*2&&cl.filter(c=>c===0).length===hs:wild?land>=nIs*2.5&&cl.filter(c=>c===0).length===hs:land>=10&&land<=15))break;
  }
  const home=[...Array(N).keys()].filter(k=>cl[k]===0),isl=[...Array(N).keys()].filter(k=>cl[k]>0);
  const cyc=['timber','stone','wheat','wool','clay'],terr=Array(N).fill('void');
@@ -551,6 +559,8 @@ function rimGame(o){
   const fair=R.every(r=>{const ts=tiles.filter(t=>t.t===r&&t.c===0);return !ts.length||ts.reduce((a,t)=>a+pips(t.n),0)>=ts.length*2.8&&ts.some(t=>pips(t.n)>=4)});
   if(fair&&tiles.every((t,i)=>!(t.t==='neb'&&red(t.n))&&(!red(t.n)||HN[i].every(j=>!red(tiles[j].n)))))break;
  }
+ if(sv){const nearHome=h=>cl[h]===0||HN[h].some(j=>cl[j]===0);tiles.forEach((t,h)=>{if(!nearHome(h))t.fog=true});
+  const far=h=>Math.min(...home.map(k=>Math.hypot(H[k].x-H[h].x,H[k].y-H[h].y)));shuffle(tiles.map((t,h)=>h).filter(h=>tiles[h].fog&&tiles[h].t==='void'&&HN[h].every(j=>tiles[j].t==='void')).sort((a,b)=>far(b)-far(a)).slice(0,9)).slice(0,3).forEach(h=>tiles[h].bounty=true)}
  const hc={x:home.reduce((a,k)=>a+H[k].x,0)/home.length,y:home.reduce((a,k)=>a+H[k].y,0)/home.length};
  const coast=E.map((_,e)=>e).filter(e=>E[e].h.some(h=>cl[h]===0)&&(E[e].h.length<2||E[e].h.some(h=>cl[h]===-1))).sort((a,b)=>{const A=emid(a),B=emid(b);return Math.atan2(A.y-hc.y,A.x-hc.x)-Math.atan2(B.y-hc.y,B.x-hc.x)});
  const C=coast.length,np=Math.max(4,Math.round(C/3.4)),spec=Math.min(5,Math.round(np*5/9)),po=Math.floor(Math.random()*3);
@@ -559,14 +569,14 @@ function rimGame(o){
  const st=shuffle(Object.keys(STY).filter(k=>k!=='balanced'));
  const deck=shuffle([...Array(14).fill('knight'),...Array(5).fill('vp'),'road','road','mono','mono','plenty','plenty']);
  const nh=o.humans.slice(0,o.n).filter(Boolean).length;
- const players=[...Array(o.n)].map((_,i)=>({name:o.humans[i]?(nh>1?PNAME[i]:'You'):PNAME[i],col:i,bot:!o.humans[i],style:(STY[(o.styles||[])[i]]?o.styles[i]:st[i%st.length]),hand:Object.fromEntries(R.map(r=>[r,0])),dev:[],knights:0,pieces:{road:15,village:5,town:4,ship:15},rl:0,fr:[]}));
+ const players=[...Array(o.n)].map((_,i)=>({name:o.humans[i]?(nh>1?PNAME[i]:'You'):PNAME[i],col:i,bot:!o.humans[i],style:(STY[(o.styles||[])[i]]?o.styles[i]:st[i%st.length]),hand:Object.fromEntries(R.map(r=>[r,0])),dev:[],knights:0,pieces:{road:15,village:5,town:4,ship:15,scout:3},rl:0,fr:[],bty:0}));
  const first=Math.floor(Math.random()*o.n),order=[...Array(o.n).keys()].map(k=>(k+first)%o.n);
- G={v:1,id:Math.random().toString(36).slice(2),opts:o,n:o.n,rim:true,goal:12,tiles,ports,robber:tiles.findIndex(t=>t.t==='dunes'),players,
+ G={v:1,id:Math.random().toString(36).slice(2),opts:o,n:o.n,rim:true,survey:sv,scouts:[],goal:sv?13:12,tiles,ports,robber:tiles.findIndex(t=>t.t==='dunes'),players,
   verts:V.map(()=>({o:null,k:0})),edges:E.map(()=>null),ships:E.map(()=>null),bank:Object.fromEntries(R.map(r=>[r,24])),shape:'rim',rows,deck,
   cur:0,phase:'setup',setupOrder:[...order,...order.slice().reverse()],setupIdx:0,setupLast:null,dice:null,rolled:false,devPlayed:false,
   turn:1,longest:null,army:null,log:[],mode:null,freeRoads:0,winner:null,lastHuman:Math.max(0,players.findIndex(p=>!p.bot)),botOffered:false,hl:0};
  lastHand=null;closeSheet();
- log(`${wild?'Uncharted Rim':'Outer Rim'}: a home cluster of ${home.length} sectors and ${new Set(isl.map(k=>cl[k])).size} outer clusters across open space. First to 12 points wins.`);
+ log(sv?`Deep Survey: your home cluster is at the bottom. Everything else is unexplored, with ${nIs} clusters and 3 derelict beacons hidden in it. First to 13 points wins.`:`${wild?'Uncharted Rim':'Outer Rim'}: a home cluster of ${home.length} sectors and ${new Set(isl.map(k=>cl[k])).size} outer clusters across open space. First to 12 points wins.`);
  setupStep();
 }
 
@@ -574,9 +584,10 @@ function rimGame(o){
 const portAt=v=>{const p=G.ports.find(p=>E[p.e].a===v||E[p.e].b===v);return p?p.t:null};
 function rate(i,r){let b=4;G.ports.forEach(p=>{const e=E[p.e];if(G.verts[e.a].o===i||G.verts[e.b].o===i){if(p.t==='any')b=Math.min(b,3);else if(p.t===r)b=2}});return b}
 const isVoid=h=>G.tiles[h].t==='void';
-const landV=v=>V[v].h.some(h=>!isVoid(h));
-const laneE=e=>E[e].h.some(h=>!isVoid(h));
-const shipE=e=>!!G.rim&&(E[e].h.length<2||E[e].h.some(isVoid));
+const fogd=h=>!!G.tiles[h].fog;
+const landV=v=>V[v].h.some(h=>!isVoid(h)&&!fogd(h));
+const laneE=e=>E[e].h.some(h=>!isVoid(h)&&!fogd(h));
+const shipE=e=>!!G.rim&&(E[e].h.length<2||E[e].h.some(h=>isVoid(h)||fogd(h)));
 const free=v=>landV(v)&&G.verts[v].o==null&&V[v].n.every(x=>G.verts[x].o==null);
 const setupSpots=()=>V.map((_,v)=>v).filter(v=>free(v)&&(!G.rim||V[v].h.some(h=>G.tiles[h].c===0)));
 const canVillage=(i,v)=>free(v)&&V[v].e.some(e=>G.edges[e]===i||(G.ships&&G.ships[e]===i));
@@ -586,7 +597,27 @@ function canShip(i,e){
  return [E[e].a,E[e].b].some(x=>{const o=G.verts[x].o;if(o===i)return true;if(o!=null)return false;return V[x].e.some(f=>f!==e&&G.ships[f]===i)});
 }
 const shipsFor=i=>G.rim?E.map((_,e)=>e).filter(e=>canShip(i,e)):[];
-function placeShip(i,e){G.ships[e]=i;P(i).pieces.ship--}
+function placeShip(i,e){G.ships[e]=i;P(i).pieces.ship--;if(G.survey)revealAt(i,e)}
+COST.scout={timber:1,wool:1};COST.kit=COST.village;
+const leastR=i=>{const rs=R.filter(x=>G.bank[x]>0);return rs.length?maxBy(rs,x=>-P(i).hand[x]+Math.random()*.1):null};
+function revealAt(i,e){
+ [E[e].a,E[e].b].forEach(v=>V[v].h.forEach(h=>{const t=G.tiles[h];if(!t.fog)return;t.fog=false;
+  let r=R.includes(t.t)?(G.bank[t.t]>0?t.t:null):leastR(i);if(r)give(i,r,1);
+  log(`${nm(i)} discovered ${tileName(t)}${t.bounty?', with a derelict beacon':''}${r?` (+1 ${RN[r]})`:''}`,i);if(i===viewer()&&r)toast(`Discovered ${tileName(t)}: +1 ${RN[r]}`)}));
+ E[e].h.forEach(h=>{const t=G.tiles[h];if(!t.bounty||t.fog)return;t.bounty=false;const p=P(i);p.bty=(p.bty||0)+1;const r=leastR(i);if(r)give(i,r,1);
+  log(`${nm(i)} claimed a derelict beacon (+1 point${r?`, +1 ${RN[r]}`:''})`,i);if(i===viewer())toast('Derelict beacon claimed: +1 point')});
+}
+const myScouts=i=>G.scouts.map((s,k)=>k).filter(k=>G.scouts[k].o===i);
+const scoutSpots=i=>G.survey&&P(i).pieces.scout>0?E.map((_,e)=>e).filter(e=>shipE(e)&&!G.scouts.some(s=>s.e===e)&&!(isVoid(G.robber)&&E[e].h.includes(G.robber))&&[E[e].a,E[e].b].some(v=>G.verts[v].o===i)):[];
+function placeScout(i,e){G.scouts.push({o:i,e,m:0,col:false});P(i).pieces.scout--;log(`${nm(i)} built a scout`,i);revealAt(i,e)}
+function scoutBFS(k,lim){const sc=G.scouts[k],occ=new Set(G.scouts.filter((x,j)=>j!==k).map(x=>x.e)),d=new Map([[sc.e,0]]),par=new Map(),q=[sc.e];
+ while(q.length){const e=q.shift(),dd=d.get(e);if(dd>=lim)continue;for(const x of[E[e].a,E[e].b])for(const f of V[x].e){if(d.has(f)||occ.has(f)||!shipE(f)||(isVoid(G.robber)&&E[f].h.includes(G.robber)))continue;d.set(f,dd+1);par.set(f,e);q.push(f)}}
+ return{d,par}}
+const kitScouts=i=>myScouts(i).filter(k=>!G.scouts[k].col&&[E[G.scouts[k].e].a,E[G.scouts[k].e].b].some(v=>G.verts[v].o===i));
+const settleSpots=i=>[...new Set(myScouts(i).filter(k=>G.scouts[k].col).flatMap(k=>[E[G.scouts[k].e].a,E[G.scouts[k].e].b]).filter(free))];
+function moveScout(k,e){const sc=G.scouts[k],{d,par}=scoutBFS(k,sc.m);if(!d.has(e))return false;const path=[];for(let x=e;x!==sc.e;x=par.get(x))path.unshift(x);path.forEach(x=>revealAt(sc.o,x));sc.e=e;sc.m-=d.get(e);return true}
+function loadKit(i,k){pay(i,'village');G.scouts[k].col=true;log(`${nm(i)} loaded a colonist onto a scout`,i)}
+function settleAt(i,v){const k=myScouts(i).find(k=>G.scouts[k].col&&(E[G.scouts[k].e].a===v||E[G.scouts[k].e].b===v));if(k==null)return;G.scouts[k].col=false;placeVillage(i,v);log(`${nm(i)}'s colonists founded an outpost`,i)}
 function shipNudge(i,e){const fr=P(i).fr||[];if([E[e].a,E[e].b].some(v=>free(v)&&V[v].h.some(h=>G.tiles[h].c>0&&!fr.includes(G.tiles[h].c))))toast('Landfall! Build an outpost here for a frontier beacon (+1)');else toast('Hauler launched. Keep the chain going toward an outer cluster.')}
 const tileName=t=>t.t==='dunes'?'the black hole':t.t==='void'?'open space':t.t==='neb'?t.n+' nebula':t.n+' '+RN[t.t].toLowerCase();
 function canRoad(i,e){
@@ -596,7 +627,7 @@ function canRoad(i,e){
 const roadsFor=i=>E.map((_,e)=>e).filter(e=>canRoad(i,e));
 const spots=i=>V.map((_,v)=>v).filter(v=>canVillage(i,v));
 const myVillages=i=>V.map((_,v)=>v).filter(v=>G.verts[v].o===i&&G.verts[v].k===1);
-function vpPub(i){let s=(P(i).fr||[]).length;G.verts.forEach(b=>{if(b.o===i)s+=b.k});if(G.longest===i)s+=2;if(G.army===i)s+=2;return s}
+function vpPub(i){let s=(P(i).fr||[]).length+(P(i).bty||0);G.verts.forEach(b=>{if(b.o===i)s+=b.k});if(G.longest===i)s+=2;if(G.army===i)s+=2;return s}
 const vpAll=i=>vpPub(i)+P(i).dev.filter(d=>d.t==='vp').length;
 function roadLen(i){
  let best=0;const used=new Set(),SH=G.ships||[],own=e=>G.edges[e]===i?1:SH[e]===i?2:0;
@@ -678,7 +709,7 @@ function setupVillage(i,v){
 function setupRoad(i,e){placeRoad(i,e);G.mode=null;G.setupIdx++;setupStep()}
 function startTurn(){
  pick=null;
- G.phase='roll';G.rolled=false;G.devPlayed=false;G.botOffered=false;G.mode=null;G.hl=0;
+ G.phase='roll';G.rolled=false;G.devPlayed=false;if(G.survey)G.scouts.forEach(s=>{if(s.o===G.cur)s.m=3});G.botOffered=false;G.mode=null;G.hl=0;
  if(checkWin())return;
  render();
  if(isBot(G.cur))setTimeout(botTurn,0);else passCheck();
@@ -730,7 +761,7 @@ const sty=i=>STY[P(i).style]||STY.balanced;
 function vScore(i,v){
  const have=new Set();G.verts.forEach((b,x)=>{if(b.o===i)V[x].h.forEach(h=>have.add(G.tiles[h].t))});
  let s=0;
- V[v].h.forEach(h=>{const t=G.tiles[h];if(t.t==='dunes'||t.t==='void')return;let pp=pips(t.n);if(h===G.robber)pp*=.6;s+=pp*(sty(i).w[t.t]||1)*(G.rim&&(t.t==='timber'||t.t==='stone')?1.1:1);if(!have.has(t.t)){s+=1.2;have.add(t.t)}});
+ V[v].h.forEach(h=>{const t=G.tiles[h];if(t.t==='dunes'||t.t==='void'||t.fog)return;let pp=pips(t.n);if(h===G.robber)pp*=.6;s+=pp*(sty(i).w[t.t]||1)*(G.rim&&(t.t==='timber'||t.t==='stone')?1.1:1);if(!have.has(t.t)){s+=1.2;have.add(t.t)}});
  const pt=portAt(v);if(pt)s+=pt==='any'?1:(have.has(pt)?1.5:.4);
  if(G.rim&&G.phase==='setup'&&(V[v].h.length<3||V[v].h.some(isVoid)))s+=1.5;
  return s;
@@ -794,7 +825,7 @@ function botDiscard(j,k){
 async function botRobber(i){
  let bh=null,best=-1e9;
  H.forEach((h,hi)=>{
-  if(hi===G.robber)return;const t=G.tiles[hi];let s=t.t==='dunes'?-5:0;
+  if(hi===G.robber||G.tiles[hi].fog)return;const t=G.tiles[hi];let s=t.t==='dunes'?-5:0;
   if(t.t==='void'){s=-3;h.e.forEach(e=>{const o=G.ships[e];if(o==null)return;s+=o===i?-6:2+vpPub(o)*.3});s+=Math.random();if(s>best){best=s;bh=hi}return}
   h.v.forEach(v=>{const b=G.verts[v];if(b.o==null)return;if(b.o===i)s-=8*b.k;else s+=pips(t.n)*b.k*(1+vpPub(b.o)**2/(sty(i).knights?8:16))+(hsize(P(b.o))?1:0)});
   s+=Math.random();if(s>best){best=s;bh=hi}
@@ -809,6 +840,17 @@ function botKnightPre(i){
  const p=P(i);if(G.devPlayed||!p.dev.some(d=>d.t==='knight'&&d.turn<G.turn))return false;
  if(H[G.robber].v.some(v=>G.verts[v].o===i)||sty(i).knights)return true;
  return p.knights+1>=3&&G.army!==i&&(G.army==null||p.knights+1>P(G.army).knights);
+}
+const knownSpot=i=>V.some((_,v)=>free(v)&&V[v].h.some(h=>G.tiles[h].c>0&&!G.tiles[h].fog));
+function scoutAim(i,k){
+ const sc=G.scouts[k],p=P(i),{d,par}=scoutBFS(k,40),ks=knownSpot(i),near=missing(p.hand,'village')<=1&&p.pieces.village>0,fr=p.fr||[];let best=null,bv=0;
+ d.forEach((dist,f)=>{const ends=[E[f].a,E[f].b];let v=0;
+  if(E[f].h.some(h=>G.tiles[h].bounty&&!G.tiles[h].fog))v=Math.max(v,12);
+  if(ends.some(x=>V[x].h.some(fogd)))v=Math.max(v,5);
+  if(sc.col&&ends.some(free))v=Math.max(v,10+(ends.some(x=>free(x)&&V[x].h.some(h=>G.tiles[h].c>0&&!fr.includes(G.tiles[h].c)))?6:0)+Math.max(...ends.filter(free).map(x=>vScore(i,x)))*.3);
+  if(!sc.col&&ks&&near&&ends.some(x=>G.verts[x].o===i))v=Math.max(v,9);
+  const sc2=v-dist*.8+Math.random()*.2;if(v>0&&sc2>bv){bv=sc2;best=f}});
+ if(best==null)return null;let x=best;while(d.get(x)>sc.m)x=par.get(x);return x;
 }
 async function botAct(i){
  const p=P(i),goal=chooseGoal(i),has=t=>p.dev.some(d=>d.t===t&&d.turn<G.turn);
@@ -831,6 +873,12 @@ async function botAct(i){
    const c=G.players.reduce((a,q,j)=>a+(j===i?0:q.hand[r]),0);
    if(c>=4){takeDev(i,'mono');doMono(i,r);return true}
   }
+ }
+ if(G.survey){
+  const ss=settleSpots(i);if(ss.length&&p.pieces.village>0){settleAt(i,maxBy(ss,v=>vScore(i,v)));return true}
+  for(const k of myScouts(i)){const sc=G.scouts[k];if(sc.m<=0)continue;const t=scoutAim(i,k);if(t!=null&&t!==sc.e&&moveScout(k,t)){render();await sleep(D());return true}sc.m=0}
+  const ks=kitScouts(i);if(ks.length&&afford(p,'village')&&p.pieces.village>0&&knownSpot(i)){loadKit(i,ks[0]);return true}
+  const sp2=scoutSpots(i),n2=myScouts(i).length;if(sp2.length&&afford(p,'scout')&&n2<(G.tiles.some(t=>t.fog||t.bounty)?2:1)&&(n2===0||hurtless(p,goal,'scout'))){pay(i,'scout');placeScout(i,sp2[Math.floor(Math.random()*sp2.length)]);return true}
  }
  if(afford(p,'town')&&p.pieces.town>0){const vs=myVillages(i);if(vs.length){const v=maxBy(vs,prodScore);pay(i,'town');placeTown(i,v);log(`${nm(i)} founded a colony`,i);return true}}
  const sp=spots(i);
@@ -920,7 +968,10 @@ function targets(){
   case 'ship':t.e=shipsFor(i);break;
   case 'village':t.v=spots(i);break;
   case 'town':t.v=myVillages(i);break;
-  case 'robber':t.h=all(H).filter(h=>h!==G.robber);break;
+  case 'robber':t.h=all(H).filter(h=>h!==G.robber&&!fogd(h));break;
+  case 'scout':t.e=scoutSpots(i);break;
+  case 'move':{const{d}=scoutBFS(G.selScout,G.scouts[G.selScout].m);t.e=[...d.keys()].filter(e=>e!==G.scouts[G.selScout].e);break}
+  case 'settle':t.v=settleSpots(i);break;
  }
  return t;
 }
@@ -929,17 +980,21 @@ $('bank').onclick=()=>{bankOpen=!bankOpen;render()};
 async function onTarget(k,x){
  if(!myTurn()||$('sheet-bg').hidden===false)return;
  const i=G.cur,p=P(i);
+ if(k==='sc'){const sc=G.scouts[x];if(sc&&sc.o===i&&G.phase==='main'&&(!G.mode||G.mode==='move')){if(sc.m>0){G.mode='move';G.selScout=x;pick=null;render()}else toast('This scout has no moves left this turn')}return}
  if(k==='sh'){if(G.phase==='main'&&!G.mode&&canShip(i,x)&&afford(p,'ship')){G.mode='ship';pick={k:'e',i:x};render()}return}
  if(k!=='h'&&!(pick&&pick.k===k&&pick.i===x)){pick={k,i:x};render();return}
  pick=null;
  if(k==='v'){
   if(G.mode==='setupVillage'&&setupSpots().includes(x)){setupVillage(i,x);render();return}
-  if(G.mode==='village'&&canVillage(i,x)&&afford(p,'village')){pay(i,'village');placeVillage(i,x);log(`${nm(i)} built an outpost`,i);G.mode=null}
+  if(G.mode==='settle'&&settleSpots(i).includes(x)&&p.pieces.village>0){settleAt(i,x);G.mode=null}
+  else if(G.mode==='village'&&canVillage(i,x)&&afford(p,'village')){pay(i,'village');placeVillage(i,x);log(`${nm(i)} built an outpost`,i);G.mode=null}
   else if(G.mode==='town'&&G.verts[x].o===i&&G.verts[x].k===1&&afford(p,'town')){pay(i,'town');placeTown(i,x);log(`${nm(i)} founded a colony`,i);G.mode=null}
   else return;
  }else if(k==='e'){
   if(G.mode==='setupRoad'){setupRoad(i,x);return}
   if(G.mode==='road'&&canRoad(i,x)&&afford(p,'road')){pay(i,'road');placeRoad(i,x);log(`${nm(i)} opened a lane`,i);G.mode=null}
+  else if(G.mode==='scout'&&scoutSpots(i).includes(x)&&afford(p,'scout')){pay(i,'scout');placeScout(i,x);G.mode=null;toast('Scout ready. Next turn, tap it to fly up to 3 edges.')}
+  else if(G.mode==='move'&&moveScout(G.selScout,x)){G.mode=null}
   else if(G.mode==='ship'&&canShip(i,x)&&afford(p,'ship')){pay(i,'ship');placeShip(i,x);log(`${nm(i)} launched a hauler`,i);G.mode=null;shipNudge(i,x)}
   else if(G.mode==='freeRoad'&&((p.pieces.road>0&&canRoad(i,x))||canShip(i,x))){if(p.pieces.road>0&&canRoad(i,x)){placeRoad(i,x);log(`${nm(i)} opened a free lane`,i)}else{placeShip(i,x);log(`${nm(i)} launched a free hauler`,i)}G.freeRoads--;if(G.freeRoads<=0||!targets().e.length)G.mode=null}
   else return;
@@ -985,6 +1040,9 @@ function whyNot(i,k){
  if(k==='road')return p.pieces.road?'No open edge next to your lanes or buildings.':'All 15 lanes are built.';
  if(k==='town')return p.pieces.town?'You have no outposts to upgrade.':'All 4 colonies are built.';
  if(k==='village')return p.pieces.village?`No open junction yet. Extend a lane${G.rim?' or hauler':''} so it ends at least 2 edges from every building.`:'All 5 outposts are built. Upgrading one to a colony frees it up.';
+ if(k==='scout')return p.pieces.scout?'Scouts launch from an edge of open space touching your outpost or colony.':'All 3 scouts are built.';
+ if(k==='kit')return myScouts(i).length?'Move a scout so it touches one of your buildings first.':'Build a scout first.';
+ if(k==='settle')return 'Fly a scout carrying colonists next to an open junction.';
  if(k==='ship'){if(!p.pieces.ship)return 'All 15 haulers are built.';
   const launch=G.verts.some((b,v)=>b.o===i&&coastV(v))||G.ships.some(o=>o===i);
   return launch?'The raider is blocking your hauler routes. Move it with a 7 or an Escort.':'Haulers launch from your outpost or colony on the edge of open space. Build lanes to the edge of your cluster, put an outpost there, then launch.'}
@@ -992,10 +1050,10 @@ function whyNot(i,k){
 }
 function openBuild(){
  const i=G.cur,p=P(i);
- const opts=[['road','Lane','Joins your network. 5+ in a row earns Longest lane.',p.pieces.road>0&&roadsFor(i).length],['village','Outpost','1 point. Collects from every sector it touches.',p.pieces.village>0&&spots(i).length],['town','Colony','Upgrade an outpost: 2 points, double harvest.',p.pieces.town>0&&myVillages(i).length],['charter','Tech card','A hidden card: escort, progress or relic.',G.deck.length>0],...(G.rim?[['ship','Hauler','Crosses open space to outer clusters. Counts toward Longest lane.',p.pieces.ship>0&&shipsFor(i).length]]:[])];
- const cost=k=>Object.entries(COST[k]).flatMap(([r,n])=>[...Array(n)].map((_,x)=>`<svg class="${p.hand[r]>x?'':'no'}"><use href="#i-${r}"/></svg>`)).join('');
- sheet(`${X}<h2>Build</h2><p>Outlined grey icons are cards you still need.</p>${opts.map(([k,n,d,ok])=>{const a=afford(p,k),can=ok&&a;return `<button class="bopt" data-a="b" data-r="${k}" ${can?'':'disabled'}><b>${n}</b><span class="cost">${cost(k)}</span><small>${can?d:!ok?whyNot(i,k):'Missing '+missing(p.hand,k)+' card'+(missing(p.hand,k)>1?'s':'')+'. '+d}</small></button>`}).join('')}`,
- (a,k)=>{closeSheet();if(k==='charter'){if(afford(p,'charter')&&G.deck.length){buyCharter(i);render();checkWin()}}else buildMode(k)});
+ const opts=[['road','Lane','Joins your network. 5+ in a row earns Longest lane.',p.pieces.road>0&&roadsFor(i).length],['village','Outpost','1 point. Collects from every sector it touches.',p.pieces.village>0&&spots(i).length],['town','Colony','Upgrade an outpost: 2 points, double harvest.',p.pieces.town>0&&myVillages(i).length],['charter','Tech card','A hidden card: escort, progress or relic.',G.deck.length>0],...(G.survey?[['scout','Scout','A ship that flies up to 3 edges a turn, revealing space. Tap it on the board to move it.',scoutSpots(i).length>0],['kit','Colonist','Load onto your scout while it touches your building. Drop it later to found an outpost anywhere it reaches.',p.pieces.village>0&&kitScouts(i).length>0],['settle','Land colonists','Found an outpost where your loaded scout is. No cost.',p.pieces.village>0&&settleSpots(i).length>0]]:[]),...(G.rim?[['ship','Hauler','Crosses open space to outer clusters. Counts toward Longest lane.',p.pieces.ship>0&&shipsFor(i).length]]:[])];
+ const cost=k=>Object.entries(COST[k]||{}).flatMap(([r,n])=>[...Array(n)].map((_,x)=>`<svg class="${p.hand[r]>x?'':'no'}"><use href="#i-${r}"/></svg>`)).join('');
+ sheet(`${X}<h2>Build</h2><p>Outlined grey icons are cards you still need.</p>${opts.map(([k,n,d,ok])=>{const a=k==='settle'||afford(p,k==='kit'?'village':k),can=ok&&a;return `<button class="bopt" data-a="b" data-r="${k}" ${can?'':'disabled'}><b>${n}</b><span class="cost">${cost(k)}</span><small>${can?d:!ok?whyNot(i,k):k==='settle'?d:'Missing '+missing(p.hand,k)+' card'+(missing(p.hand,k)>1?'s':'')+'. '+d}</small></button>`}).join('')}`,
+ (a,k)=>{closeSheet();if(k==='kit'){const ks=kitScouts(i);if(ks.length&&afford(p,'village')&&p.pieces.village>0){loadKit(i,ks[0]);render()}return}if(k==='charter'){if(afford(p,'charter')&&G.deck.length){buyCharter(i);render();checkWin()}}else buildMode(k)});
 }
 $('a-main').onclick=()=>{
  if(!myTurn())return;
@@ -1139,7 +1197,7 @@ ${types.length?types.map(t=>{const all=p.dev.filter(d=>d.t===t).length,ready=p.d
  draw();
 }
 function ptsParts(j){const vs=G.verts.filter(b=>b&&b.o===j),o=vs.filter(b=>b.k===1).length,c=vs.filter(b=>b.k===2).length,r=P(j).dev.filter(d=>d.t==='vp').length;
- return [[o,'outpost',o],[c,'colony',c*2],[G.longest===j?1:0,'Longest lane',2],[G.army===j?1:0,'Biggest fleet',2],[r,'relic',r],[(P(j).fr||[]).length,'beacon',(P(j).fr||[]).length]].filter(x=>x[0]).map(([n,l,v])=>({n,l,v}))}
+ return [[o,'outpost',o],[c,'colony',c*2],[G.longest===j?1:0,'Longest lane',2],[G.army===j?1:0,'Biggest fleet',2],[r,'relic',r],[(P(j).fr||[]).length,'beacon',(P(j).fr||[]).length],[P(j).bty||0,'derelict',P(j).bty||0]].filter(x=>x[0]).map(([n,l,v])=>({n,l,v}))}
 const ptsLab=x=>x.l[0]===x.l[0].toUpperCase()?x.l:x.n+' '+(x.n>1?(x.l==='colony'?'colonies':x.l+'s'):x.l);
 const ptsText=j=>ptsParts(j).map(x=>`${ptsLab(x)} +${x.v}`).join(', ');
 
@@ -1204,7 +1262,7 @@ ${res?(()=>{const r=rankOf(res.a.xp),r0=rankOf(res.before);return `<div class="r
  a=>{if(a==='again')newGame(G.opts);if(a==='setup')openNew();if(a==='copy')copyLog()},true);
 }
 function copyLog(){
- const t=['Starcrest game log',`${new Date().toLocaleString()} · ${G.rim?`${G.opts.rimMap==='random'?'Uncharted':'Standard'} Rim (Outer Rim expansion), ${G.tiles.filter(t=>t.t!=='void').length} sectors, first to ${G.goal}`:`${SHAPES[G.shape]?SHAPES[G.shape].n:'Uncharted'} cluster, ${H.length} sectors`}`,'',
+ const t=['Starcrest game log',`${new Date().toLocaleString()} · ${G.rim?`${G.survey?'Deep Survey expansion':(G.opts.rimMap==='random'?'Uncharted':'Standard')+' Rim (Outer Rim expansion)'}, ${G.tiles.filter(t=>t.t!=='void').length} sectors, first to ${G.goal}`:`${SHAPES[G.shape]?SHAPES[G.shape].n:'Uncharted'} cluster, ${H.length} sectors`}`,'',
   'Final scores:',...[...Array(G.n).keys()].sort((a,b)=>vpAll(b)-vpAll(a)).map(j=>`  ${nm(j)}${isBot(j)?' ('+sty(j).n+')':''}: ${vpAll(j)} points (${ptsText(j)})`),'',
   'Log:',...G.log.map(l=>'  '+l.m)].join('\n');
  const fallback=()=>{sheet(`${X}<h2>Game log</h2><p>Select all, then copy.</p><textarea id="logtxt" readonly style="width:100%;height:50vh;font:14px/1.4 monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px">${esc(t)}</textarea><button class="sec" style="width:100%;margin-top:8px" data-a="back">Back to results</button>`,a=>{if(a==='back')showWin()});const ta=$('logtxt');ta.focus();ta.select()};
@@ -1218,24 +1276,24 @@ function openNew(){
  const draw=()=>{
   const sy=$('sheet').scrollTop;
   const nh=o.humans.slice(0,o.n).filter(Boolean).length,nb=o.n-nh,mm=mapMode();
-  const mapName=o.rim?(o.rimMap==='random'?'Uncharted Rim':'Standard Rim'):mm==='starter'?'Starter board':mm==='pick'?SHAPES[o.shape].n+' board':'Random board';
+  const mapName=o.survey?'Deep Survey':o.rim?(o.rimMap==='random'?'Uncharted Rim':'Standard Rim'):mm==='starter'?'Starter board':mm==='pick'?SHAPES[o.shape].n+' board':'Random board';
   sheet(`${X}<h2>New game</h2>
 <div class="ng">
 <h3>1. Game</h3>
-<div class="modes">${[[0,'Base game','First to 10 points.'],[1,'Outer Rim','Expansion: haulers, nebulae and outer clusters. First to 12.']].map(([v,t,d])=>`<button data-a="rim" data-r="${v}" class="mode${!!o.rim===!!v?' on':''}" aria-pressed="${!!o.rim===!!v}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>
+<div class="modes">${[[0,'Base game','First to 10 points.'],[1,'Outer Rim','Haulers, nebulae and outer clusters. First to 12.'],[2,'Deep Survey','Unexplored space, scouts, colonists and hidden beacons. First to 13.']].map(([v,t,d])=>{const on=(o.survey?2:o.rim?1:0)===v;return `<button data-a="rim" data-r="${v}" class="mode${on?' on':''}" aria-pressed="${on}"><b>${t}</b><small>${d}</small></button>`}).join('')}</div>
 <h3>2. Players</h3>
 ${seg('n',[[3,'3 players'],[4,'4 players']],o.n)}
 <div class="seats">${[...Array(o.n).keys()].map(i=>{const st=STY[o.styles[i]]?o.styles[i]:'random';return `<div class="seat" style="--c:${PCOL[i]}"><div class="seat-top"><i class="dot"></i><b>${PNAME[i]}</b>${seg('who'+i,[['h','Person'],['c','Computer']],o.humans[i]?'h':'c')}</div>${o.humans[i]?'':`<label class="sty"><span>Style</span><select data-seat="${i}">${[['random','Surprise me'],...Object.keys(STY).filter(k=>k!=='balanced').map(k=>[k,STY[k].n])].map(([k,n])=>`<option value="${k}"${st===k?' selected':''}>${n}</option>`).join('')}</select></label><small class="styd">${st==='random'?'A random style, revealed as you play.':STY[st].d[0].toUpperCase()+STY[st].d.slice(1)+'.'}</small>`}</div>`}).join('')}</div>
 <p class="hint">More than one person? Pass the phone between turns.</p>
 <h3>3. Map</h3>
-${o.rim?seg('rimMap',[['std','Standard'],['random','Uncharted']],o.rimMap==='random'?'random':'std')+`<p class="hint">${o.rimMap==='random'?'Random size, number of clusters and layout.':`A home cluster and ${o.n===3?3:4} outer clusters, laid out fresh each game.`}</p>`
+${o.survey?'<p class="hint">Your home cluster sits at the bottom. Everything above is hidden until a scout or hauler reaches it.</p>':o.rim?seg('rimMap',[['std','Standard'],['random','Uncharted']],o.rimMap==='random'?'random':'std')+`<p class="hint">${o.rimMap==='random'?'Random size, number of clusters and layout.':`A home cluster and ${o.n===3?3:4} outer clusters, laid out fresh each game.`}</p>`
  :seg('mm',[['random','Random'],['pick','Choose'],['starter','Starter']],mm)+(mm==='pick'?`<div class="shapes">${Object.keys(SHAPES).map(k=>`<button data-a="shape" data-r="${k}" class="${o.shape===k?'on':''}"><b>${SHAPES[k].n}</b><small>${SHAPES[k].rows.reduce((a,b)=>a+b)} sectors</small></button>`).join('')}</div>`:`<p class="hint">${mm==='starter'?'The same balanced board every time. Good for learning.':'A new shape, size and layout every game.'}</p>`)}
 <h3>4. Computer speed</h3>
 ${seg('fast',[[0,'Relaxed'],[1,'Quick']],o.fast?1:0)}
 </div>
 <div class="ng-go"><small>${o.n} players · ${nh===0?'all computers':nh===1?(nb?`you vs ${nb} computer${nb>1?'s':''}`:'just you'):`${nh} people${nb?` + ${nb} computer${nb>1?'s':''}`:''}`} · ${mapName}</small><button class="pri" data-a="go">Start game</button></div>`,
   (a,r)=>{
-   if(a==='rim')o.rim=r==='1';
+   if(a==='rim'){o.rim=r!=='0';o.survey=r==='2'}
    if(a==='n')o.n=+r;
    if(a.startsWith('who')){const k=+a.slice(3);o.humans[k]=r==='h'}
    if(a==='rimMap')o.rimMap=r;
@@ -1257,13 +1315,15 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clear
 let seaFor=null;
 function renderBoard(){
  const tg=targets(),T=G.tiles;let s='';
- if(G.rim&&seaFor!==G.id){seaFor=G.id;const L=H.filter((_,k)=>!isVoid(k));$('sea').innerHTML=$('sea').innerHTML.replace(/<polygon class="(shallow|halo|shore)"[^>]*>(<\/polygon>)?/g,'')+L.map(h=>`<polygon class="halo" points="${hexPts(h.x,h.y,S*1.14)}"/>`).join('')+L.map(h=>`<polygon class="shore" points="${hexPts(h.x,h.y,S*1.14)}"/>`).join('');const xs=L.map(h=>h.x),ys=L.map(h=>h.y),pd=S+52,x0=Math.min(...xs)-pd,y0=Math.min(...ys)-pd;VB0={x:x0,y:y0,w:Math.max(...xs)+pd-x0,h:Math.max(...ys)+pd-y0};VB={...VB0};setVB()}
+ const sk=G.id+':'+G.tiles.filter(t=>!t.fog).length;if(G.rim&&seaFor!==sk){const fresh=!seaFor||seaFor.split(':')[0]!==G.id;seaFor=sk;const L=H.filter((_,k)=>!isVoid(k)&&!fogd(k));$('sea').innerHTML=$('sea').innerHTML.replace(/<polygon class="(shallow|halo|shore)"[^>]*>(<\/polygon>)?/g,'')+L.map(h=>`<polygon class="halo" points="${hexPts(h.x,h.y,S*1.14)}"/>`).join('')+L.map(h=>`<polygon class="shore" points="${hexPts(h.x,h.y,S*1.14)}"/>`).join('');const xs=L.map(h=>h.x),ys=L.map(h=>h.y),pd=S+52,x0=Math.min(...xs)-pd,y0=Math.min(...ys)-pd;if(fresh&&!G.survey){VB0={x:x0,y:y0,w:Math.max(...xs)+pd-x0,h:Math.max(...ys)+pd-y0};VB={...VB0};setVB()}}
  G.ports.forEach(pt=>{
   const e=E[pt.e],m=emid(pt.e),c=H[e.h[0]],dx=m.x-c.x,dy=m.y-c.y,l=Math.hypot(dx,dy),px=m.x+dx/l*34,py=m.y+dy/l*34;
   s+=`<g class="port"><line x1="${V[e.a].x}" y1="${V[e.a].y}" x2="${px}" y2="${py}"/><line x1="${V[e.b].x}" y1="${V[e.b].y}" x2="${px}" y2="${py}"/><circle cx="${px}" cy="${py}" r="19"/>${pt.t==='any'?`<text x="${px}" y="${py+4}" style="font-size:13px">3:1</text>`:`<use href="#i-${pt.t}" x="${px-10}" y="${py-15}" width="20" height="20"/><text x="${px}" y="${py+14}">2:1</text>`}</g>`;
  });
  H.forEach((h,i)=>{
   const t=T[i],hi=t.n===6||t.n===8;
+  if(t.fog){s+=`<g pointer-events="none"><polygon points="${hexPts(h.x,h.y,S*.95)}" fill="#140a3acc" stroke="#7b6bd6" stroke-width="2" stroke-dasharray="6 6"/><text x="${h.x}" y="${h.y+10}" text-anchor="middle" font-size="28" font-weight="900" fill="#7b6bd6" opacity=".8">?</text></g>`;return}
+  if(t.bounty)s+=`<g pointer-events="none" transform="translate(${h.x} ${h.y})"><circle r="20" fill="#3a2a0a" stroke="#ffd23f" stroke-width="3"/><path d="M0 -12 l3.5 8 8.5 .8 -6.5 5.6 2 8.4 -7.5 -4.4 -7.5 4.4 2 -8.4 -6.5 -5.6 8.5 -.8z" fill="#ffd23f"/></g>`;
   if(t.t==='void'){s+=`<polygon points="${hexPts(h.x,h.y,S*.9)}" fill="#ffffff05" stroke="#9fd8ff22" stroke-width="1.5" stroke-dasharray="3 7" pointer-events="none"/>`;return}
   s+=`<g class="tile${G.hl&&t.n===G.hl?' hot':''}" transform="translate(${h.x} ${h.y}) scale(.95) translate(${-h.x} ${-h.y})"><polygon points="${hexPts(h.x,h.y,S*.97)}" fill="url(#g-${t.t})" stroke="${RC[t.t]?shade(RC[t.t],-.3):t.t==='neb'?'#4a1384':'#000'}" stroke-width="5"/><polygon points="${hexPts(h.x,h.y,S*.86)}" fill="none" stroke="${RC[t.t]?shade(RC[t.t],.4):'#9b7bff'}" stroke-width="2.5" opacity=".9"/>${t.t==='dunes'||t.t==='neb'?`<use href="#a-${t.t}" x="${h.x-S}" y="${h.y-S}" width="${2*S}" height="${2*S}"/>`:`<use href="#b-${t.t}" x="${h.x-S}" y="${h.y-S}" width="${2*S}" height="${2*S}"/><circle cx="${h.x}" cy="${h.y-31}" r="15" fill="${shade(RC[t.t],.55)}" stroke="${shade(RC[t.t],-.25)}" stroke-width="1.5"/><use href="#i-${t.t}" x="${h.x-11}" y="${h.y-42}" width="22" height="22"/>`}`;
   if(t.n){const p=pips(t.n);s+=`<rect class="tok" x="${h.x-22}" y="${h.y-14}" width="44" height="44" rx="8"/><text class="num${hi?' hi':''}" x="${h.x}" y="${h.y+16}">${t.n}</text>${[...Array(p)].map((_,k)=>`<circle class="pip${hi?' hi':''}" cx="${h.x+(k-(p-1)/2)*5.2}" cy="${h.y+24}" r="2"/>`).join('')}`}
@@ -1277,6 +1337,8 @@ function renderBoard(){
   s+=`<g class="${np&&prevB.s&&prevB.s[e]!==o?'pop':''}"><line x1="${a.x+(b.x-a.x)*.12}" y1="${a.y+(b.y-a.y)*.12}" x2="${b.x+(a.x-b.x)*.12}" y2="${b.y+(a.y-b.y)*.12}" stroke="${shade(c,-.1)}" stroke-width="5" stroke-dasharray="1 9" stroke-linecap="round"/><g transform="translate(${mx} ${my}) rotate(${ang})"><path d="M-18,-8 L12,-8 L21,0 L12,8 L-18,8 L-13,0Z" fill="url(#pc${P(o).col})" stroke="${dk}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="5" cy="0" r="3" fill="#13203a" opacity=".7"/></g></g>`});
  if(G.rim&&myTurn()&&G.phase==='main'&&!G.mode&&afford(P(G.cur),'ship'))shipsFor(G.cur).forEach(e=>{const a=V[E[e].a],b=V[E[e].b],m=emid(e),ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
   s+=`<g class="shint" data-k="sh" data-i="${e}" transform="translate(${m.x} ${m.y})"><circle r="17"/><g transform="rotate(${ang}) scale(.62)"><path d="M-18,-8 L12,-8 L21,0 L12,8 L-18,8 L-13,0Z" fill="#6ee9ff" stroke="#0a1a3a" stroke-width="2.5" stroke-linejoin="round"/></g><circle class="hit" r="22"/></g>`});
+ (G.scouts||[]).forEach((sc,k)=>{const a=V[E[sc.e].a],b=V[E[sc.e].b],m=emid(sc.e),dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy),ox=m.x-dy/l*13,oy=m.y+dx/l*13,c=PCOL[P(sc.o).col],dk=c==='#f5f5f5'?'#3a4356':shade(c,-.55),live=sc.o===G.cur&&myTurn()&&G.phase==='main'&&sc.m>0;
+  s+=`<g class="scout${live?' live':''}${G.mode==='move'&&G.selScout===k?' sel':''}" data-k="sc" data-i="${k}" transform="translate(${ox} ${oy})"><circle class="ring" r="19"/><path d="M0,-15 L9,8 L0,4 L-9,8Z" fill="${c}" stroke="${dk}" stroke-width="2.5" stroke-linejoin="round"/>${sc.col?'<circle cx="0" cy="-3" r="3.5" fill="#fff" stroke="#13203a" stroke-width="1.5"/>':''}<circle class="hit" r="22"/></g>`});
  tg.e.forEach(e=>{const a=V[E[e].a],b=V[E[e].b],k=.2,x1=a.x+(b.x-a.x)*k,y1=a.y+(b.y-a.y)*k,x2=b.x+(a.x-b.x)*k,y2=b.y+(a.y-b.y)*k;
   const mx=(x1+x2)/2,my=(y1+y2)/2;s+=`<g class="tgtg"><line class="tgte" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle class="tgtb" cx="${mx}" cy="${my}" r="17"/><ellipse class="tgts" cx="${mx-5}" cy="${my-7}" rx="5.5" ry="3.2" transform="rotate(-25 ${mx-5} ${my-7})"/></g><line class="hit" data-k="e" data-i="${e}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="26"/>`});
  G.verts.forEach((b,v)=>{if(b.o==null)return;const{x,y}=V[v],c=PCOL[P(b.o).col];
@@ -1302,7 +1364,7 @@ function render(){
  $('status').style.setProperty('--c',PCOL[cp.col]);
  if(pick&&!(me&&G.mode))pick=null;
  $('status').hidden=!(me&&(G.mode||pick));
- $('status').innerHTML=`<div><b>${esc(txt[0])}</b><small>${esc(pick?'Tap Confirm, or tap another glowing spot.':txt[1])}</small></div>${me&&['road','village','town','ship'].includes(G.mode)?'<button>Cancel</button>':''}${me&&G.mode==='freeRoad'?'<button>Skip</button>':''}${pick?'<button class="ok" id="s-ok">Confirm</button>':''}`;
+ $('status').innerHTML=`<div><b>${esc(txt[0])}</b><small>${esc(pick?'Tap Confirm, or tap another glowing spot.':txt[1])}</small></div>${me&&['road','village','town','ship','scout','move','settle'].includes(G.mode)?'<button>Cancel</button>':''}${me&&G.mode==='freeRoad'?'<button>Skip</button>':''}${pick?'<button class="ok" id="s-ok">Confirm</button>':''}`;
  const BI='<svg viewBox="0 0 24 24" style="width:24px;height:24px"><path d="M3 9 L12 4 L21 9Z" fill="#1d4a8a"/><path d="M5 10h2v7H5zM11 10h2v7h-2zM17 10h2v7h-2z" fill="#1d4a8a"/><rect x="3" y="18" width="18" height="2.5" fill="#1d4a8a"/></svg>';
  $('bank').setAttribute('aria-expanded',bankOpen);
  $('bank').innerHTML=!bankOpen?BI:R.map(r=>`<span title="${RN[r]}"><svg><use href="#i-${r}"/></svg>${G.bank[r]}</span>`).join('')+`<span title="Tech cards"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" fill="#8ff3ff" stroke="#0a1030" stroke-width="1.5"/><path d="M9 12l2 2 4-5" stroke="#0a1030" stroke-width="2" fill="none"/></svg>${G.deck.length}</span>`;
@@ -1313,7 +1375,7 @@ function render(){
  const main=me&&G.phase==='main'&&!G.mode;
  const can=c=>main&&afford(cp,c);
  $('a-build').disabled=!(me&&G.phase==='main'&&G.mode!=='freeRoad');
- $('a-build').innerHTML=me&&['road','village','town','ship'].includes(G.mode)?'<svg><use href="#u-x"/></svg>':'<svg><use href="#u-build"/></svg>';$('a-build').setAttribute('aria-label',me&&G.mode?'Cancel':'Build');
+ $('a-build').innerHTML=me&&['road','village','town','ship','scout','move','settle'].includes(G.mode)?'<svg><use href="#u-x"/></svg>':'<svg><use href="#u-build"/></svg>';$('a-build').setAttribute('aria-label',me&&G.mode?'Cancel':'Build');
  $('a-build').classList.toggle('act',me&&!!G.mode&&G.mode!=='robber');
  $('a-trade').disabled=!main;
  $('a-cards').disabled=!vp.dev.length;
@@ -1337,6 +1399,9 @@ function statusText(){
   case 'freeRoad':return [`Lane crew: ${G.freeRoads} free lane${G.freeRoads>1?'s':''}`,'Tap a glowing edge, then Confirm.'];
   case 'village':return ['Build an outpost','Tap a glowing junction, then Confirm.'];
   case 'town':return ['Found a colony','Tap one of your outposts, then Confirm.'];
+  case 'scout':return ['Build a scout','Tap a glowing edge next to your building, then Confirm.'];
+  case 'move':return [`Move scout: ${G.scouts[G.selScout].m} move${G.scouts[G.selScout].m>1?'s':''} left`,'Tap a glowing edge, then Confirm. Moving reveals hidden space.'];
+  case 'settle':return ['Land colonists','Tap a glowing junction, then Confirm.'];
   case 'ship':return ['Launch a hauler','Each hauler must touch your coastal building or the end of your last hauler. Tap a glowing edge, then Confirm.'];
   case 'robber':return ['Move the raider','Tap a sector touching a rival. It stops producing until the raider leaves.'];
  }
