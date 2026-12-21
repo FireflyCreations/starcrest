@@ -304,8 +304,8 @@ header nav{display:flex;gap:6px}
  </ul>
  <h3>Deep Survey expansion (optional)</h3>
  <ul>
-  <li>Uses the Outer Rim rules (haulers, nebulae, beacons) on a tall map: your home cluster is at the bottom and everything else starts hidden. <b>First to 13 points wins.</b></li>
-  <li><b>Scout</b> (1 starwood, 1 biogel, 3 each): built on an open-space edge touching your building. From your next turn, tap it and fly up to 3 edges per turn. Scouts and haulers reveal hidden sectors as they pass: you get 1 card of that sector's type, or a card you're short of for empty space.</li>
+  <li>A tall map: your home cluster is at the bottom and everything else starts hidden. Nebulae and frontier beacons work as in Outer Rim, but there are <b>no haulers</b>: scouts are your only ships. <b>First to 13 points wins.</b></li>
+  <li><b>Scout</b> (1 starwood, 1 biogel, 3 each): built on an open-space edge touching your building. From your next turn, tap it and fly up to 3 edges per turn. Scouts reveal hidden sectors as they pass: you get 1 card of that sector's type, or a card you're short of for empty space.</li>
   <li><b>Colonist</b> (outpost cost): load onto a scout that touches one of your buildings. Fly it anywhere and <b>Land colonists</b> to found an outpost at its spot, no lanes needed. Distance rules still apply.</li>
   <li><b>Derelict beacons:</b> 3 are hidden in deep space. The first scout to reach one claims +1 point and a free card.</li>
  </ul>
@@ -593,7 +593,7 @@ const free=v=>landV(v)&&G.verts[v].o==null&&V[v].n.every(x=>G.verts[x].o==null);
 const setupSpots=()=>V.map((_,v)=>v).filter(v=>free(v)&&(!G.rim||V[v].h.some(h=>G.tiles[h].c===0)));
 const canVillage=(i,v)=>free(v)&&V[v].e.some(e=>G.edges[e]===i||(G.ships&&G.ships[e]===i));
 function canShip(i,e){
- if(!G.rim||!shipE(e)||G.edges[e]!=null||G.ships[e]!=null||!P(i).pieces.ship)return false;
+ if(!G.rim||G.survey||!shipE(e)||G.edges[e]!=null||G.ships[e]!=null||!P(i).pieces.ship)return false;
  if(isVoid(G.robber)&&E[e].h.includes(G.robber))return false;
  return [E[e].a,E[e].b].some(x=>{const o=G.verts[x].o;if(o===i)return true;if(o!=null)return false;return V[x].e.some(f=>f!==e&&G.ships[f]===i)});
 }
@@ -1041,7 +1041,7 @@ function whyNot(i,k){
  if(k==='charter')return 'The tech deck is empty.';
  if(k==='road')return p.pieces.road?'No open edge next to your lanes or buildings.':'All 15 lanes are built.';
  if(k==='town')return p.pieces.town?'You have no outposts to upgrade.':'All 4 colonies are built.';
- if(k==='village')return p.pieces.village?`No open junction yet. Extend a lane${G.rim?' or hauler':''} so it ends at least 2 edges from every building.`:'All 5 outposts are built. Upgrading one to a colony frees it up.';
+ if(k==='village')return p.pieces.village?`No open junction yet. Extend a lane${G.rim&&!G.survey?' or hauler':G.survey?' or land colonists from a scout':''} so it ends at least 2 edges from every building.`:'All 5 outposts are built. Upgrading one to a colony frees it up.';
  if(k==='scout')return p.pieces.scout?'Scouts launch from an edge of open space touching your outpost or colony.':'All 3 scouts are built.';
  if(k==='kit')return myScouts(i).length?'Move a scout so it touches one of your buildings first.':'Build a scout first.';
  if(k==='settle')return 'Fly a scout carrying colonists next to an open junction.';
@@ -1052,7 +1052,7 @@ function whyNot(i,k){
 }
 function openBuild(){
  const i=G.cur,p=P(i);
- const opts=[['road','Lane','Joins your network. 5+ in a row earns Longest lane.',p.pieces.road>0&&roadsFor(i).length],['village','Outpost','1 point. Collects from every sector it touches.',p.pieces.village>0&&spots(i).length],['town','Colony','Upgrade an outpost: 2 points, double harvest.',p.pieces.town>0&&myVillages(i).length],['charter','Tech card','A hidden card: escort, progress or relic.',G.deck.length>0],...(G.survey?[['scout','Scout','A ship that flies up to 3 edges a turn, revealing space. Tap it on the board to move it.',scoutSpots(i).length>0],['kit','Colonist','Load onto your scout while it touches your building. Drop it later to found an outpost anywhere it reaches.',p.pieces.village>0&&kitScouts(i).length>0],['settle','Land colonists','Found an outpost where your loaded scout is. No cost.',p.pieces.village>0&&settleSpots(i).length>0]]:[]),...(G.rim?[['ship','Hauler','Crosses open space to outer clusters. Counts toward Longest lane.',p.pieces.ship>0&&shipsFor(i).length]]:[])];
+ const opts=[['road','Lane','Joins your network. 5+ in a row earns Longest lane.',p.pieces.road>0&&roadsFor(i).length],['village','Outpost','1 point. Collects from every sector it touches.',p.pieces.village>0&&spots(i).length],['town','Colony','Upgrade an outpost: 2 points, double harvest.',p.pieces.town>0&&myVillages(i).length],['charter','Tech card','A hidden card: escort, progress or relic.',G.deck.length>0],...(G.survey?[['scout','Scout','A ship that flies up to 3 edges a turn, revealing space. Tap it on the board to move it.',scoutSpots(i).length>0],['kit','Colonist','Load onto your scout while it touches your building. Drop it later to found an outpost anywhere it reaches.',p.pieces.village>0&&kitScouts(i).length>0],['settle','Land colonists','Found an outpost where your loaded scout is. No cost.',p.pieces.village>0&&settleSpots(i).length>0]]:[]),...(G.rim&&!G.survey?[['ship','Hauler','Crosses open space to outer clusters. Counts toward Longest lane.',p.pieces.ship>0&&shipsFor(i).length]]:[])];
  const cost=k=>Object.entries(COST[k]||{}).flatMap(([r,n])=>[...Array(n)].map((_,x)=>`<svg class="${p.hand[r]>x?'':'no'}"><use href="#i-${r}"/></svg>`)).join('');
  sheet(`${X}<h2>Build</h2><p>Outlined grey icons are cards you still need.</p>${opts.map(([k,n,d,ok])=>{const a=k==='settle'||afford(p,k==='kit'?'village':k),can=ok&&a;return `<button class="bopt" data-a="b" data-r="${k}" ${can?'':'disabled'}><b>${n}</b><span class="cost">${cost(k)}</span><small>${can?d:!ok?whyNot(i,k):k==='settle'?d:'Missing '+missing(p.hand,k)+' card'+(missing(p.hand,k)>1?'s':'')+'. '+d}</small></button>`}).join('')}`,
  (a,k)=>{closeSheet();if(k==='kit'){const ks=kitScouts(i);if(ks.length&&afford(p,'village')&&p.pieces.village>0){loadKit(i,ks[0]);render()}return}if(k==='charter'){if(afford(p,'charter')&&G.deck.length){buyCharter(i);render();checkWin()}}else buildMode(k)});
@@ -1282,13 +1282,13 @@ function openNew(){
   sheet(`${X}<h2>New game</h2>
 <div class="ng">
 <h3>1. Game</h3>
-<div class="modes">${[[0,'Base game','First to 10 points.'],[1,'Outer Rim','Haulers, nebulae and outer clusters. First to 12.'],[2,'Deep Survey','Unexplored space, scouts, colonists and hidden beacons. First to 13.']].map(([v,t,d])=>{const on=(o.survey?2:o.rim?1:0)===v;return `<button data-a="rim" data-r="${v}" class="mode${on?' on':''}" aria-pressed="${on}"><b>${t}</b><small>${d}</small></button>`}).join('')}</div>
+<div class="modes">${[[0,'Base game','First to 10 points.'],[1,'Outer Rim','Haulers, nebulae and outer clusters. First to 12.'],[2,'Deep Survey','Explore hidden space with scouts, carry colonists, find beacons. First to 13.']].map(([v,t,d])=>{const on=(o.survey?2:o.rim?1:0)===v;return `<button data-a="rim" data-r="${v}" class="mode${on?' on':''}" aria-pressed="${on}"><b>${t}</b><small>${d}</small></button>`}).join('')}</div>
 <h3>2. Players</h3>
 ${seg('n',[[3,'3 players'],[4,'4 players']],o.n)}
 <div class="seats">${[...Array(o.n).keys()].map(i=>{const st=STY[o.styles[i]]?o.styles[i]:'random';return `<div class="seat" style="--c:${PCOL[i]}"><div class="seat-top"><i class="dot"></i><b>${PNAME[i]}</b>${seg('who'+i,[['h','Person'],['c','Computer']],o.humans[i]?'h':'c')}</div>${o.humans[i]?'':`<label class="sty"><span>Style</span><select data-seat="${i}">${[['random','Surprise me'],...Object.keys(STY).filter(k=>k!=='balanced').map(k=>[k,STY[k].n])].map(([k,n])=>`<option value="${k}"${st===k?' selected':''}>${n}</option>`).join('')}</select></label><small class="styd">${st==='random'?'A random style, revealed as you play.':STY[st].d[0].toUpperCase()+STY[st].d.slice(1)+'.'}</small>`}</div>`}).join('')}</div>
 <p class="hint">More than one person? Pass the phone between turns.</p>
 <h3>3. Map</h3>
-${o.survey?'<p class="hint">Your home cluster sits at the bottom. Everything above is hidden until a scout or hauler reaches it.</p>':o.rim?seg('rimMap',[['std','Standard'],['random','Uncharted']],o.rimMap==='random'?'random':'std')+`<p class="hint">${o.rimMap==='random'?'Random size, number of clusters and layout.':`A home cluster and ${o.n===3?3:4} outer clusters, laid out fresh each game.`}</p>`
+${o.survey?'<p class="hint">Your home cluster sits at the bottom. Everything above is hidden until a scout reaches it. No haulers here: scouts do all the flying.</p>':o.rim?seg('rimMap',[['std','Standard'],['random','Uncharted']],o.rimMap==='random'?'random':'std')+`<p class="hint">${o.rimMap==='random'?'Random size, number of clusters and layout.':`A home cluster and ${o.n===3?3:4} outer clusters, laid out fresh each game.`}</p>`
  :seg('mm',[['random','Random'],['pick','Choose'],['starter','Starter']],mm)+(mm==='pick'?`<div class="shapes">${Object.keys(SHAPES).map(k=>`<button data-a="shape" data-r="${k}" class="${o.shape===k?'on':''}"><b>${SHAPES[k].n}</b><small>${SHAPES[k].rows.reduce((a,b)=>a+b)} sectors</small></button>`).join('')}</div>`:`<p class="hint">${mm==='starter'?'The same balanced board every time. Good for learning.':'A new shape, size and layout every game.'}</p>`)}
 <h3>4. Computer speed</h3>
 ${seg('fast',[[0,'Relaxed'],[1,'Quick']],o.fast?1:0)}
@@ -1394,9 +1394,9 @@ function statusText(){
  const i=G.cur,n=nm(i),p=P(i);
  if(G.phase==='over')return [n==='You'?'You win!':`${n} wins`,'Start a new game for a fresh cluster.'];
  if(!myTurn())return G.phase==='discard'?['Waiting for discards…','A 7 was rolled.']:[`${n} is ${G.phase==='setup'?'choosing a spot':'taking their turn'}…`,`${sty(i).n}${sty(i).d?': '+sty(i).d:''}.`];
- const who=n==='You'?'':n+': ',buy=['road','village','town','charter',...(G.rim?['ship']:[])].filter(c=>afford(p,c)).map(c=>({road:'Lane',village:'Outpost',town:'Colony',charter:'Tech',ship:'Hauler'})[c]);
+ const who=n==='You'?'':n+': ',buy=['road','village','town','charter',...(G.rim&&!G.survey?['ship']:[])].filter(c=>afford(p,c)).map(c=>({road:'Lane',village:'Outpost',town:'Colony',charter:'Tech',ship:'Hauler'})[c]);
  switch(G.mode){
-  case 'setupVillage':return [who+`Place your ${G.setupIdx<G.n?'first':'second'} outpost`,G.rim&&G.setupIdx>=G.n?'Tip: a junction on the edge of open space (anchor badge) lets you launch haulers to the outer clusters right away.':G.setupIdx<G.n?(HINTS?'The number on each bubble is how often it pays. Green (10+) is great. Mix resources.':'Junctions touching 6s and 8s pay out most. Aim for a mix of resources.'):(HINTS?'Pick a spot touching 3 sectors with a big number: it pays a card from each, right away.':'This one pays a card from every sector it touches, right away.')];
+  case 'setupVillage':return [who+`Place your ${G.setupIdx<G.n?'first':'second'} outpost`,G.rim&&G.setupIdx>=G.n?(G.survey?'Tip: a junction on the edge of open space (anchor badge) lets you launch scouts into the fog right away.':'Tip: a junction on the edge of open space (anchor badge) lets you launch haulers to the outer clusters right away.'):G.setupIdx<G.n?(HINTS?'The number on each bubble is how often it pays. Green (10+) is great. Mix resources.':'Junctions touching 6s and 8s pay out most. Aim for a mix of resources.'):(HINTS?'Pick a spot touching 3 sectors with a big number: it pays a card from each, right away.':'This one pays a card from every sector it touches, right away.')];
   case 'setupRoad':return [who+'Add a lane touching it','Point it toward a station or a good open junction.'];
   case 'road':return ['Open a lane','Tap a glowing edge, then Confirm.'];
   case 'freeRoad':return [`Lane crew: ${G.freeRoads} free lane${G.freeRoads>1?'s':''}`,'Tap a glowing edge, then Confirm.'];
