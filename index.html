@@ -304,10 +304,9 @@ header nav{display:flex;gap:6px}
  </ul>
  <h3>Deep Survey expansion (optional)</h3>
  <ul>
-  <li>A tall map: your home cluster is at the bottom and everything else starts hidden. Nebulae and frontier beacons work as in Outer Rim, but there are <b>no haulers</b>: scouts are your only ships. <b>First to 13 points wins.</b></li>
+  <li>A tall map: your home cluster is at the bottom and everything else starts hidden. Nebulae and frontier beacons work as in Outer Rim, but there are <b>no haulers</b>: scouts are your only ships. <b>First to 12 points wins.</b></li>
   <li><b>Scout</b> (1 starwood, 1 biogel, 3 each): built on an open-space edge touching your building. From your next turn, tap it and fly up to 3 edges per turn. Scouts reveal hidden sectors as they pass: you get 1 card of that sector's type, or a card you're short of for empty space.</li>
   <li><b>Colonist</b> (outpost cost): load onto a scout that touches one of your buildings. Fly it anywhere and <b>Land colonists</b> to found an outpost at its spot, no lanes needed. Distance rules still apply.</li>
-  <li><b>Derelict beacons:</b> 3 are hidden in deep space. The first scout to reach one claims +1 point and a free card.</li>
  </ul>
  <h3>Setup</h3>
  <p>Each player places an outpost and a lane, then a second pair in reverse order. Your second outpost pays out one card from each sector it touches.</p>
@@ -561,7 +560,7 @@ function rimGame(o){
   if(fair&&hp>=(home.length-1)*3.2&&hr>=2&&tiles.every((t,i)=>!(t.t==='neb'&&red(t.n))&&(!red(t.n)||HN[i].every(j=>!red(tiles[j].n)))))break;
  }
  if(sv){const nearHome=h=>cl[h]===0||HN[h].some(j=>cl[j]===0);tiles.forEach((t,h)=>{if(!nearHome(h))t.fog=true});
-  const far=h=>Math.min(...home.map(k=>Math.hypot(H[k].x-H[h].x,H[k].y-H[h].y)));shuffle(tiles.map((t,h)=>h).filter(h=>tiles[h].fog&&tiles[h].t==='void'&&HN[h].every(j=>tiles[j].t==='void')).sort((a,b)=>far(b)-far(a)).slice(0,9)).slice(0,3).forEach(h=>tiles[h].bounty=true)}
+  const far=h=>Math.min(...home.map(k=>Math.hypot(H[k].x-H[h].x,H[k].y-H[h].y)));shuffle(tiles.map((t,h)=>h).filter(h=>tiles[h].fog&&tiles[h].t==='void'&&HN[h].every(j=>tiles[j].t==='void')).sort((a,b)=>far(b)-far(a)).slice(0,9)).slice(0,0).forEach(h=>tiles[h].bounty=true)}
  const hc={x:home.reduce((a,k)=>a+H[k].x,0)/home.length,y:home.reduce((a,k)=>a+H[k].y,0)/home.length};
  const coast=E.map((_,e)=>e).filter(e=>E[e].h.some(h=>cl[h]===0)&&(E[e].h.length<2||E[e].h.some(h=>cl[h]===-1))).sort((a,b)=>{const A=emid(a),B=emid(b);return Math.atan2(A.y-hc.y,A.x-hc.x)-Math.atan2(B.y-hc.y,B.x-hc.x)});
  const C=coast.length,np=Math.max(4,Math.round(C/3.4)),spec=Math.min(5,Math.round(np*5/9)),po=Math.floor(Math.random()*3);
@@ -572,12 +571,12 @@ function rimGame(o){
  const nh=o.humans.slice(0,o.n).filter(Boolean).length;
  const players=[...Array(o.n)].map((_,i)=>({name:o.humans[i]?(nh>1?PNAME[i]:'You'):PNAME[i],col:i,bot:!o.humans[i],style:(STY[(o.styles||[])[i]]?o.styles[i]:st[i%st.length]),hand:Object.fromEntries(R.map(r=>[r,0])),dev:[],knights:0,pieces:{road:15,village:5,town:4,ship:15,scout:3},rl:0,fr:[],bty:0}));
  const first=Math.floor(Math.random()*o.n),order=[...Array(o.n).keys()].map(k=>(k+first)%o.n);
- G={v:1,id:Math.random().toString(36).slice(2),opts:o,n:o.n,rim:true,survey:sv,scouts:[],goal:sv?13:12,tiles,ports,robber:tiles.findIndex(t=>t.t==='dunes'),players,
+ G={v:1,id:Math.random().toString(36).slice(2),opts:o,n:o.n,rim:true,survey:sv,scouts:[],goal:12,tiles,ports,robber:tiles.findIndex(t=>t.t==='dunes'),players,
   verts:V.map(()=>({o:null,k:0})),edges:E.map(()=>null),ships:E.map(()=>null),bank:Object.fromEntries(R.map(r=>[r,24])),shape:'rim',rows,deck,
   cur:0,phase:'setup',setupOrder:[...order,...order.slice().reverse()],setupIdx:0,setupLast:null,dice:null,rolled:false,devPlayed:false,
   turn:1,longest:null,army:null,log:[],mode:null,freeRoads:0,winner:null,lastHuman:Math.max(0,players.findIndex(p=>!p.bot)),botOffered:false,hl:0};
  lastHand=null;closeSheet();
- log(sv?`Deep Survey: your home cluster is at the bottom. Everything else is unexplored, with ${nIs} clusters and 3 derelict beacons hidden in it. First to 13 points wins.`:`${wild?'Uncharted Rim':'Outer Rim'}: a home cluster of ${home.length} sectors and ${new Set(isl.map(k=>cl[k])).size} outer clusters across open space. First to 12 points wins.`);
+ log(sv?`Deep Survey: your home cluster is at the bottom. Everything else is unexplored, with ${nIs} clusters hidden in it. First to 12 points wins.`:`${wild?'Uncharted Rim':'Outer Rim'}: a home cluster of ${home.length} sectors and ${new Set(isl.map(k=>cl[k])).size} outer clusters across open space. First to 12 points wins.`);
  setupStep();
 }
 
@@ -1282,7 +1281,7 @@ function openNew(){
   sheet(`${X}<h2>New game</h2>
 <div class="ng">
 <h3>1. Game</h3>
-<div class="modes">${[[0,'Base game','First to 10 points.'],[1,'Outer Rim','Haulers, nebulae and outer clusters. First to 12.'],[2,'Deep Survey','Explore hidden space with scouts, carry colonists, find beacons. First to 13.']].map(([v,t,d])=>{const on=(o.survey?2:o.rim?1:0)===v;return `<button data-a="rim" data-r="${v}" class="mode${on?' on':''}" aria-pressed="${on}"><b>${t}</b><small>${d}</small></button>`}).join('')}</div>
+<div class="modes">${[[0,'Base game','First to 10 points.'],[1,'Outer Rim','Haulers, nebulae and outer clusters. First to 12.'],[2,'Deep Survey','Explore hidden space with scouts, carry colonists to new clusters. First to 12.']].map(([v,t,d])=>{const on=(o.survey?2:o.rim?1:0)===v;return `<button data-a="rim" data-r="${v}" class="mode${on?' on':''}" aria-pressed="${on}"><b>${t}</b><small>${d}</small></button>`}).join('')}</div>
 <h3>2. Players</h3>
 ${seg('n',[[3,'3 players'],[4,'4 players']],o.n)}
 <div class="seats">${[...Array(o.n).keys()].map(i=>{const st=STY[o.styles[i]]?o.styles[i]:'random';return `<div class="seat" style="--c:${PCOL[i]}"><div class="seat-top"><i class="dot"></i><b>${PNAME[i]}</b>${seg('who'+i,[['h','Person'],['c','Computer']],o.humans[i]?'h':'c')}</div>${o.humans[i]?'':`<label class="sty"><span>Style</span><select data-seat="${i}">${[['random','Surprise me'],...Object.keys(STY).filter(k=>k!=='balanced').map(k=>[k,STY[k].n])].map(([k,n])=>`<option value="${k}"${st===k?' selected':''}>${n}</option>`).join('')}</select></label><small class="styd">${st==='random'?'A random style, revealed as you play.':STY[st].d[0].toUpperCase()+STY[st].d.slice(1)+'.'}</small>`}</div>`}).join('')}</div>
