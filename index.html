@@ -494,6 +494,11 @@ function xfer(a,b,r,k){P(a).hand[r]-=k;P(b).hand[r]+=k}
 function pay(i,c){for(const[r,k]of Object.entries(COST[c]))give(i,r,-k)}
 const afford=(p,c)=>Object.entries(COST[c]).every(([r,k])=>p.hand[r]>=k);
 const missing=(hand,g)=>g?Object.entries(COST[g]).reduce((a,[r,k])=>a+Math.max(0,k-hand[r]),0):0;
+const clumpy=tr=>tr.some((t,i)=>R.includes(t)&&HN[i].some(j=>tr[j]===t&&HN[j].some(q=>q!==i&&tr[q]===t&&HN[i].includes(q))));
+const twin=ts=>ts.some((t,i)=>t.n&&HN[i].some(j=>ts[j].n===t.n));
+const isRed=x=>x===6||x===8;
+function deal(terr,M,rnd,bad){const pool=shuffle([...Array(Math.ceil(M/18))].flatMap(()=>[2,3,3,4,4,5,5,6,6,8,8,9,9,10,10,11,11,12]),rnd).slice(0,M),n=terr.map(()=>0),ord=shuffle(terr.map((t,i)=>i).filter(i=>terr[i]!=='dunes'&&terr[i]!=='void'),rnd);
+ ord.sort((a,b)=>HN[b].length-HN[a].length);for(const i of ord){const k=pool.findIndex(x=>!HN[i].some(j=>n[j]===x||(isRed(x)&&isRed(n[j])))&&!(bad&&bad(i,x)));if(k<0)return null;n[i]=pool.splice(k,1)[0]}return n}
 function newGame(o){
  if(o.rim){o.map='random';return rimGame(o)}
  const shape=o.map==='starter'?'classic':(SHAPES[o.shape]?o.shape:'gen'),rows=shape==='gen'?genRows(Math.random):SHAPES[shape].rows;buildGeo(shape,rows);
@@ -501,14 +506,16 @@ function newGame(o){
  const cyc=['timber','wheat','wool','clay','stone'];
  const terr=o.map==='starter'?shuffle(['clay','clay','clay','timber','timber','timber','timber','stone','stone','stone','wheat','wheat','wheat','wheat','wool','wool','wool','wool','dunes'],rnd):shuffle([...Array(holes).fill('dunes'),...[...Array(N-holes)].map((_,k)=>cyc[k%18%5])],rnd);
  if(o.map!=='starter'&&shape==='gen')for(let k=0;k<2;k++){const x=Math.floor(rnd()*N);if(terr[x]!=='dunes')terr[x]=R[Math.floor(rnd()*5)]}
+ for(let t=0;t<300&&clumpy(terr);t++)shuffle(terr,rnd);
  let tiles;
  for(let t=0;t<2000;t++){
-  const M=N-holes,nums=[...Array(Math.ceil(M/18))].flatMap(()=>shuffle([2,3,3,4,4,5,5,6,6,8,8,9,9,10,10,11,11,12],rnd)).slice(0,M);let k=0;
-  tiles=terr.map(t=>({t,n:t==='dunes'?0:nums[k++]}));
+  const nn=deal(terr,N-holes,rnd);if(!nn)continue;
+  tiles=terr.map((t,i)=>({t,n:nn[i]}));
   const red=n=>n===6||n===8;
   const fair=R.every(r=>{const ts=tiles.filter(t=>t.t===r);if(!ts.length)return true;return ts.reduce((a,t)=>a+pips(t.n),0)>=ts.length*2.8&&ts.some(t=>pips(t.n)>=4)});
-  if(fair&&tiles.every((t,i)=>!red(t.n)||HN[i].every(j=>!red(tiles[j].n))))break;
+  if(fair&&!twin(tiles)&&tiles.every((t,i)=>!red(t.n)||HN[i].every(j=>!red(tiles[j].n))))break;
  }
+ if(!tiles){const ps=shuffle([...Array(2)].flatMap(()=>[2,3,3,4,4,5,5,6,6,8,8,9,9,10,10,11,11,12]),rnd);let k=0;tiles=terr.map(t=>({t,n:t==='dunes'?0:ps[k++]}))}
  const C=COAST.length,np=Math.max(4,Math.round(C/3.4)),spec=Math.min(5,Math.round(np*5/9)),off=Math.floor(rnd()*3);
  const pt=shuffle([...shuffle(R.slice(),rnd).slice(0,spec),...Array(np-spec).fill('any')],rnd);
  const ports=pt.map((t,k)=>({e:COAST[(Math.floor(k*C/np)+off)%C],t}));
@@ -548,17 +555,18 @@ function rimGame(o){
  }
  const home=[...Array(N).keys()].filter(k=>cl[k]===0),isl=[...Array(N).keys()].filter(k=>cl[k]>0);
  const cyc=['timber','stone','wheat','wool','clay'],terr=Array(N).fill('void');
- const hr=shuffle(['dunes',...[...Array(home.length-1)].map((_,k)=>cyc[k%5])]);home.forEach((k,n)=>terr[k]=hr[n]);
+ const hr=['dunes',...[...Array(home.length-1)].map((_,k)=>cyc[k%5])];for(let t=0;t<300;t++){shuffle(hr);home.forEach((k,n)=>terr[k]=hr[n]);if(!clumpy(terr))break}
  const off=Math.floor(Math.random()*5),nn=Math.min(isl.length,wild?Math.max(1,Math.round(isl.length/6)):2),ir=shuffle([...Array(nn).fill('neb'),...[...Array(isl.length-nn)].map((_,k)=>cyc[(k+off)%5])]);isl.forEach((k,n)=>terr[k]=ir[n]);
  let tiles;
  for(let t=0;t<3000;t++){
-  const L=terr.filter(x=>x!=='void'&&x!=='dunes').length,nums=[...Array(Math.ceil(L/18))].flatMap(()=>shuffle([2,3,3,4,4,5,5,6,6,8,8,9,9,10,10,11,11,12])).slice(0,L);let k=0;
-  tiles=terr.map((x,h)=>({t:x,n:x==='void'||x==='dunes'?0:nums[k++],c:cl[h]}));
+  const nn=deal(terr,terr.filter(x=>x!=='void'&&x!=='dunes').length,Math.random,(i,x)=>terr[i]==='neb'&&isRed(x));if(!nn)continue;
+  tiles=terr.map((x,h)=>({t:x,n:nn[h],c:cl[h]}));
   const red=n=>n===6||n===8;
   const fair=R.every(r=>{const ts=tiles.filter(t=>t.t===r&&t.c===0);return !ts.length||ts.reduce((a,t)=>a+pips(t.n),0)>=ts.length*2.8&&ts.some(t=>pips(t.n)>=4)});
   const hp=tiles.filter(t=>t.c===0).reduce((x,t)=>x+pips(t.n),0),hr=tiles.filter(t=>t.c===0&&red(t.n)).length;
-  if(fair&&hp>=(home.length-1)*3.2&&hr>=2&&tiles.every((t,i)=>!(t.t==='neb'&&red(t.n))&&(!red(t.n)||HN[i].every(j=>!red(tiles[j].n)))))break;
+  if(fair&&!twin(tiles)&&hp>=(home.length-1)*3.2&&hr>=2&&tiles.every((t,i)=>!(t.t==='neb'&&red(t.n))&&(!red(t.n)||HN[i].every(j=>!red(tiles[j].n)))))break;
  }
+ if(!tiles){const ps=shuffle([...Array(3)].flatMap(()=>[2,3,3,4,4,5,5,6,6,8,8,9,9,10,10,11,11,12]));let k=0;tiles=terr.map((x,h)=>({t:x,n:x==='void'||x==='dunes'?0:ps[k++],c:cl[h]}))}
  if(sv){const nearHome=h=>cl[h]===0||HN[h].some(j=>cl[j]===0);tiles.forEach((t,h)=>{if(!nearHome(h))t.fog=true});
   const far=h=>Math.min(...home.map(k=>Math.hypot(H[k].x-H[h].x,H[k].y-H[h].y)));shuffle(tiles.map((t,h)=>h).filter(h=>tiles[h].fog&&tiles[h].t==='void'&&HN[h].every(j=>tiles[j].t==='void')).sort((a,b)=>far(b)-far(a)).slice(0,9)).slice(0,0).forEach(h=>tiles[h].bounty=true)}
  const hc={x:home.reduce((a,k)=>a+H[k].x,0)/home.length,y:home.reduce((a,k)=>a+H[k].y,0)/home.length};
