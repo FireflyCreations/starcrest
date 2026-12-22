@@ -618,7 +618,7 @@ const kitScouts=i=>myScouts(i).filter(k=>!G.scouts[k].col&&[E[G.scouts[k].e].a,E
 const settleSpots=i=>[...new Set(myScouts(i).filter(k=>G.scouts[k].col).flatMap(k=>[E[G.scouts[k].e].a,E[G.scouts[k].e].b]).filter(free))];
 function moveScout(k,e){const sc=G.scouts[k],{d,par}=scoutBFS(k,sc.m);if(!d.has(e))return false;const path=[];for(let x=e;x!==sc.e;x=par.get(x))path.unshift(x);path.forEach(x=>revealAt(sc.o,x));sc.e=e;sc.m-=d.get(e);return true}
 function loadKit(i,k){pay(i,'village');G.scouts[k].col=true;log(`${nm(i)} loaded a colonist onto a scout`,i)}
-function settleAt(i,v){const k=myScouts(i).find(k=>G.scouts[k].col&&(E[G.scouts[k].e].a===v||E[G.scouts[k].e].b===v));if(k==null)return;G.scouts[k].col=false;placeVillage(i,v);log(`${nm(i)}'s colonists founded an outpost`,i)}
+function settleAt(i,v){const k=myScouts(i).find(k=>G.scouts[k].col&&(E[G.scouts[k].e].a===v||E[G.scouts[k].e].b===v));if(k==null)return;G.scouts[k].col=false;placeVillage(i,v);log(`${nm(i)==='You'?'Your':nm(i)+"'s"} colonists founded an outpost`,i)}
 function shipNudge(i,e){const fr=P(i).fr||[];if([E[e].a,E[e].b].some(v=>free(v)&&V[v].h.some(h=>G.tiles[h].c>0&&!fr.includes(G.tiles[h].c))))toast('Landfall! Build an outpost here for a frontier beacon (+1)');else toast('Hauler launched. Keep the chain going toward an outer cluster.')}
 const tileName=t=>t.t==='dunes'?'the black hole':t.t==='void'?'open space':t.t==='neb'?t.n+' nebula':t.n+' '+RN[t.t].toLowerCase();
 function canRoad(i,e){
