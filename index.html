@@ -137,6 +137,19 @@ header nav{display:flex;gap:6px}
 .star{fill:#fff}
 .undust{opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){.undust{animation:undust 1.1s ease-out;transform-box:fill-box;transform-origin:center}@keyframes undust{from{opacity:1;transform:none}to{opacity:0;transform:scale(1.35) rotate(14deg)}}}
+/* map of the day */
+#twist{position:relative}#twist svg{fill:#ffd23f;stroke:#ffd23f}
+#twist i{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;border-radius:9px;background:var(--coral);color:#fff;font:900 11px/18px Nunito,sans-serif;text-align:center}#twist i:empty{display:none}
+.dnav{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center;margin:4px 0 8px}
+.dnav button{min-height:48px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:24px;font-weight:900}.dnav button:disabled{opacity:.3}
+.dnav b{display:block;font:400 24px/1.1 'Audiowide',sans-serif;color:var(--ink)}.dnav small{color:var(--mute);font-weight:800}
+.dmap{display:block;width:100%;height:min(230px,30vh);background:radial-gradient(circle,#24107a,#0a0630);border:1px solid var(--line);border-radius:14px;padding:8px}
+#sheet p.dtw{text-align:center;font-weight:900;color:#ffd23f;font-size:17px;margin:10px 0}
+.goals{display:grid;gap:6px}.goal{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:800}
+.goal svg,.stars svg{width:24px;height:24px;flex:none;fill:none;stroke:#7f95bd;stroke-width:1.8}.goal.on{border-color:#ffd23f}.goal.on svg,.stars svg.on{fill:#ffd23f;stroke:#ffd23f}
+.stars{display:flex;justify-content:center;gap:6px}.stars svg{width:38px;height:38px}
+.dcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:linear-gradient(#24508f,#183a6b);border:2px solid #ffd23f;border-radius:14px;padding:10px 12px;margin-top:10px;color:var(--ink)}
+.dcard svg.mini{width:76px;height:64px;flex:none}.dcard b{display:block;font-size:17px}.dcard small{display:block;color:var(--mute);line-height:1.3}.dcard em{font-style:normal;font-weight:900;font-size:12px;color:#ffd23f}
 /* sheet */
 #sheet-bg{position:fixed;inset:0;background:#03051099;display:grid;place-items:end center;z-index:10;padding:12px}
 #sheet-bg[hidden]{display:none}
@@ -239,7 +252,7 @@ header nav{display:flex;gap:6px}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="icons"></defs></svg>
 <div id="app">
- <header><h1>Starcrest</h1><nav><button class="ib" id="b-log" aria-label="Log" title="Log"><svg><use href="#u-log"/></svg></button><button class="ib" id="b-help" aria-label="How to play" title="How to play"><svg><use href="#u-help"/></svg></button><button class="ib" id="b-new" aria-label="Game menu" title="Game menu"><svg><use href="#u-new"/></svg></button></nav></header>
+ <header><h1>Starcrest</h1><nav><button class="ib" id="twist" aria-label="Map of the Day" title="Map of the Day"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z"/></svg><i></i></button><button class="ib" id="b-log" aria-label="Log" title="Log"><svg><use href="#u-log"/></svg></button><button class="ib" id="b-help" aria-label="How to play" title="How to play"><svg><use href="#u-help"/></svg></button><button class="ib" id="b-new" aria-label="Game menu" title="Game menu"><svg><use href="#u-new"/></svg></button></nav></header>
  <section id="players" aria-label="Players"></section>
  <div id="board-wrap">
   <svg id="bgfx" aria-hidden="true" viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice"></svg>
@@ -309,6 +322,12 @@ header nav{display:flex;gap:6px}
   <li>A tall map: your home cluster is at the bottom and everything else starts hidden. Nebulae and frontier beacons work as in Outer Rim, but there are <b>no haulers</b>: scouts are your only ships. <b>First to 12 points wins.</b></li>
   <li><b>Scout</b> (1 starwood, 1 biogel, 3 each): built on an open-space edge touching your building. From your next turn, tap it and fly up to 3 edges per turn. Scouts reveal hidden sectors as they pass: you get 1 card of that sector's type, or a card you're short of for empty space.</li>
   <li><b>Colonist</b> (outpost cost): load onto a scout that touches one of your buildings. Fly it anywhere and <b>Land colonists</b> to found an outpost at its spot, no lanes needed. Distance rules still apply.</li>
+ </ul>
+ <h3>Map of the Day</h3>
+ <ul>
+  <li>A new challenge every day, from the star button or the game menu. The board, twist, seats and computer styles are the same for everyone; the dice and tech cards are not.</li>
+  <li>Earn up to 3 stars: one for winning, one for winning quickly, and one for a bonus goal. Fast and bonus stars only count when you win. Replay as often as you like; your best result counts.</li>
+  <li>Your streak counts days in a row that you won that day's map. You can go back to older maps for stars, but they don't add to your streak.</li>
  </ul>
  <h3>Space dust (optional)</h3>
  <ul>
@@ -521,7 +540,7 @@ function deal(terr,M,rnd,bad){const pool=shuffle([...Array(Math.ceil(M/18))].fla
  ord.sort((a,b)=>HN[b].length-HN[a].length);for(const i of ord){const k=pool.findIndex(x=>!HN[i].some(j=>n[j]===x||(isRed(x)&&isRed(n[j])))&&!(bad&&bad(i,x)));if(k<0)return null;n[i]=pool.splice(k,1)[0]}return n}
 /* space dust: hides a sector until something is built touching it (t.dust); the raider's black hole stays visible */
 function dustUp(tiles,o){if(!o.dust||o.survey)return;const rb=tiles.findIndex(t=>t.t==='dunes');tiles.forEach((t,h)=>{if(h!==rb&&t.t!=='void')t.dust=true})}
-function clearDust(i,vs){if(G.phase==='setup')return;const got=[];vs.forEach(v=>V[v].h.forEach(h=>{const t=G.tiles[h];if(t.dust){t.dust=false;got.push(tileName(t))}}));if(got.length)log(`${nm(i)} cleared the dust from ${got.join(', ')}`,i)}
+function clearDust(i,vs){if(G.phase==='setup')return;const got=[];vs.forEach(v=>V[v].h.forEach(h=>{const t=G.tiles[h];if(t.dust){t.dust=false;got.push(tileName(t))}}));if(got.length)P(i).clr=(P(i).clr||0)+got.length;if(got.length)log(`${nm(i)} cleared the dust from ${got.join(', ')}`,i)}
 /* during setup the dust clears for everyone at once, at the end of each round, so going later gives no extra information */
 function setupReveal(){
  if(!G.opts.dust||G.survey)return;let k=0;
@@ -531,10 +550,9 @@ function setupReveal(){
  (G.owed||[]).forEach(([i,v])=>setupCards(i,v));G.owed=[];
 }
 function setupCards(i,v){const got=[];V[v].h.forEach(h=>{const t=G.tiles[h].t;if(R.includes(t)){give(i,t,1);got.push(RN[t])}});log(`${nm(i)} settled and collected ${got.join(', ')||'nothing'}`,i)}
-function newGame(o){
- if(o.rim){o.map='random';return rimGame(o)}
+function makeBoard(o){
  if(o.dust&&o.map==='starter')o.map='random';
- const shape=o.map==='starter'?'classic':(SHAPES[o.shape]?o.shape:'gen'),rows=o.dust?dustRows(o.n,shape,Math.random):shape==='gen'?genRows(Math.random):SHAPES[shape].rows;buildGeo(shape,rows);
+ const shape=o.map==='starter'?'classic':(SHAPES[o.shape]?o.shape:'gen'),rows=o.rows?o.rows.slice():o.dust?dustRows(o.n,shape,Math.random):shape==='gen'?genRows(Math.random):SHAPES[shape].rows;buildGeo(shape,rows);
  const rnd=o.map==='starter'?mulberry(20261217):Math.random,N=H.length,holes=N>=45?3:N>=28?2:1;
  const cyc=['timber','wheat','wool','clay','stone'];
  const terr=o.map==='starter'?shuffle(['clay','clay','clay','timber','timber','timber','timber','stone','stone','stone','wheat','wheat','wheat','wheat','wool','wool','wool','wool','dunes'],rnd):shuffle([...Array(holes).fill('dunes'),...[...Array(N-holes)].map((_,k)=>cyc[k%18%5])],rnd);
@@ -553,6 +571,11 @@ function newGame(o){
  const C=COAST.length,np=Math.max(4,Math.round(C/3.4)),spec=Math.min(5,Math.round(np*5/9)),off=Math.floor(rnd()*3);
  const pt=shuffle([...shuffle(R.slice(),rnd).slice(0,spec),...Array(np-spec).fill('any')],rnd);
  const ports=pt.map((t,k)=>({e:COAST[(Math.floor(k*C/np)+off)%C],t}));
+ return{shape,rows,tiles,ports};
+}
+function newGame(o){
+ if(o.rim){o.map='random';return rimGame(o)}
+ const{shape,rows,tiles,ports}=makeBoard(o),N=H.length;
  const st=shuffle(Object.keys(STY).filter(k=>k!=='balanced'));
  const deck=shuffle([...Array(14).fill('knight'),...Array(5).fill('vp'),'road','road','mono','mono','plenty','plenty']);
  const nh=o.humans.slice(0,o.n).filter(Boolean).length;
@@ -562,8 +585,10 @@ function newGame(o){
   verts:V.map(()=>({o:null,k:0})),edges:E.map(()=>null),bank:Object.fromEntries(R.map(r=>[r,N>22?24:19])),shape,rows,deck,
   cur:0,phase:'setup',setupOrder:[...order,...order.slice().reverse()],setupIdx:0,setupLast:null,dice:null,rolled:false,devPlayed:false,
   turn:1,longest:null,army:null,log:[],mode:null,freeRoads:0,winner:null,lastHuman:Math.max(0,players.findIndex(p=>!p.bot)),botOffered:false,hl:0};
+ if(o.daily){G.tw=o.daily.tw;if(TW[G.tw].goal)G.goal=TW[G.tw].goal;if(G.tw==='flare')G.flare=3;if(G.tw==='collapse')G.fall=6}
  lastHand=null;closeSheet();
  log(`New ${o.map==='starter'?'starter':(SHAPES[shape]?SHAPES[shape].n.toLowerCase():'uncharted')} cluster, ${N} sectors. Place your outposts.`);
+ if(o.daily)log(`Map of the Day: ${TW[G.tw].n}. ${TW[G.tw].d}`);
  setupStep();
 }
 
@@ -623,9 +648,34 @@ function rimGame(o){
  setupStep();
 }
 
+/* ---------- map of the day: twists ---------- */
+const TW={
+ flare:{n:'Solar Flare',d:'6s and 8s produce nothing until 3 Escorts have been launched, by anyone.',par:21,bonus:['flare','col3','lead3'],shapes:['random','classic','hourglass','wide']},
+ collapse:{n:'Collapsing Star',d:'The first 6 sectors the raider visits collapse and never produce again. First to 8 points.',goal:8,par:18,bonus:['lane','notech','trade3'],shapes:['large','wide','diamond']},
+ rush:{n:'Rush Hour',d:'First to 7 points. Everyone starts with the cards for an extra outpost.',goal:7,par:10,bonus:['notech','lane','lead3'],shapes:['random','classic','compact','hourglass']},
+ trade:{n:'Trade Winds',d:'Every station trades any resource at 2:1 or better, but the bank charges 5:1.',par:15,bonus:['port2','bank5','col3'],shapes:['random','wide','diamond','large']},
+ dust:{n:'Lost in Dust',d:'Every sector starts hidden in space dust, on a one-of-a-kind board.',par:17,dust:true,bonus:['clear4','lane','col3'],
+  boards:[['Comet',[1,2,3,4,5,6,7,6]],['Ringed planet',[3,4,5,10,5,4,3]],['Twin nebula',[7,6,5,4,5,6,7]]]}};
+const TWK=['flare','collapse','rush','trade','dust'];
+const tw=k=>G.tw===k;
+const portsOf=i=>G.ports.filter(p=>G.verts[E[p.e].a].o===i||G.verts[E[p.e].b].o===i).length;
+const logN=(i,re)=>G.log.filter(l=>l.i===i&&re.test(l.m)).reduce((a,l)=>a+(l.n||1),0);
+const lead=i=>vpAll(i)-Math.max(...G.players.map((_,j)=>j===i?0:vpAll(j)));
+const BONUS={
+ flare:['Launch the Escort that ends the flare',i=>G.flareBy===i],
+ col3:['Own 3 colonies',i=>G.verts.filter(b=>b.o===i&&b.k===2).length>=3],
+ lead3:['Win by 3 points or more',i=>lead(i)>=3],
+ lane:['Hold Longest lane',i=>G.longest===i],
+ notech:['Win without buying a tech card',i=>!logN(i,/bought a tech card/)],
+ trade3:['Make 3 trades with other players',i=>logN(i,/ traded (1 .* )?with /)>=3],
+ port2:['Settle 2 stations',i=>portsOf(i)>=2],
+ bank5:['Make 5 bank trades',i=>logN(i,/to the bank/)>=5],
+ clear4:['Clear 4 sectors of dust after setup',i=>(P(i).clr||0)>=4]};
+function endFlare(i){if(!G.flare)return;G.flare--;if(G.flare){log(`The solar flare weakens: ${G.flare} more Escort${G.flare>1?'s':''} to end it`);return}G.flareBy=i;log(`${nm(i)} ended the solar flare. 6s and 8s produce again!`,i);toast('The solar flare is over')}
+
 /* ---------- rules ---------- */
 const portAt=v=>{const p=G.ports.find(p=>E[p.e].a===v||E[p.e].b===v);return p?p.t:null};
-function rate(i,r){let b=4;G.ports.forEach(p=>{const e=E[p.e];if(G.verts[e.a].o===i||G.verts[e.b].o===i){if(p.t==='any')b=Math.min(b,3);else if(p.t===r)b=2}});return b}
+function rate(i,r){let b=tw('trade')?5:4;G.ports.forEach(p=>{const e=E[p.e];if(G.verts[e.a].o===i||G.verts[e.b].o===i){if(p.t==='any'||tw('trade'))b=Math.min(b,tw('trade')?2:3);else if(p.t===r)b=2}});return b}
 const isVoid=h=>G.tiles[h].t==='void';
 const fogd=h=>!!G.tiles[h].fog;
 const landV=v=>V[v].h.some(h=>!isVoid(h)&&!fogd(h));
@@ -662,7 +712,7 @@ function moveScout(k,e){const sc=G.scouts[k],{d,par}=scoutBFS(k,sc.m);if(!d.has(
 function loadKit(i,k){pay(i,'village');G.scouts[k].col=true;log(`${nm(i)} loaded a colonist onto a scout`,i)}
 function settleAt(i,v){const k=myScouts(i).find(k=>G.scouts[k].col&&(E[G.scouts[k].e].a===v||E[G.scouts[k].e].b===v));if(k==null)return;G.scouts[k].col=false;placeVillage(i,v);log(`${nm(i)==='You'?'Your':nm(i)+"'s"} colonists founded an outpost`,i)}
 function shipNudge(i,e){const fr=P(i).fr||[];if([E[e].a,E[e].b].some(v=>free(v)&&V[v].h.some(h=>G.tiles[h].c>0&&!fr.includes(G.tiles[h].c))))toast('Landfall! Build an outpost here for a frontier beacon (+1)');else toast('Hauler launched. Keep the chain going toward an outer cluster.')}
-const tileName=t=>t.t==='dunes'?'the black hole':t.t==='void'?'open space':t.t==='neb'?t.n+' nebula':t.n+' '+RN[t.t].toLowerCase();
+const tileName=t=>t.t==='dunes'?'the black hole':t.t==='void'?'open space':t.t==='neb'?t.n+' nebula':(t.burnt?'collapsed':t.n)+' '+RN[t.t].toLowerCase();
 function canRoad(i,e){
  if(G.edges[e]!=null||!laneE(e)||(G.ships&&G.ships[e]!=null))return false;
  return [E[e].a,E[e].b].some(x=>{const o=G.verts[x].o;if(o===i)return true;if(o!=null)return false;return V[x].e.some(f=>f!==e&&G.edges[f]===i)});
@@ -700,6 +750,7 @@ function checkWin(){
  return false;
 }
 function produce(sum){
+ if(G.flare&&isRed(sum)){log(`The solar flare burns out every ${sum}. Nobody collects anything`);return}
  const fl=[],okR=new Set(),nebs=[];
  const claims=Object.fromEntries(R.map(r=>[r,{}]));
  H.forEach((h,hi)=>{const t=G.tiles[hi];if(t.n!==sum)return;if(hi===G.robber){log(`The raider blocks ${t.t==='neb'?'the nebula':RN[t.t].toLowerCase()} on ${sum}`);return}
@@ -723,7 +774,7 @@ function steal(i,j){
  log(`${nm(i)} took a card from ${nm(j)}`,i);
  if(i===viewer())toast(`You took 1 ${RN[r]}`);else if(j===viewer())toast(`${nm(i)} took your ${RN[r]}`);
 }
-function moveRobber(i,h){G.robber=h;const t=G.tiles[h];log(`${nm(i)} sent the raider to ${tileName(t)}`,i)}
+function moveRobber(i,h){G.robber=h;const t=G.tiles[h];log(`${nm(i)} sent the raider to ${tileName(t)}`,i);if(G.fall&&t.n){G.fall--;log(`${t.n} ${RN[t.t].toLowerCase()} collapsed for good`);t.n=0;t.burnt=true}}
 function placeVillage(i,v){G.verts[v]={o:i,k:1};const p=P(i);p.pieces.village--;clearDust(i,[v]);
  if(G.rim&&G.phase!=='setup'){p.fr=p.fr||[];[...new Set(V[v].h.map(h=>G.tiles[h].c).filter(c=>c>0))].forEach(c=>{if(p.fr.includes(c))return;p.fr.push(c);log(`${nm(i)} lit a frontier beacon on a new cluster (+1)`,i);if(i===viewer())toast('Frontier beacon: +1 point')})}}
 function placeTown(i,v){G.verts[v].k=2;P(i).pieces.town--;P(i).pieces.village++}
@@ -741,7 +792,7 @@ function doPlenty(i,rs){rs.forEach(r=>{if(G.bank[r]>0)give(i,r,1)});log(`${nm(i)
 function setupStep(){
  pick=null;
  if(G.setupIdx===G.n||G.setupIdx===2*G.n)setupReveal();
- if(G.setupIdx>=G.setupOrder.length){G.cur=G.setupOrder[0];G.turn=1;log(`Setup done. ${nm(G.cur)} ${nm(G.cur)==='You'?'go':'goes'} first. Let the trading begin!`);startTurn();return}
+ if(G.setupIdx>=G.setupOrder.length){if(tw('rush')){G.players.forEach((_,j)=>{for(const r in COST.village)give(j,r,1)});log('Rush Hour: everyone gets the cards for an extra outpost')}G.cur=G.setupOrder[0];G.turn=1;log(`Setup done. ${nm(G.cur)} ${nm(G.cur)==='You'?'go':'goes'} first. Let the trading begin!`);startTurn();return}
  G.cur=G.setupOrder[G.setupIdx];G.mode='setupVillage';G.setupLast=null;render();
  if(isBot(G.cur))setTimeout(botSetup,0);else passCheck();
 }
@@ -805,8 +856,8 @@ const sty=i=>STY[P(i).style]||STY.balanced;
 function vScore(i,v){
  const have=new Set();G.verts.forEach((b,x)=>{if(b.o===i)V[x].h.forEach(h=>have.add(G.tiles[h].t))});
  let s=0;
- V[v].h.forEach(h=>{const t=G.tiles[h];if(t.dust){s+=3.8;return}if(t.t==='dunes'||t.t==='void'||t.fog)return;let pp=pips(t.n);if(h===G.robber)pp*=.6;s+=pp*(sty(i).w[t.t]||1)*(G.rim&&(t.t==='timber'||t.t==='stone')?1.1:1);if(!have.has(t.t)){s+=1.2;have.add(t.t)}});
- const pt=portAt(v);if(pt)s+=pt==='any'?1:(have.has(pt)?1.5:.4);
+ V[v].h.forEach(h=>{const t=G.tiles[h];if(t.dust){s+=3.8;return}if(t.t==='dunes'||t.t==='void'||t.fog||t.burnt)return;let pp=pips(t.n);if(h===G.robber)pp*=.6;s+=pp*(sty(i).w[t.t]||1)*(G.rim&&(t.t==='timber'||t.t==='stone')?1.1:1);if(!have.has(t.t)){s+=1.2;have.add(t.t)}});
+ const pt=portAt(v);if(pt)s+=tw('trade')?2.5:pt==='any'?1:(have.has(pt)?1.5:.4);
  if(G.rim&&G.phase==='setup'&&(V[v].h.length<3||V[v].h.some(isVoid)))s+=1.5;
  return s;
 }
@@ -844,14 +895,14 @@ function chooseGoal(i){
  if(G.deck.length)o.push('charter');
  if(!o.length)return null;
  if(G.rim&&p.pieces.ship>0&&p.pieces.village>0&&!o.includes('village')&&bestShip(i)!=null&&(!o.includes('road')||bSS>=bRS)){const k=o.indexOf('road');if(k>=0)o.splice(k,1);o.push('ship')}
- const bias={...sty(i).bias};if(bias.town>0&&(p.pieces.village<=1||!o.includes('village')))bias.town=-.3;
+ const bias={...sty(i).bias};if(G.flare)bias.charter-=1;if(bias.town>0&&(p.pieces.village<=1||!o.includes('village')))bias.town=-.3;
  return maxBy(o,g=>-(missing(p.hand,g)+(bias[g]||0)));
 }
 function hurtless(p,goal,c){if(!goal)return true;const h={...p.hand};for(const[r,k]of Object.entries(COST[c]))h[r]-=k;return missing(h,goal)===missing(p.hand,goal)}
 function botAccept(j,get,payOut,from){
  const p=P(j);
  if(R.some(r=>(payOut[r]||0)>p.hand[r]))return false;
- if(vpPub(from)>=(sty(j).trade?9:8))return false;
+ if(vpPub(from)>=Math.min(10,G.goal||10)-(sty(j).trade?1:2))return false;
  const g0=chooseGoal(j),need=g0?COST[g0]:{};
  let gain=0,loss=0;
  R.forEach(r=>{
@@ -879,10 +930,10 @@ async function botRobber(i){
  if(vs.length)steal(i,vs[0]);
  render();
 }
-async function botKnight(i){takeDev(i,'knight');P(i).knights++;log(`${nm(i)} launched an Escort`,i);updateAwards();await botRobber(i)}
+async function botKnight(i){takeDev(i,'knight');P(i).knights++;log(`${nm(i)} launched an Escort`,i);endFlare(i);updateAwards();await botRobber(i)}
 function botKnightPre(i){
  const p=P(i);if(G.devPlayed||!p.dev.some(d=>d.t==='knight'&&d.turn<G.turn))return false;
- if(H[G.robber].v.some(v=>G.verts[v].o===i)||sty(i).knights)return true;
+ if(H[G.robber].v.some(v=>G.verts[v].o===i)||sty(i).knights||G.flare)return true;
  return p.knights+1>=3&&G.army!==i&&(G.army==null||p.knights+1>P(G.army).knights);
 }
 const knownSpot=i=>V.some((_,v)=>free(v)&&V[v].h.some(h=>G.tiles[h].c>0&&!G.tiles[h].fog));
@@ -899,7 +950,7 @@ function scoutAim(i,k){
 async function botAct(i){
  const p=P(i),goal=chooseGoal(i),has=t=>p.dev.some(d=>d.t===t&&d.turn<G.turn);
  if(!G.devPlayed){
-  if(has('knight')&&(sty(i).knights||p.knights+1>=3&&G.army!==i&&(G.army==null||p.knights+1>P(G.army).knights))){await botKnight(i);return true}
+  if(has('knight')&&(sty(i).knights||G.flare||p.knights+1>=3&&G.army!==i&&(G.army==null||p.knights+1>P(G.army).knights))){await botKnight(i);return true}
   if(has('road')&&p.pieces.road>0&&bestRoad(i)!=null){
    takeDev(i,'road');log(`${nm(i)} called a Lane crew`,i);
    for(let n=0;n<2&&p.pieces.road>0;n++){const e=bestRoad(i);if(e==null)break;placeRoad(i,e);updateAwards();render();await sleep(D())}
@@ -1117,8 +1168,8 @@ function userClose(){closeSheet();render();if(G&&G.quit)showStart()}
 let HINTS=(()=>{try{return localStorage.getItem('starcrest-hints')!=='off'}catch(e){return true}})();
 function openMenu(){
  const live=G&&!G.quit&&G.phase!=='over';
- sheet(`${X}<h2>Game</h2><div class="col"><button class="pbtn" data-a="new">New game</button><button class="pbtn" data-a="save" ${live?'':'disabled'}>Save game</button><button class="pbtn" data-a="load">Load a saved game (${getSaves().length})</button><button class="pbtn" data-a="quit" ${live?'':'disabled'}>Quit game</button><button class="pbtn" data-a="ach">Achievements (${Object.keys(getA().un).length}/${ACH.length}) · ${rankOf(getA().xp).n}</button><button class="pbtn" data-a="hints" aria-pressed="${HINTS}">Hints: ${HINTS?'On':'Off'}</button></div><p style="margin-top:8px">Hints show spot strength on build spots, flag the leader in trades, and outline your hand in red when a 7 would cost you cards.</p><p style="margin-top:12px">Your current game also saves itself as you play, on this device.</p>`,
- a=>{if(a==='ach'){openAch();return}if(a==='hints'){HINTS=!HINTS;try{localStorage.setItem('starcrest-hints',HINTS?'on':'off')}catch(e){}render();openMenu();return}if(a==='new')openNew();if(a==='save'){saveGame();userClose()}if(a==='load')openLoad();if(a==='quit')confirmQuit()});
+ sheet(`${X}<h2>Game</h2><div class="col">${dailyCard()}<button class="pbtn" data-a="new">New game</button><button class="pbtn" data-a="save" ${live?'':'disabled'}>Save game</button><button class="pbtn" data-a="load">Load a saved game (${getSaves().length})</button><button class="pbtn" data-a="quit" ${live?'':'disabled'}>Quit game</button><button class="pbtn" data-a="ach">Achievements (${Object.keys(getA().un).length}/${ACH.length}) · ${rankOf(getA().xp).n}</button><button class="pbtn" data-a="hints" aria-pressed="${HINTS}">Hints: ${HINTS?'On':'Off'}</button></div><p style="margin-top:8px">Hints show spot strength on build spots, flag the leader in trades, and outline your hand in red when a 7 would cost you cards.</p><p style="margin-top:12px">Your current game also saves itself as you play, on this device.</p>`,
+ a=>{if(a==='daily'){openDaily();return}if(a==='ach'){openAch();return}if(a==='hints'){HINTS=!HINTS;try{localStorage.setItem('starcrest-hints',HINTS?'on':'off')}catch(e){}render();openMenu();return}if(a==='new')openNew();if(a==='save'){saveGame();userClose()}if(a==='load')openLoad();if(a==='quit')confirmQuit()});
 }
 function saveGame(){
  if(!G||G.quit||G.phase==='over')return false;
@@ -1142,8 +1193,8 @@ function confirmQuit(){
 }
 function showStart(){
  const n=getSaves().length;
- sheet(`<h2 style="font-size:40px;text-align:center">Starcrest</h2><p style="text-align:center">Trade, build and race to 10 points across a neon star cluster.</p><button class="pri" data-a="new">New game</button><button class="sec" style="width:100%;margin-top:8px" data-a="load" ${n?'':'disabled'}>Load a saved game${n?' ('+n+')':''}</button>`,
- a=>{if(a==='new')openNew();if(a==='load')openLoad()},true,true);
+ sheet(`<h2 style="font-size:40px;text-align:center">Starcrest</h2><p style="text-align:center">Trade, build and race to 10 points across a neon star cluster.</p>${dailyCard()}<button class="pri" data-a="new">New game</button><button class="sec" style="width:100%;margin-top:8px" data-a="load" ${n?'':'disabled'}>Load a saved game${n?' ('+n+')':''}</button>`,
+ a=>{if(a==='daily')openDaily();if(a==='new')openNew();if(a==='load')openLoad()},true,true);
 }
 $('status').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='s-ok'){if(pick)onTarget(pick.k,pick.i);return}pick=null;if(G.mode==='freeRoad'){G.freeRoads=0}G.mode=null;render()});
 
@@ -1195,7 +1246,7 @@ function openTrade(){
 <h3>2. I give</h3><div class="tcs">${R.some(r=>p.hand[r])?R.filter(r=>p.hand[r]).map(r=>card(r,st.give[r],'g',st.give[r]>=p.hand[r],`${p.hand[r]-st.give[r]} left`)).join(''):'<p>You have no cards to give.</p>'}</div>
 ${ws||gs?'<button class="sec" data-a="clear" style="margin-top:8px">Clear</button>':''}
 <h3>3. Make the deal</h3>
-${ws===1?(bank.length?`<p>Bank: get 1 ${RN[wr]} by paying</p><div class="row">${bank.map(r=>`<button class="sec" data-a="bank" data-r="${r}">${rate(i,r)} ${ic(r)} ${RN[r]}</button>`).join('')}</div>`:`<p>You can't afford a bank trade for ${RN[wr]} yet (4:1, or better at your stations).</p>`):'<p>Pick exactly 1 card you want to see bank deals.</p>'}
+${ws===1?(bank.length?`<p>Bank: get 1 ${RN[wr]} by paying</p><div class="row">${bank.map(r=>`<button class="sec" data-a="bank" data-r="${r}">${rate(i,r)} ${ic(r)} ${RN[r]}</button>`).join('')}</div>`:`<p>You can't afford a bank trade for ${RN[wr]} yet (${tw('trade')?5:4}:1, or better at your stations).</p>`):'<p>Pick exactly 1 card you want to see bank deals.</p>'}
 <button class="pri" data-a="offer" ${ws&&gs?'':'disabled'}>${ws&&gs?'Offer to players':'Pick cards to want and give to offer players'}</button>${resp}`,
   (a,r)=>{
    if(a==='w'){st.want[r]++;st.give[r]=0;st.resp=null}
@@ -1232,7 +1283,7 @@ ${types.length?types.map(t=>{const all=p.dev.filter(d=>d.t===t).length,ready=p.d
  return `<div class="dc"><b>${DEVN[t]} ×${all}</b><p>${DEVD[t]}</p>${t==='vp'?'':`<button class="sec" data-a="play" data-r="${t}" ${canPlay&&ready&&(t!=='road'||(p.pieces.road&&roadsFor(i).length)||shipsFor(i).length)?'':'disabled'}>Play</button>`}</div>`}).join(''):'<p>No tech yet. Buy a card for 1 iridium, 1 rations and 1 biogel.</p>'}`,
  (a,t)=>{
   if(a!=='play')return;
-  if(t==='knight'){takeDev(i,'knight');p.knights++;log(`${nm(i)} launched an Escort`,i);updateAwards();closeSheet();G.phase='robber';G.mode='robber';render();checkWin();return}
+  if(t==='knight'){takeDev(i,'knight');p.knights++;log(`${nm(i)} launched an Escort`,i);endFlare(i);updateAwards();closeSheet();G.phase='robber';G.mode='robber';render();checkWin();return}
   if(t==='road'){takeDev(i,'road');G.freeRoads=Math.min(2,p.pieces.road+(G.rim?p.pieces.ship:0));G.mode='freeRoad';log(`${nm(i)} called a Lane crew`,i);closeSheet();render();return}
   if(t==='mono'){sheet(`<h2>Embargo</h2><p>Every opponent hands you all their cards of one resource.</p><div class="row5">${R.map(r=>`<button class="sec" data-a="m" data-r="${r}"><svg><use href="#i-${r}"/></svg>${RN[r]}</button>`).join('')}</div>`,(a,r)=>{takeDev(i,'mono');doMono(i,r);closeSheet();render()},true);return}
   if(t==='plenty'){const pk=Object.fromEntries(R.map(r=>[r,0]));const d2=()=>{const s=R.reduce((a,r)=>a+pk[r],0);
@@ -1284,7 +1335,7 @@ function checkAch(){
  const p=me!=null?P(me):null,vs=me!=null?G.verts.filter(b=>b&&b.o===me):[],cols=vs.filter(b=>b.k===2).length,relics=p?p.dev.filter(d=>d.t==='vp').length:0;
  const second=me!=null?Math.max(...G.players.map((_,j)=>j===me?0:vpAll(j))):0;
  const T={first:true,win1:won,win3:a.wins>=3,win10:a.wins>=10,streak2:a.streak>=2,streak3:a.streak>=3,full:won&&G.n===4&&G.players.filter(q=>q.bot).length===3,
-  photo:won&&vpAll(me)-second===1,comeback:won&&(G.maxDef||0)>=3,speed:won&&Math.ceil(G.turn/G.n)<=18,col4:cols>=4,lane10:L.some(m=>{const x=/Longest lane goes to .*\((\d+)\)/.exec(m);return x&&+x[1]>=10}),
+  photo:won&&vpAll(me)-second===1,comeback:won&&(G.maxDef||0)>=3,speed:won&&!(G.goal<10)&&Math.ceil(G.turn/G.n)<=18,col4:cols>=4,lane10:L.some(m=>{const x=/Longest lane goes to .*\((\d+)\)/.exec(m);return x&&+x[1]>=10}),
   fleet:won&&G.army===me,relic2:relics>=2,notech:won&&cnt(/bought a tech card/)===0,trade5:cnt(/ traded with /)>=5,bank5:cnt(/to the bank/)>=5,raid5:cnt(/sent the raider/)>=5,embargo:cnt(/declared an embargo/)>0,
   big:won&&!G.rim&&H.length>=25,rim:won&&!!G.rim,tour:a.shapes.length>=4};
  ACH.forEach(([k])=>{if(T[k]&&!a.un[k]){a.un[k]=Date.now();got.push(k)}});
@@ -1298,23 +1349,100 @@ function openAch(){
 <h3>${n} of ${ACH.length} unlocked</h3><div class="achs">${ACH.map(([k,t,d])=>`<div class="ach${a.un[k]?' on':''}"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z"/></svg><div><b>${t}</b><small>${d}</small></div></div>`).join('')}</div>`,()=>{});
 }
 function showWin(){
- const res=checkAch();
+ const res=checkAch(),dy=dailyDone();
  const order=[...Array(G.n).keys()].sort((a,b)=>vpAll(b)-vpAll(a));
- sheet(`<h2>${G.winner===G.lastHuman&&!isBot(G.winner)?(nm(G.winner)==='You'?'You win!':esc(nm(G.winner))+' wins!'):esc(nm(G.winner))+' wins'}</h2><p>Final scores, relics revealed.</p>
+ sheet(`<h2>${G.winner===G.lastHuman&&!isBot(G.winner)?(nm(G.winner)==='You'?'You win!':esc(nm(G.winner))+' wins!'):esc(nm(G.winner))+' wins'}</h2>${dy||''}<p>Final scores, relics revealed.</p>
 ${order.map(j=>`<div class="rank"><i class="dot" style="--c:${PCOL[P(j).col]}"></i>${esc(nm(j))}<b>${vpAll(j)}</b><div class="pts">${ptsParts(j).map(x=>`<span>${ptsLab(x)} <em>+${x.v}</em></span>`).join('')}</div></div>`).join('')}
 ${res?(()=>{const r=rankOf(res.a.xp),r0=rankOf(res.before);return `<div class="rankbox"><b>+${res.xp} XP · ${r.n}${r.k>r0.k?' · Rank up!':''}</b><div class="xpbar"><i style="width:${r.hi?Math.round((res.a.xp-r.lo)/(r.hi-r.lo)*100):100}%"></i></div></div>${res.got.length?`<h3>New achievements</h3><div class="achs">${res.got.map(k=>{const[_,t,d]=ACH.find(x=>x[0]===k);return `<div class="ach on new"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z"/></svg><div><b>${t}</b><small>${d}</small></div></div>`}).join('')}</div>`:''}`})():''}
-<button class="pri" data-a="again">Play again</button><button class="sec" style="width:100%;margin-top:8px" data-a="copy">Copy game log</button><button class="sec" style="width:100%;margin-top:8px" data-a="setup">Change players or map</button>`,
- a=>{if(a==='again')newGame(G.opts);if(a==='setup')openNew();if(a==='copy')copyLog()},true);
+${dy?'<button class="pri" data-a="share">Share result</button><button class="sec" style="width:100%;margin-top:8px" data-a="again">Play this map again</button><button class="sec" style="width:100%;margin-top:8px" data-a="daily">Map of the Day</button>':'<button class="pri" data-a="again">Play again</button>'}<button class="sec" style="width:100%;margin-top:8px" data-a="copy">Copy game log</button><button class="sec" style="width:100%;margin-top:8px" data-a="setup">Change players or map</button>`,
+ a=>{if(a==='share')shareDaily();if(a==='daily')openDaily(G.opts.daily.key);if(a==='again')G.opts.daily?startDaily(G.opts.daily.key):newGame(G.opts);if(a==='setup')openNew();if(a==='copy')copyLog()},true);
+ $('sheet').scrollTop=0;
 }
+/* ---------- map of the day: screens and results ---------- */
+const DK='starcrest-daily-v1',DBACK=30,STAR='<path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z"/>';
+const getD=()=>{try{const d=JSON.parse(localStorage.getItem(DK));return d&&d.days?d:{days:{}}}catch(e){return{days:{}}}};
+const putD=d=>{try{localStorage.setItem(DK,JSON.stringify(d))}catch(e){}};
+const dayKey=n=>new Date(n*864e5).toISOString().slice(0,10),dayNo=k=>Math.round(Date.parse(k+'T00:00:00Z')/864e5);
+const todayNo=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const dayLabel=k=>new Date(k+'T00:00:00Z').toLocaleDateString([],{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});
+function seeded(seed,f){const old=Math.random;Math.random=mulberry(seed);try{return f()}finally{Math.random=old}}
+/* the date alone decides the twist, board, seats, styles and bonus goal */
+function dailyDef(key){
+ const n=dayNo(key),k=TWK[n%TWK.length],t=TW[k],rnd=mulberry(n*7919+31),pk=a=>a[Math.floor(rnd()*a.length)];
+ const bd=t.boards?pk(t.boards):null,sh=bd?'random':pk(t.shapes),st=shuffle(Object.keys(STY).filter(x=>x!=='balanced'),rnd);
+ return{key,seed:n*104729+7,tw:k,t,bonus:pk(t.bonus),board:bd?bd[0]:sh==='random'?'Uncharted':SHAPES[sh].n,
+  opts:{n:4,humans:[true,false,false,false],styles:st,map:'random',shape:sh,...(bd?{rows:bd[1]}:{}),...(t.dust?{dust:true}:{})}};
+}
+let dmap={};
+function dailyMap(key){
+ if(dmap[key])return dmap[key];
+ const d=dailyDef(key),v0=VB0,v=VB;let svg='';
+ const b=seeded(d.seed,()=>makeBoard({...d.opts}));
+ const xs=H.map(h=>h.x),ys=H.map(h=>h.y),x0=Math.min(...xs)-S,y0=Math.min(...ys)-S-4;
+ svg=`viewBox="${x0.toFixed(0)} ${y0.toFixed(0)} ${(Math.max(...xs)+S-x0).toFixed(0)} ${(Math.max(...ys)+S+4-y0).toFixed(0)}">`+H.map((h,i)=>{const t=b.tiles[i];return `<polygon points="${hexPts(h.x,h.y,S*.95)}" fill="${t.dust?'#6d5f80':t.t==='dunes'?'#05010f':RC[t.t]}" stroke="#0a0630" stroke-width="4"/>`+(t.dust||!t.n?'':`<text x="${h.x.toFixed(0)}" y="${(h.y+15).toFixed(0)}" text-anchor="middle" style="font:900 44px Nunito,sans-serif" fill="${isRed(t.n)?'#fff':'#0a0630'}">${t.n}</text>`)}).join('');
+ if(G){buildGeo(G.shape||'classic',G.rows);VB0=v0;VB=v;setVB();seaFor=null;render()}
+ return dmap[key]=svg;
+}
+function streak(){const d=getD().days,t=todayNo(),ok=n=>(d[dayKey(n)]||{}).live;let n=ok(t)?t:t-1,c=0;while(ok(n)){c++;n--}return c}
+const starRow=n=>`<div class="stars" role="img" aria-label="${n} of 3 stars">${[0,1,2].map(k=>`<svg viewBox="0 0 24 24" class="${k<n?'on':''}">${STAR}</svg>`).join('')}</div>`;
+const goalList=(d,got)=>`<div class="goals">${['Win the game',`Win by round ${d.t.par}`,BONUS[d.bonus][0]].map((g,k)=>`<div class="goal${got&&got[k]?' on':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${STAR}</svg><span>${g}</span></div>`).join('')}</div>`;
+const nStars=g=>g?g.filter(Boolean).length:0;
+function dailyCard(){
+ const k=dayKey(todayNo()),d=dailyDef(k),r=getD().days[k],n=r?nStars(r.g):0,s=streak();
+ return `<button class="dcard" data-a="daily"><svg class="mini" aria-hidden="true" ${dailyMap(k)}</svg><span><em>MAP OF THE DAY</em><b>${d.t.n}</b><small>${r?(n?`${n} of 3 stars`:'Played, not won yet'):'Not played yet'}${s?` · ${s}-day streak`:''}</small></span></button>`;
+}
+const liveGame=()=>!!(G&&!G.quit&&G.phase!=='over');
+function openDaily(key){
+ const t=todayNo();key=key||dayKey(t);const n=dayNo(key),d=dailyDef(key),r=getD().days[key],s=streak(),on=liveGame()&&G.opts.daily&&G.opts.daily.key===key,busy=liveGame()&&!on&&G.phase!=='setup';
+ const map=dailyMap(key);
+ sheet(`${X}<h2>${n===t?'Map of the Day':'Past map'}</h2>
+<div class="dnav"><button data-a="go" data-r="${n-1}" aria-label="Previous day" ${n>t-DBACK?'':'disabled'}>‹</button><div><b>${d.t.n}</b><small>${dayLabel(key)} · ${d.board} board</small></div><button data-a="go" data-r="${n+1}" aria-label="Next day" ${n<t?'':'disabled'}>›</button></div>
+<svg class="dmap" role="img" aria-label="Board preview" ${map}</svg><p class="dtw">${d.t.d}</p>
+${goalList(d,r&&r.g)}<p class="hint" style="margin-top:10px">${r&&r.best?`Fastest win: round ${r.best}. `:''}${s?`Streak: ${s} day${s>1?'s':''}. `:''}You play 3 computer rivals. The dice are different every time.${n<t?' Past maps don\'t add to your streak.':''}${busy?' Your current game will be saved first.':''}</p>
+<div class="ng-go"><button class="pri" data-a="${on?'close':'play'}">${on?'Continue':r?'Play again':'Play'}</button>${on?'<button class="sec" style="width:100%;margin-top:8px" data-a="play">Start over</button>':''}</div>`,
+ (a,x)=>{if(a==='go')openDaily(dayKey(+x));if(a==='play'){if(busy&&!saveGame())return;startDaily(key)}},!!(G&&G.quit),!!(G&&G.quit));
+}
+function startDaily(key){
+ const d=dailyDef(key),old=G?(G.opts.daily?G.opts.prev:G.opts):{n:4,humans:[true,false,false,false],map:'random',shape:'random',fast:false};
+ const o={...d.opts,fast:!!(G&&G.opts.fast),prev:JSON.parse(JSON.stringify(old)),daily:{key,tw:d.tw,live:dayNo(key)===todayNo()}};
+ seeded(d.seed,()=>newGame(o));
+ G.id=Math.random().toString(36).slice(2);shuffle(G.deck);render();
+ toast(`${d.t.n}: win by round ${d.t.par}`);
+}
+/* scores a finished daily once, keeps the best stars, and returns the results panel */
+function dailyDone(){
+ const y=G.opts.daily;if(!y||G.winner==null)return'';
+ const d=dailyDef(y.key),me=achMe(),won=me!=null&&G.winner===me,rd=Math.ceil(G.turn/G.n);
+ if(!G.dres){
+  G.dres={g:[won,won&&rd<=d.t.par,won&&!!BONUS[d.bonus][1](me)],rd};
+  const a=getD(),r=a.days[y.key]||{g:[false,false,false],plays:0};
+  r.plays++;if(nStars(G.dres.g)>nStars(r.g))r.g=G.dres.g;
+  if(won){r.best=Math.min(r.best||1e9,rd);if(y.live)r.live=true}
+  a.days[y.key]=r;putD(a);
+ }
+ const s=streak();
+ return `<h3 style="text-align:center">${d.t.n} · ${dayLabel(y.key)}</h3>${starRow(nStars(G.dres.g))}<p style="text-align:center">${won?`Won in round ${rd}.`:'No stars this time. Same map, new dice: try again?'}${s?` Streak: ${s} day${s>1?'s':''}.`:''}</p>${goalList(d,G.dres.g)}`;
+}
+function shareText(){
+ const y=G.opts.daily,n=nStars(G.dres.g),s=streak(),u=/^https?:$/.test(location.protocol)?location.origin+location.pathname:'';
+ return[`Starcrest Map of the Day · ${dayLabel(y.key)}`,`${TW[y.tw].n} ${'★'.repeat(n)}${'☆'.repeat(3-n)} ${n?`won in round ${G.dres.rd}`:'not this time'}`,...(s>1?[`${s}-day streak`]:[]),...(u?[u]:[])].join('\n');
+}
+function shareDaily(){
+ const t=shareText();
+ const fb=()=>{sheet(`${X}<h2>Share result</h2><p>Select all, then copy.</p><textarea id="logtxt" readonly style="width:100%;height:130px;font:16px/1.4 Nunito,sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px">${esc(t)}</textarea><button class="sec" style="width:100%;margin-top:8px" data-a="back">Back to results</button>`,a=>{if(a==='back')showWin()});$('logtxt').focus();$('logtxt').select()};
+ const cp=()=>{try{navigator.clipboard.writeText(t).then(()=>toast('Result copied'),fb)}catch(e){fb()}};
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({text:t}).catch(e=>{if(e.name!=='AbortError')cp()});else cp();
+}
+$('twist').onclick=()=>{if(!G.tw||!liveGame()){openDaily();return}const d=dailyDef(G.opts.daily.key);sheet(`${X}<h2>${d.t.n}</h2><p>${d.t.d}${tw('flare')&&!G.flare?` <b>${G.flareBy===G.lastHuman?'You':esc(nm(G.flareBy))} already ended it.</b>`:''}${G.flare?` <b>${G.flare} to go.</b>`:''}${tw('collapse')?` <b>${G.fall?G.fall+' left.':'The star is stable now.'}</b>`:''}</p><p>Round ${Math.ceil(G.turn/G.n)} now. First to ${G.goal||10} points wins.</p>${goalList(d)}`,()=>{})};
 function copyLog(){
- const t=['Starcrest game log',`${new Date().toLocaleString()} · ${G.rim?`${G.survey?'Deep Survey expansion':(G.opts.rimMap==='random'?'Uncharted':'Standard')+' Rim (Outer Rim expansion)'}, ${G.tiles.filter(t=>t.t!=='void').length} sectors, first to ${G.goal}`:`${SHAPES[G.shape]?SHAPES[G.shape].n:'Uncharted'} cluster, ${H.length} sectors`}${G.opts.dust&&!G.survey?', space dust':''}`,'',
+ const t=['Starcrest game log',`${new Date().toLocaleString()} · ${G.rim?`${G.survey?'Deep Survey expansion':(G.opts.rimMap==='random'?'Uncharted':'Standard')+' Rim (Outer Rim expansion)'}, ${G.tiles.filter(t=>t.t!=='void').length} sectors, first to ${G.goal}`:`${SHAPES[G.shape]?SHAPES[G.shape].n:'Uncharted'} cluster, ${H.length} sectors`}${G.tw?`, Map of the Day: ${TW[G.tw].n}`:''}${G.opts.dust&&!G.survey?', space dust':''}`,'',
   'Final scores:',...[...Array(G.n).keys()].sort((a,b)=>vpAll(b)-vpAll(a)).map(j=>`  ${nm(j)}${isBot(j)?' ('+sty(j).n+')':''}: ${vpAll(j)} points (${ptsText(j)})`),'',
   'Log:',...G.log.map(l=>'  '+l.m)].join('\n');
  const fallback=()=>{sheet(`${X}<h2>Game log</h2><p>Select all, then copy.</p><textarea id="logtxt" readonly style="width:100%;height:50vh;font:14px/1.4 monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px">${esc(t)}</textarea><button class="sec" style="width:100%;margin-top:8px" data-a="back">Back to results</button>`,a=>{if(a==='back')showWin()});const ta=$('logtxt');ta.focus();ta.select()};
  try{navigator.clipboard.writeText(t).then(()=>toast('Game log copied'),fallback)}catch(e){fallback()}
 }
 function openNew(){
- const o=JSON.parse(JSON.stringify(G?G.opts:{n:4,humans:[true,false,false,false],map:'random',shape:'random',fast:false}));
+ const o=JSON.parse(JSON.stringify(G?(G.opts.daily?G.opts.prev:G.opts):{n:4,humans:[true,false,false,false],map:'random',shape:'random',fast:false}));
  o.styles=o.styles||[];o.humans=[0,1,2,3].map(k=>!!o.humans[k]);
  const seg=(a,items,cur)=>`<div class="seg">${items.map(([v,t])=>`<button data-a="${a}" data-r="${v}" class="${String(cur)===String(v)?'on':''}" aria-pressed="${String(cur)===String(v)}">${t}</button>`).join('')}</div>`;
  const mapMode=()=>o.map==='starter'?'starter':(SHAPES[o.shape]?'pick':'random');
@@ -1366,7 +1494,7 @@ function renderBoard(){
  const sk=G.id+':'+G.tiles.filter(t=>!t.fog).length;if(G.rim&&seaFor!==sk){const fresh=!seaFor||seaFor.split(':')[0]!==G.id;seaFor=sk;const L=H.filter((_,k)=>!isVoid(k)&&!fogd(k));$('sea').innerHTML=$('sea').innerHTML.replace(/<polygon class="(shallow|halo|shore)"[^>]*>(<\/polygon>)?/g,'')+L.map(h=>`<polygon class="halo" points="${hexPts(h.x,h.y,S*1.14)}"/>`).join('')+L.map(h=>`<polygon class="shore" points="${hexPts(h.x,h.y,S*1.14)}"/>`).join('');const xs=L.map(h=>h.x),ys=L.map(h=>h.y),pd=S+52,x0=Math.min(...xs)-pd,y0=Math.min(...ys)-pd;if(fresh&&!G.survey){VB0={x:x0,y:y0,w:Math.max(...xs)+pd-x0,h:Math.max(...ys)+pd-y0};VB={...VB0};setVB()}}
  G.ports.forEach(pt=>{
   const e=E[pt.e],m=emid(pt.e),c=H[e.h[0]],dx=m.x-c.x,dy=m.y-c.y,l=Math.hypot(dx,dy),px=m.x+dx/l*34,py=m.y+dy/l*34;
-  s+=`<g class="port"><line x1="${V[e.a].x}" y1="${V[e.a].y}" x2="${px}" y2="${py}"/><line x1="${V[e.b].x}" y1="${V[e.b].y}" x2="${px}" y2="${py}"/><circle cx="${px}" cy="${py}" r="19"/>${pt.t==='any'?`<text x="${px}" y="${py+4}" style="font-size:13px">3:1</text>`:`<use href="#i-${pt.t}" x="${px-10}" y="${py-15}" width="20" height="20"/><text x="${px}" y="${py+14}">2:1</text>`}</g>`;
+  s+=`<g class="port"><line x1="${V[e.a].x}" y1="${V[e.a].y}" x2="${px}" y2="${py}"/><line x1="${V[e.b].x}" y1="${V[e.b].y}" x2="${px}" y2="${py}"/><circle cx="${px}" cy="${py}" r="19"/>${pt.t==='any'?`<text x="${px}" y="${py+4}" style="font-size:13px">${tw('trade')?2:3}:1</text>`:`<use href="#i-${pt.t}" x="${px-10}" y="${py-15}" width="20" height="20"/><text x="${px}" y="${py+14}">2:1</text>`}</g>`;
  });
  H.forEach((h,i)=>{
   const t=T[i],hi=t.n===6||t.n===8;
@@ -1377,6 +1505,8 @@ function renderBoard(){
   if(t.dust){s+=`<g class="tile" transform="translate(${h.x} ${h.y}) scale(.95) translate(${-h.x} ${-h.y})">${DU}</g>`;return}
   s+=`<g class="tile${G.hl&&t.n===G.hl?' hot':''}" transform="translate(${h.x} ${h.y}) scale(.95) translate(${-h.x} ${-h.y})"><polygon points="${hexPts(h.x,h.y,S*.97)}" fill="url(#g-${t.t})" stroke="${RC[t.t]?shade(RC[t.t],-.3):t.t==='neb'?'#4a1384':'#000'}" stroke-width="5"/><polygon points="${hexPts(h.x,h.y,S*.86)}" fill="none" stroke="${RC[t.t]?shade(RC[t.t],.4):'#9b7bff'}" stroke-width="2.5" opacity=".9"/>${t.t==='dunes'||t.t==='neb'?`<use href="#a-${t.t}" x="${h.x-S}" y="${h.y-S}" width="${2*S}" height="${2*S}"/>`:`<use href="#b-${t.t}" x="${h.x-S}" y="${h.y-S}" width="${2*S}" height="${2*S}"/><circle cx="${h.x}" cy="${h.y-31}" r="15" fill="${shade(RC[t.t],.55)}" stroke="${shade(RC[t.t],-.25)}" stroke-width="1.5"/><use href="#i-${t.t}" x="${h.x-11}" y="${h.y-42}" width="22" height="22"/>`}`;
   if(t.n){const p=pips(t.n);s+=`<rect class="tok" x="${h.x-22}" y="${h.y-14}" width="44" height="44" rx="8"/><text class="num${hi?' hi':''}" x="${h.x}" y="${h.y+16}">${t.n}</text>${[...Array(p)].map((_,k)=>`<circle class="pip${hi?' hi':''}" cx="${h.x+(k-(p-1)/2)*5.2}" cy="${h.y+24}" r="2"/>`).join('')}`}
+  if(t.burnt)s+=`<polygon points="${hexPts(h.x,h.y,S*.95)}" fill="#07031a" opacity=".72"/><path d="M${h.x-30} ${h.y-22} l18 14 -8 12 20 8 -4 18 M${h.x+28} ${h.y-26} l-14 16 10 12 -14 10" stroke="#ff7a3a" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if(G.flare&&isRed(t.n))s+=`<rect x="${h.x-22}" y="${h.y-14}" width="44" height="44" rx="8" fill="#ff7a1a" opacity=".55"/><path d="M${h.x-17} ${h.y+25} L${h.x+17} ${h.y-9}" stroke="#7a1400" stroke-width="4" stroke-linecap="round"/>`;
   s+='</g>';
   if(prevB&&prevB.id===G.id&&prevB.d&&prevB.d[i])s+=`<g class="undust">${DU}</g>`;
  });
@@ -1412,6 +1542,7 @@ function render(){
  const d=G.dice;
  $('dice').innerHTML=d?d.map((n,k)=>`<div class="die${k?' red':''}${G.diceAnim?' roll':''}" aria-label="Die ${n}">${[...Array(9)].map((_,j)=>`<i class="${FACES[n].includes(j)?'on':''}"></i>`).join('')}</div>`).join(''):'';
  G.diceAnim=false;
+ $('twist').querySelector('i').textContent=G.flare||G.fall||(!G.tw&&!getD().days[dayKey(todayNo())]?'!':'');
  const cp=P(G.cur),me=myTurn(),txt=statusText();
  $('status').style.setProperty('--c',PCOL[cp.col]);
  if(pick&&!(me&&G.mode))pick=null;
@@ -1455,11 +1586,11 @@ function statusText(){
   case 'move':return [`Move scout: ${G.scouts[G.selScout].m} move${G.scouts[G.selScout].m>1?'s':''} left`,'Tap a glowing edge, then Confirm. Moving reveals hidden space.'];
   case 'settle':return ['Land colonists','Tap a glowing junction, then Confirm.'];
   case 'ship':return ['Launch a hauler','Each hauler must touch your coastal building or the end of your last hauler. Tap a glowing edge, then Confirm.'];
-  case 'robber':return ['Move the raider','Tap a sector touching a rival. It stops producing until the raider leaves.'];
+  case 'robber':return ['Move the raider',G.fall?'Tap a sector touching a rival. It collapses and never produces again.':'Tap a sector touching a rival. It stops producing until the raider leaves.'];
  }
  if(G.phase==='roll')return [who+'Roll the dice',hsize(p)>7?'You hold more than 7 cards: a 7 would cost you half.':'Or launch an Escort first to chase off the raider.'];
  if(G.phase==='discard')return ['Waiting for discards…','A 7 was rolled.'];
- return [who+'Build, trade, or end your turn',buy.length?'You can afford: '+buy.join(', ')+'.':(hsize(p)>7?'More than 7 cards: spend or trade before the next 7.':'Trade 4:1 with the bank, or better at stations you have settled.')];
+ return [who+'Build, trade, or end your turn',buy.length?'You can afford: '+buy.join(', ')+'.':(hsize(p)>7?'More than 7 cards: spend or trade before the next 7.':`Trade ${tw('trade')?5:4}:1 with the bank, or better at stations you have settled.`)];
 }
 
 /* ---------- boot ---------- */
@@ -1474,7 +1605,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
  try{const reg=await sw.register('sw.js');watch(reg.installing);reg.addEventListener('updatefound',()=>watch(reg.installing));
   reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}catch(e){}
 });
-window.tidecrest={newGame,render:()=>render(),showWin:()=>showWin(),openAch:()=>openAch(),get state(){return G},geo:{H,V,E}};
+window.tidecrest={newGame,startDaily,openDaily,dailyDef,shareText,TWK,TW,BONUS,render:()=>render(),showWin:()=>showWin(),openAch:()=>openAch(),get state(){return G},geo:{H,V,E}};
 function boot(d){
  let s=d&&d.G;
  if(!s){try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}}

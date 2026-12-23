@@ -18,6 +18,8 @@ After the first visit it works offline. It updates itself the next time you open
 - Randomly generated boards in several shapes, plus a fixed starter board.
 - Computer opponents: Builder, Tycoon, Raider and Trader.
 - **Outer Rim** expansion (optional): haulers across open space, nebula sectors, frontier beacons and a 12-point goal, with a Standard or a fully random Uncharted map.
+- **Map of the Day**: a new board and rule twist every day, with stars, streaks and a shareable result.
+- Optional **space dust** that hides sectors until you build next to them.
 - Achievements, XP ranks and lifetime stats, saved on your device.
 - Save, load and copy the game log.
 
