@@ -313,6 +313,7 @@ header nav{display:flex;gap:6px}
  <h3>Space dust (optional)</h3>
  <ul>
   <li>Turn it on under <b>New game</b> for the base game or Outer Rim. Sectors start buried in dust, so you can't see their resource or number. Stations and the raider's black hole stay visible.</li>
+  <li>Dust games use a much bigger board, so there's plenty left to find after setup. Pinch to zoom in, and tap Fit to zoom back out.</li>
   <li>An outpost, lane or hauler clears the dust from every sector it touches, for everyone to see. Your first outposts are a gamble; lanes are a good way to scout ahead.</li>
   <li>The raider can't be sent into dust. Computer players can't see through it either.</li>
  </ul>
@@ -403,6 +404,15 @@ function genRows(rnd){
  for(;;){const n=5+Math.floor(rnd()*3);let l=2+Math.floor(rnd()*3);const rows=[l];
   for(let k=1;k<n;k++){const o=[l-1,l+1].filter(x=>x>=2&&x<=6);l=o[Math.floor(rnd()*o.length)];rows.push(l)}
   const t=rows.reduce((a,b)=>a+b,0);if(t>=17&&t<=30)return rows}
+}
+/* space dust uses bigger boards, so there is still plenty hidden after setup */
+const ringed=rows=>[rows[0]+1,...rows.map(l=>l+2),rows[rows.length-1]+1];
+function dustRows(n,shape,rnd){
+ if(SHAPES[shape]){let r=SHAPES[shape].rows;do r=ringed(r);while(r.reduce((a,b)=>a+b)<(n===3?35:44));return r}
+ const [n0,a,b,lo,hi]=n===3?[7,4,7,42,48]:[7,5,8,46,54];
+ for(;;){const m=n0+Math.floor(rnd()*3);let l=a+Math.floor(rnd()*3);const rows=[l];
+  for(let k=1;k<m;k++){const o=[l-1,l+1].filter(x=>x>=a&&x<=b);l=o[Math.floor(rnd()*o.length)];rows.push(l)}
+  const t=rows.reduce((x,y)=>x+y,0);if(t>=lo&&t<=hi)return rows}
 }
 function buildGeo(shape,rw){
  H.length=V.length=E.length=HN.length=COAST.length=0;
@@ -513,8 +523,9 @@ function dustUp(tiles,o){if(!o.dust||o.survey)return;const rb=tiles.findIndex(t=
 function clearDust(i,vs){const got=[];vs.forEach(v=>V[v].h.forEach(h=>{const t=G.tiles[h];if(t.dust){t.dust=false;got.push(tileName(t))}}));if(got.length)log(`${nm(i)} cleared the dust from ${got.join(', ')}`,i)}
 function newGame(o){
  if(o.rim){o.map='random';return rimGame(o)}
- const shape=o.map==='starter'?'classic':(SHAPES[o.shape]?o.shape:'gen'),rows=shape==='gen'?genRows(Math.random):SHAPES[shape].rows;buildGeo(shape,rows);
- const rnd=o.map==='starter'?mulberry(20261217):Math.random,N=H.length,holes=N>=28?2:1;
+ if(o.dust&&o.map==='starter')o.map='random';
+ const shape=o.map==='starter'?'classic':(SHAPES[o.shape]?o.shape:'gen'),rows=o.dust?dustRows(o.n,shape,Math.random):shape==='gen'?genRows(Math.random):SHAPES[shape].rows;buildGeo(shape,rows);
+ const rnd=o.map==='starter'?mulberry(20261217):Math.random,N=H.length,holes=N>=45?3:N>=28?2:1;
  const cyc=['timber','wheat','wool','clay','stone'];
  const terr=o.map==='starter'?shuffle(['clay','clay','clay','timber','timber','timber','timber','stone','stone','stone','wheat','wheat','wheat','wheat','wool','wool','wool','wool','dunes'],rnd):shuffle([...Array(holes).fill('dunes'),...[...Array(N-holes)].map((_,k)=>cyc[k%18%5])],rnd);
  if(o.map!=='starter'&&shape==='gen')for(let k=0;k<2;k++){const x=Math.floor(rnd()*N);if(terr[x]!=='dunes')terr[x]=R[Math.floor(rnd()*5)]}
@@ -527,7 +538,7 @@ function newGame(o){
   const fair=R.every(r=>{const ts=tiles.filter(t=>t.t===r);if(!ts.length)return true;return ts.reduce((a,t)=>a+pips(t.n),0)>=ts.length*2.8&&ts.some(t=>pips(t.n)>=4)});
   if(fair&&!twin(tiles)&&tiles.every((t,i)=>!red(t.n)||HN[i].every(j=>!red(tiles[j].n))))break;
  }
- if(!tiles){const ps=shuffle([...Array(2)].flatMap(()=>[2,3,3,4,4,5,5,6,6,8,8,9,9,10,10,11,11,12]),rnd);let k=0;tiles=terr.map(t=>({t,n:t==='dunes'?0:ps[k++]}))}
+ if(!tiles){const ps=shuffle([...Array(Math.ceil(N/18))].flatMap(()=>[2,3,3,4,4,5,5,6,6,8,8,9,9,10,10,11,11,12]),rnd);let k=0;tiles=terr.map(t=>({t,n:t==='dunes'?0:ps[k++]}))}
  dustUp(tiles,o);
  const C=COAST.length,np=Math.max(4,Math.round(C/3.4)),spec=Math.min(5,Math.round(np*5/9)),off=Math.floor(rnd()*3);
  const pt=shuffle([...shuffle(R.slice(),rnd).slice(0,spec),...Array(np-spec).fill('any')],rnd);
@@ -548,8 +559,8 @@ function newGame(o){
 
 function rimGame(o){
  const sv=!!o.survey,wild=!sv&&o.rimMap==='random',RR=[[5,6,7,8,7,6,5],[6,7,8,9,8,7,6],[5,6,7,8,9,8,7,6,5],[7,8,9,10,9,8,7],[4,5,6,7,8,7,6,5,4],[6,7,8,9,10,9,8,7,6]];
- const rows=sv?[7,8,7,8,7,8,7,8,7]:wild?RR[Math.floor(Math.random()*RR.length)]:(o.n===3?RR[0]:RR[1]);buildGeo('rim',rows);
- const N=H.length,nIs=wild?3+Math.floor(Math.random()*Math.min(4,Math.max(1,Math.floor(N/14)))):sv?5+Math.floor(Math.random()*2):(o.n===3?3:4),hs=wild?15+Math.floor(Math.random()*6):sv?16:17;let cl;
+ const du=!!o.dust&&!sv,rows0=sv?[7,8,7,8,7,8,7,8,7]:wild?RR[Math.floor(Math.random()*RR.length)]:(o.n===3?RR[0]:RR[1]),rows=du?ringed(rows0):rows0;buildGeo('rim',rows);
+ const N=H.length,nIs=wild?3+Math.floor(Math.random()*Math.min(4,Math.max(1,Math.floor(N/14)))):sv?5+Math.floor(Math.random()*2):(o.n===3?3:4),hs=(wild?15+Math.floor(Math.random()*6):sv?16:17)+(du?(o.n===3?6:10):0);let cl;
  for(let tr=0;tr<500;tr++){
   cl=Array(N).fill(-1);
   const xs=H.map(h=>h.x),x0=Math.min(...xs),x1=Math.max(...xs),ys=H.map(h=>h.y),tx=sv?(Math.random()-.5)*S:x0+(x1-x0)*(.27+Math.random()*.06),ty=sv?Math.min(...ys)+(Math.max(...ys)-Math.min(...ys))*.97:(Math.random()-.5)*S;
@@ -1310,9 +1321,9 @@ ${seg('n',[[3,'3 players'],[4,'4 players']],o.n)}
 <p class="hint">More than one person? Pass the phone between turns.</p>
 <h3>3. Map</h3>
 ${o.survey?'<p class="hint">Your home cluster sits at the bottom. Everything above is hidden until a scout reaches it. No haulers here: scouts do all the flying.</p>':o.rim?seg('rimMap',[['std','Standard'],['random','Uncharted']],o.rimMap==='random'?'random':'std')+`<p class="hint">${o.rimMap==='random'?'Random size, number of clusters and layout.':`A home cluster and ${o.n===3?3:4} outer clusters, laid out fresh each game.`}</p>`
- :seg('mm',[['random','Random'],['pick','Choose'],['starter','Starter']],mm)+(mm==='pick'?`<div class="shapes">${Object.keys(SHAPES).map(k=>`<button data-a="shape" data-r="${k}" class="${o.shape===k?'on':''}"><b>${SHAPES[k].n}</b><small>${SHAPES[k].rows.reduce((a,b)=>a+b)} sectors</small></button>`).join('')}</div>`:`<p class="hint">${mm==='starter'?'The same balanced board every time. Good for learning.':'A new shape, size and layout every game.'}</p>`)}
+ :seg('mm',[['random','Random'],['pick','Choose'],...(o.dust?[]:[['starter','Starter']])],mm)+(mm==='pick'?`<div class="shapes">${Object.keys(SHAPES).map(k=>`<button data-a="shape" data-r="${k}" class="${o.shape===k?'on':''}"><b>${SHAPES[k].n}</b><small>${(o.dust?dustRows(o.n,k):SHAPES[k].rows).reduce((a,b)=>a+b)} sectors</small></button>`).join('')}</div>`:`<p class="hint">${mm==='starter'?'The same balanced board every time. Good for learning.':'A new shape, size and layout every game.'}</p>`)}
 ${o.survey?'':`<h3>4. Space dust</h3>
-${seg('dust',[[0,'Off'],[1,'On']],o.dust?1:0)}<p class="hint">${o.dust?'Every sector starts hidden. Building next to one clears the dust and shows what it is.':'All sectors are visible from the start.'}</p>`}
+${seg('dust',[[0,'Off'],[1,'On']],o.dust?1:0)}<p class="hint">${o.dust?'Every sector starts hidden, on a much bigger board. Building next to one clears the dust and shows what it is.':'All sectors are visible from the start.'}</p>`}
 <h3>${o.survey?4:5}. Computer speed</h3>
 ${seg('fast',[[0,'Relaxed'],[1,'Quick']],o.fast?1:0)}
 </div>
@@ -1325,7 +1336,7 @@ ${seg('fast',[[0,'Relaxed'],[1,'Quick']],o.fast?1:0)}
    if(a==='mm'){if(r==='starter')o.map='starter';else{o.map='random';o.shape=r==='pick'?(SHAPES[o.shape]?o.shape:'classic'):'random'}}
    if(a==='shape'){o.shape=r;o.map='random'}
    if(a==='fast')o.fast=r==='1';
-   if(a==='dust')o.dust=r==='1';
+   if(a==='dust'){o.dust=r==='1';if(o.dust&&o.map==='starter'&&!o.rim){o.map='random';o.shape='random'}}
    if(a==='go'){newGame(o);return}
    draw();
   });
