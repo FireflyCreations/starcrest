@@ -314,7 +314,8 @@ header nav{display:flex;gap:6px}
  <ul>
   <li>Turn it on under <b>New game</b> for the base game or Outer Rim. Sectors start buried in dust, so you can't see their resource or number. Stations and the raider's black hole stay visible.</li>
   <li>Dust games use a much bigger board, so there's plenty left to find after setup. Pinch to zoom in, and tap Fit to zoom back out.</li>
-  <li>An outpost, lane or hauler clears the dust from every sector it touches, for everyone to see. Your first outposts are a gamble; lanes are a good way to scout ahead.</li>
+  <li>An outpost, lane or hauler clears the dust from every sector it touches, for everyone to see. Lanes are a good way to scout ahead.</li>
+  <li>During setup, the dust clears at the end of each round, once everyone has placed, so nobody gets to peek by going later. Your starting cards arrive after the second round.</li>
   <li>The raider can't be sent into dust. Computer players can't see through it either.</li>
  </ul>
  <h3>Setup</h3>
@@ -520,7 +521,16 @@ function deal(terr,M,rnd,bad){const pool=shuffle([...Array(Math.ceil(M/18))].fla
  ord.sort((a,b)=>HN[b].length-HN[a].length);for(const i of ord){const k=pool.findIndex(x=>!HN[i].some(j=>n[j]===x||(isRed(x)&&isRed(n[j])))&&!(bad&&bad(i,x)));if(k<0)return null;n[i]=pool.splice(k,1)[0]}return n}
 /* space dust: hides a sector until something is built touching it (t.dust); the raider's black hole stays visible */
 function dustUp(tiles,o){if(!o.dust||o.survey)return;const rb=tiles.findIndex(t=>t.t==='dunes');tiles.forEach((t,h)=>{if(h!==rb&&t.t!=='void')t.dust=true})}
-function clearDust(i,vs){const got=[];vs.forEach(v=>V[v].h.forEach(h=>{const t=G.tiles[h];if(t.dust){t.dust=false;got.push(tileName(t))}}));if(got.length)log(`${nm(i)} cleared the dust from ${got.join(', ')}`,i)}
+function clearDust(i,vs){if(G.phase==='setup')return;const got=[];vs.forEach(v=>V[v].h.forEach(h=>{const t=G.tiles[h];if(t.dust){t.dust=false;got.push(tileName(t))}}));if(got.length)log(`${nm(i)} cleared the dust from ${got.join(', ')}`,i)}
+/* during setup the dust clears for everyone at once, at the end of each round, so going later gives no extra information */
+function setupReveal(){
+ if(!G.opts.dust||G.survey)return;let k=0;
+ const hit=v=>V[v].h.forEach(h=>{const t=G.tiles[h];if(t.dust){t.dust=false;k++}});
+ G.verts.forEach((b,v)=>{if(b.o!=null)hit(v)});G.edges.forEach((o,e)=>{if(o!=null){hit(E[e].a);hit(E[e].b)}});
+ if(k)log(`Round ${G.setupIdx<=G.n?1:2} of setup is over. The dust cleared from ${k} sector${k>1?'s':''}.`);
+ (G.owed||[]).forEach(([i,v])=>setupCards(i,v));G.owed=[];
+}
+function setupCards(i,v){const got=[];V[v].h.forEach(h=>{const t=G.tiles[h].t;if(R.includes(t)){give(i,t,1);got.push(RN[t])}});log(`${nm(i)} settled and collected ${got.join(', ')||'nothing'}`,i)}
 function newGame(o){
  if(o.rim){o.map='random';return rimGame(o)}
  if(o.dust&&o.map==='starter')o.map='random';
@@ -730,13 +740,14 @@ function doPlenty(i,rs){rs.forEach(r=>{if(G.bank[r]>0)give(i,r,1)});log(`${nm(i)
 /* ---------- flow ---------- */
 function setupStep(){
  pick=null;
+ if(G.setupIdx===G.n||G.setupIdx===2*G.n)setupReveal();
  if(G.setupIdx>=G.setupOrder.length){G.cur=G.setupOrder[0];G.turn=1;log(`Setup done. ${nm(G.cur)} ${nm(G.cur)==='You'?'go':'goes'} first. Let the trading begin!`);startTurn();return}
  G.cur=G.setupOrder[G.setupIdx];G.mode='setupVillage';G.setupLast=null;render();
  if(isBot(G.cur))setTimeout(botSetup,0);else passCheck();
 }
 function setupVillage(i,v){
  placeVillage(i,v);G.setupLast=v;G.mode='setupRoad';
- if(G.setupIdx>=G.n){const got=[];V[v].h.forEach(h=>{const t=G.tiles[h].t;if(R.includes(t)){give(i,t,1);got.push(RN[t])}});log(`${nm(i)} settled and collected ${got.join(', ')||'nothing'}`,i)}
+ if(G.setupIdx>=G.n){if(G.opts.dust&&!G.survey){(G.owed=G.owed||[]).push([i,v]);log(`${nm(i)} placed an outpost`,i)}else setupCards(i,v)}
  else log(`${nm(i)} placed an outpost`,i);
 }
 function setupRoad(i,e){placeRoad(i,e);G.mode=null;G.setupIdx++;setupStep()}
@@ -1434,7 +1445,7 @@ function statusText(){
  if(!myTurn())return G.phase==='discard'?['Waiting for discards…','A 7 was rolled.']:[`${n} is ${G.phase==='setup'?'choosing a spot':'taking their turn'}…`,`${sty(i).n}${sty(i).d?': '+sty(i).d:''}.`];
  const who=n==='You'?'':n+': ',buy=['road','village','town','charter',...(G.rim&&!G.survey?['ship']:[])].filter(c=>afford(p,c)).map(c=>({road:'Lane',village:'Outpost',town:'Colony',charter:'Tech',ship:'Hauler'})[c]);
  switch(G.mode){
-  case 'setupVillage':if(G.opts.dust&&!G.survey)return [who+`Place your ${G.setupIdx<G.n?'first':'second'} outpost`,G.setupIdx<G.n?'Space dust hides the sectors. Settling clears the ones you touch, so take a gamble.':'Dust hides what you haven\'t touched. This one pays a card from every sector it clears or touches.'];return [who+`Place your ${G.setupIdx<G.n?'first':'second'} outpost`,G.rim&&G.setupIdx>=G.n?(G.survey?'Tip: a junction on the edge of open space (anchor badge) lets you launch scouts into the fog right away.':'Tip: a junction on the edge of open space (anchor badge) lets you launch haulers to the outer clusters right away.'):G.setupIdx<G.n?(HINTS?'The number on each bubble is how often it pays. Green (10+) is great. Mix resources.':'Junctions touching 6s and 8s pay out most. Aim for a mix of resources.'):(HINTS?'Pick a spot touching 3 sectors with a big number: it pays a card from each, right away.':'This one pays a card from every sector it touches, right away.')];
+  case 'setupVillage':if(G.opts.dust&&!G.survey)return [who+`Place your ${G.setupIdx<G.n?'first':'second'} outpost`,G.setupIdx<G.n?'Space dust hides the sectors, so take a gamble. The dust clears once everyone has placed.':'This one pays a card from every sector it touches. New finds and cards are revealed once everyone has placed.'];return [who+`Place your ${G.setupIdx<G.n?'first':'second'} outpost`,G.rim&&G.setupIdx>=G.n?(G.survey?'Tip: a junction on the edge of open space (anchor badge) lets you launch scouts into the fog right away.':'Tip: a junction on the edge of open space (anchor badge) lets you launch haulers to the outer clusters right away.'):G.setupIdx<G.n?(HINTS?'The number on each bubble is how often it pays. Green (10+) is great. Mix resources.':'Junctions touching 6s and 8s pay out most. Aim for a mix of resources.'):(HINTS?'Pick a spot touching 3 sectors with a big number: it pays a card from each, right away.':'This one pays a card from every sector it touches, right away.')];
   case 'setupRoad':return [who+'Add a lane touching it','Point it toward a station or a good open junction.'];
   case 'road':return ['Open a lane','Tap a glowing edge, then Confirm.'];
   case 'freeRoad':return [`Lane crew: ${G.freeRoads} free lane${G.freeRoads>1?'s':''}`,'Tap a glowing edge, then Confirm.'];
