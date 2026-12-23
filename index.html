@@ -702,7 +702,7 @@ function checkWin(){
 function produce(sum){
  const fl=[],okR=new Set(),nebs=[];
  const claims=Object.fromEntries(R.map(r=>[r,{}]));
- H.forEach((h,hi)=>{const t=G.tiles[hi];if(t.n!==sum)return;if(hi===G.robber){log(`The raider blocks ${RN[t.t].toLowerCase()} on ${sum}`);return}
+ H.forEach((h,hi)=>{const t=G.tiles[hi];if(t.n!==sum)return;if(hi===G.robber){log(`The raider blocks ${t.t==='neb'?'the nebula':RN[t.t].toLowerCase()} on ${sum}`);return}
   h.v.forEach(v=>{const b=G.verts[v];if(b.o==null)return;if(t.t==='neb'){nebs.push([b.o,b.k]);return}claims[t.t][b.o]=(claims[t.t][b.o]||0)+b.k;fl.push([hi,b.o,t.t,b.k])})});
  const got={};
  R.forEach(r=>{const c=claims[r],ks=Object.keys(c),tot=ks.reduce((a,k)=>a+c[k],0);if(!tot)return;
