@@ -753,7 +753,7 @@ function checkWin(){
 }
 function produce(sum){
  if(G.flare&&isRed(sum)){log(`The solar flare burns out every ${sum}. Nobody collects anything`);return}
- const fl=[],okR=new Set(),nebs=[];
+ const fl=[],okR=new Set(),nebs=[],was=G.players.map(p=>({...p.hand}));
  const claims=Object.fromEntries(R.map(r=>[r,{}]));
  H.forEach((h,hi)=>{const t=G.tiles[hi];if(t.n!==sum)return;if(hi===G.robber){log(`The raider blocks ${t.t==='neb'?'the nebula':RN[t.t].toLowerCase()} on ${sum}`);return}
   h.v.forEach(v=>{const b=G.verts[v];if(b.o==null)return;if(t.t==='neb'){nebs.push([b.o,b.k]);return}claims[t.t][b.o]=(claims[t.t][b.o]||0)+b.k;fl.push([hi,b.o,t.t,b.k])})});
@@ -764,6 +764,7 @@ function produce(sum){
   else log(`The bank is short of ${RN[r].toLowerCase()}: nobody collects it`)});
  nebs.forEach(([o,k])=>{for(let n=0;n<k;n++){const rs=R.filter(r=>G.bank[r]>0);if(!rs.length)break;const r=maxBy(rs,r=>-P(o).hand[r]+Math.random()*.1);give(o,r,1);(got[o]=got[o]||[]).push(`+1 ${RN[r]} (nebula)`)}});
  fx.push(()=>fl.filter(f=>okR.has(f[2])).forEach((f,n)=>{for(let k=0;k<f[3];k++)fly(hexXY(f[0]),tgtEl(f[1]),f[2],n*110+k*80)}));
+ G.recent=[...(G.recent||[]),G.players.map((p,j)=>Object.fromEntries(R.map(x=>[x,p.hand[x]-was[j][x]])))].slice(-G.n);
  const parts=Object.keys(got).map(k=>`${nm(+k)} ${got[k].join(' ')}`);
  log(parts.length?parts.join(' · '):'Nobody collects anything',-1);
  const me=String(viewer());if(got[me])toast(got[me].join('  '));
@@ -949,6 +950,14 @@ function scoutAim(i,k){
   const sc2=v-dist*.8+Math.random()*.2;if(v>0&&sc2>bv){bv=sc2;best=f}});
  if(best==null)return null;let x=best;while(d.get(x)>sc.m)x=par.get(x);return x;
 }
+/* what a computer thinks opponents hold of r, from public facts only: hand sizes, buildings and the last round of rolls. Never look at q.hand here. */
+function guessHeld(i,r){
+ return G.players.reduce((a,_,j)=>{
+  if(j===i)return a;const w=Object.fromEntries(R.map(x=>[x,.5]));
+  G.verts.forEach((b,v)=>{if(b.o===j)V[v].h.forEach(h=>{const t=G.tiles[h];if(t.t in w&&!t.dust&&h!==G.robber)w[t.t]+=pips(t.n)*b.k})});
+  (G.recent||[]).forEach(d=>R.forEach(x=>{w[x]+=(d[j]||{})[x]*4||0}));
+  return a+hsize(P(j))*w[r]/R.reduce((q,x)=>q+w[x],0)},0);
+}
 async function botAct(i){
  const p=P(i),goal=chooseGoal(i),has=t=>p.dev.some(d=>d.t===t&&d.turn<G.turn);
  if(!G.devPlayed){
@@ -966,8 +975,7 @@ async function botAct(i){
    }
   }
   if(has('mono')){
-   const r=maxBy(R,r=>G.players.reduce((a,q,j)=>a+(j===i?0:q.hand[r]),0));
-   const c=G.players.reduce((a,q,j)=>a+(j===i?0:q.hand[r]),0);
+   const r=maxBy(R,r=>guessHeld(i,r)),c=guessHeld(i,r);
    if(c>=4){takeDev(i,'mono');doMono(i,r);return true}
   }
  }
