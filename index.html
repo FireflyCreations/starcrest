@@ -585,7 +585,7 @@ function newGame(o){
   verts:V.map(()=>({o:null,k:0})),edges:E.map(()=>null),bank:Object.fromEntries(R.map(r=>[r,N>22?24:19])),shape,rows,deck,
   cur:0,phase:'setup',setupOrder:[...order,...order.slice().reverse()],setupIdx:0,setupLast:null,dice:null,rolled:false,devPlayed:false,
   turn:1,longest:null,army:null,log:[],mode:null,freeRoads:0,winner:null,lastHuman:Math.max(0,players.findIndex(p=>!p.bot)),botOffered:false,hl:0};
- if(o.daily){G.tw=o.daily.tw;if(TW[G.tw].goal)G.goal=TW[G.tw].goal;if(G.tw==='flare')G.flare=3;if(G.tw==='collapse')G.fall=6}
+ if(o.daily){G.tw=o.daily.tw;if(TW[G.tw].goal)G.goal=TW[G.tw].goal;if(G.tw==='flare')G.flare=3;if(G.tw==='collapse')G.fall=5}
  lastHand=null;closeSheet();
  log(`New ${o.map==='starter'?'starter':(SHAPES[shape]?SHAPES[shape].n.toLowerCase():'uncharted')} cluster, ${N} sectors. Place your outposts.`);
  if(o.daily)log(`Map of the Day: ${TW[G.tw].n}. ${TW[G.tw].d}`);
@@ -651,7 +651,7 @@ function rimGame(o){
 /* ---------- map of the day: twists ---------- */
 const TW={
  flare:{n:'Solar Flare',d:'6s and 8s produce nothing until 3 Escorts have been launched, by anyone.',par:21,bonus:['flare','col3','lead3'],shapes:['random','classic','hourglass','wide']},
- collapse:{n:'Collapsing Star',d:'The first 6 sectors the raider visits collapse and never produce again. First to 8 points.',goal:8,par:18,bonus:['lane','notech','trade3'],shapes:['large','wide','diamond']},
+ collapse:{n:'Collapsing Star',d:'The first sector of each resource the raider visits collapses and never produces again. First to 8 points.',goal:8,par:16,bonus:['lane','notech','trade3'],shapes:['large','wide','diamond']},
  rush:{n:'Rush Hour',d:'First to 7 points. Everyone starts with the cards for an extra outpost.',goal:7,par:10,bonus:['notech','lane','lead3'],shapes:['random','classic','compact','hourglass']},
  trade:{n:'Trade Winds',d:'Every station trades any resource at 2:1 or better, but the bank charges 5:1.',par:15,bonus:['port2','bank5','col3'],shapes:['random','wide','diamond','large']},
  dust:{n:'Lost in Dust',d:'Every sector starts hidden in space dust, on a one-of-a-kind board.',par:17,dust:true,bonus:['clear4','lane','col3'],
@@ -774,7 +774,7 @@ function steal(i,j){
  log(`${nm(i)} took a card from ${nm(j)}`,i);
  if(i===viewer())toast(`You took 1 ${RN[r]}`);else if(j===viewer())toast(`${nm(i)} took your ${RN[r]}`);
 }
-function moveRobber(i,h){G.robber=h;const t=G.tiles[h];log(`${nm(i)} sent the raider to ${tileName(t)}`,i);if(G.fall&&t.n){G.fall--;log(`${t.n} ${RN[t.t].toLowerCase()} collapsed for good`);t.n=0;t.burnt=true}}
+function moveRobber(i,h){G.robber=h;const t=G.tiles[h];log(`${nm(i)} sent the raider to ${tileName(t)}`,i);if(G.fall&&t.n&&!G.tiles.some(x=>x.burnt&&x.t===t.t)){log(`${t.n} ${RN[t.t].toLowerCase()} collapsed for good`);t.n=0;t.burnt=true;G.fall=R.filter(r=>!G.tiles.some(x=>x.burnt&&x.t===r)).length}}
 function placeVillage(i,v){G.verts[v]={o:i,k:1};const p=P(i);p.pieces.village--;clearDust(i,[v]);
  if(G.rim&&G.phase!=='setup'){p.fr=p.fr||[];[...new Set(V[v].h.map(h=>G.tiles[h].c).filter(c=>c>0))].forEach(c=>{if(p.fr.includes(c))return;p.fr.push(c);log(`${nm(i)} lit a frontier beacon on a new cluster (+1)`,i);if(i===viewer())toast('Frontier beacon: +1 point')})}}
 function placeTown(i,v){G.verts[v].k=2;P(i).pieces.town--;P(i).pieces.village++}
@@ -1433,7 +1433,7 @@ function shareDaily(){
  const cp=()=>{try{navigator.clipboard.writeText(t).then(()=>toast('Result copied'),fb)}catch(e){fb()}};
  if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({text:t}).catch(e=>{if(e.name!=='AbortError')cp()});else cp();
 }
-$('twist').onclick=()=>{if(!G.tw||!liveGame()){openDaily();return}const d=dailyDef(G.opts.daily.key);sheet(`${X}<h2>${d.t.n}</h2><p>${d.t.d}${tw('flare')&&!G.flare?` <b>${G.flareBy===G.lastHuman?'You':esc(nm(G.flareBy))} already ended it.</b>`:''}${G.flare?` <b>${G.flare} to go.</b>`:''}${tw('collapse')?` <b>${G.fall?G.fall+' left.':'The star is stable now.'}</b>`:''}</p><p>Round ${Math.ceil(G.turn/G.n)} now. First to ${G.goal||10} points wins.</p>${goalList(d)}`,()=>{})};
+$('twist').onclick=()=>{if(!G.tw||!liveGame()){openDaily();return}const d=dailyDef(G.opts.daily.key);sheet(`${X}<h2>${d.t.n}</h2><p>${d.t.d}${tw('flare')&&!G.flare?` <b>${G.flareBy===G.lastHuman?'You':esc(nm(G.flareBy))} already ended it.</b>`:''}${G.flare?` <b>${G.flare} to go.</b>`:''}${tw('collapse')?` <b>${G.fall?`${G.fall} resource${G.fall>1?'s':''} can still lose a sector.`:'The star is stable now.'}</b>`:''}</p><p>Round ${Math.ceil(G.turn/G.n)} now. First to ${G.goal||10} points wins.</p>${goalList(d)}`,()=>{})};
 function copyLog(){
  const t=['Starcrest game log',`${new Date().toLocaleString()} · ${G.rim?`${G.survey?'Deep Survey expansion':(G.opts.rimMap==='random'?'Uncharted':'Standard')+' Rim (Outer Rim expansion)'}, ${G.tiles.filter(t=>t.t!=='void').length} sectors, first to ${G.goal}`:`${SHAPES[G.shape]?SHAPES[G.shape].n:'Uncharted'} cluster, ${H.length} sectors`}${G.tw?`, Map of the Day: ${TW[G.tw].n}`:''}${G.opts.dust&&!G.survey?', space dust':''}`,'',
   'Final scores:',...[...Array(G.n).keys()].sort((a,b)=>vpAll(b)-vpAll(a)).map(j=>`  ${nm(j)}${isBot(j)?' ('+sty(j).n+')':''}: ${vpAll(j)} points (${ptsText(j)})`),'',
@@ -1586,7 +1586,7 @@ function statusText(){
   case 'move':return [`Move scout: ${G.scouts[G.selScout].m} move${G.scouts[G.selScout].m>1?'s':''} left`,'Tap a glowing edge, then Confirm. Moving reveals hidden space.'];
   case 'settle':return ['Land colonists','Tap a glowing junction, then Confirm.'];
   case 'ship':return ['Launch a hauler','Each hauler must touch your coastal building or the end of your last hauler. Tap a glowing edge, then Confirm.'];
-  case 'robber':return ['Move the raider',G.fall?'Tap a sector touching a rival. It collapses and never produces again.':'Tap a sector touching a rival. It stops producing until the raider leaves.'];
+  case 'robber':return ['Move the raider',G.fall?'Tap a sector touching a rival. The first sector hit of each resource collapses for good.':'Tap a sector touching a rival. It stops producing until the raider leaves.'];
  }
  if(G.phase==='roll')return [who+'Roll the dice',hsize(p)>7?'You hold more than 7 cards: a 7 would cost you half.':'Or launch an Escort first to chase off the raider.'];
  if(G.phase==='discard')return ['Waiting for discards…','A 7 was rolled.'];
