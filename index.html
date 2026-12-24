@@ -953,12 +953,24 @@ function scoutAim(i,k){
  if(best==null)return null;let x=best;while(d.get(x)>sc.m)x=par.get(x);return x;
 }
 /* what a computer thinks opponents hold of r, from public facts only: hand sizes, buildings and the last round of rolls. Never look at q.hand here. */
-function guessHeld(i,r){
- return G.players.reduce((a,_,j)=>{
-  if(j===i)return a;const w=Object.fromEntries(R.map(x=>[x,.5]));
+const guessHeld=(i,r)=>G.players.reduce((a,_,j)=>j===i?a:a+guessOne(j,r),0);
+function guessOne(j,r){
+  const w=Object.fromEntries(R.map(x=>[x,.5]));
   G.verts.forEach((b,v)=>{if(b.o===j)V[v].h.forEach(h=>{const t=G.tiles[h];if(t.t in w&&!t.dust&&h!==G.robber)w[t.t]+=pips(t.n)*b.k})});
   (G.recent||[]).forEach(d=>R.forEach(x=>{w[x]+=(d[j]||{})[x]*4||0}));
-  return a+hsize(P(j))*w[r]/R.reduce((q,x)=>q+w[x],0)},0);
+  return hsize(P(j))*w[r]/R.reduce((q,x)=>q+w[x],0);
+}
+/* Computer j turned down player i's offer: what it asks for instead (up to 2 more cards), or null. It asks for what it needs and
+   thinks i may hold, else more of what i offered. It must not look at i's hand, so i may not be able to pay. */
+function botCounter(j,i,offer,want){
+ if(R.some(x=>P(j).hand[x]<want[x]))return null;
+ const goal=chooseGoal(j),need=goal?COST[goal]:{},c={...offer};
+ for(let n=0;n<2;n++){
+  const short=x=>(need[x]||0)-P(j).hand[x]-c[x]>0,o=R.filter(x=>!want[x]&&(offer[x]||short(x)&&guessOne(i,x)>=.75));if(!o.length)return null;
+  c[maxBy(o,x=>(short(x)?10:0)+(offer[x]?5:0)+guessOne(i,x))]++;
+  if(botAccept(j,c,want,i))return c;
+ }
+ return null;
 }
 async function botAct(i){
  const p=P(i),goal=chooseGoal(i),has=t=>p.dev.some(d=>d.t===t&&d.turn<G.turn);
@@ -1006,13 +1018,13 @@ async function botAct(i){
     const want=miss[0],spare=R.filter(r=>p.hand[r]-(need[r]||0)>=1).sort((a,b)=>(p.hand[b]-(need[b]||0))-(p.hand[a]-(need[a]||0)));
     if(spare.length){
      G.botOffered=(G.botOffered|0)+1;const g=spare[0],gid=G.id;
-     const others=[...Array(G.n).keys()].map(k=>(i+1+k)%G.n).filter(j=>j!==i&&P(j).hand[want]>0&&(!isBot(j)||botAccept(j,{[g]:1},{[want]:1},i)));
+     const others=[...Array(G.n).keys()].map(k=>(i+1+k)%G.n).filter(j=>j!==i&&(isBot(j)?botAccept(j,{[g]:1},{[want]:1},i):guessOne(j,want)>=.75));
      if(others.some(j=>isBot(j)||!((G.nope||{})[j+':'+i+g+want]>G.turn-2*G.n||(G.askT||{})[i]>G.turn-2*G.n))){
      for(const j of others){
       const key=j+':'+i+g+want;G.nope=G.nope||{};
       G.askT=G.askT||{};
       if(!isBot(j)&&(G.nope[key]>G.turn-2*G.n||G.askT[i]>G.turn-2*G.n))continue;
-      if(!isBot(j))G.askT[i]=G.turn;
+      if(!isBot(j)){G.askT[i]=G.turn;if(humans()>1&&G.lastHuman!==j){await passTo(j,`${esc(nm(i))} has a trade offer for you. Hand the device over.`);if(G.id!==gid)return false;G.lastHuman=j;render()}}
       const ok=isBot(j)?botAccept(j,{[g]:1},{[want]:1},i):await askHuman(j,i,g,want);
       if(!ok&&!isBot(j))G.nope[key]=G.turn;
       if(G.id!==gid)return false;
@@ -1282,8 +1294,8 @@ function chooseVictim(vs){return new Promise(res=>sheet(`<h2>Take a card from…
 function askHuman(j,from,g,want){
  const card=r=>`<span class="oc" style="--rc:${RC[r]}" title="${RN[r]}"><svg><use href="#i-${r}"/></svg></span>`;
  const arr=(up,c)=>`<svg class="arr" viewBox="0 0 24 24"><path d="${up?'M12 3l8 9h-5v9H9v-9H4z':'M12 21l8-9h-5V3H9v9H4z'}" fill="${c}"/></svg>`;
- return new Promise(res=>{sheet(`<div class="offer"><div><div class="orow"><i class="dot" style="--c:${PCOL[P(from).col]}"></i>${esc(nm(from))}${(()=>{const top=Math.max(...G.players.map((_,k)=>vpPub(k)));return HINTS&&vpPub(from)===top&&vpPub(from)>=6&&vpPub(from)>vpPub(j)?`<small class="lead">leading · ${vpPub(from)} pts</small>`:''})()} offers ${arr(0,'#5fd39a')}${card(g)}</div><div class="orow"><i class="dot" style="--c:${PCOL[P(j).col]}"></i>${humans()>1?esc(nm(j))+' gives':'You give'} ${arr(1,'#ff4d6d')}${card(want)}</div></div>
-<div class="obtn"><button class="sec" data-a="no" aria-label="Decline"><svg><use href="#u-x"/></svg></button><button class="pri" style="margin:0" data-a="yes" aria-label="Accept"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`,(a)=>{closeSheet();res(a==='yes')},true);$('sheet-bg').classList.add('top')});
+ return new Promise(res=>{sheet(`<div class="offer"><div><div class="orow"><i class="dot" style="--c:${PCOL[P(from).col]}"></i>${esc(nm(from))}${(()=>{const top=Math.max(...G.players.map((_,k)=>vpPub(k)));return HINTS&&vpPub(from)===top&&vpPub(from)>=6&&vpPub(from)>vpPub(j)?`<small class="lead">leading · ${vpPub(from)} pts</small>`:''})()} offers ${arr(0,'#5fd39a')}${card(g)}</div><div class="orow"><i class="dot" style="--c:${PCOL[P(j).col]}"></i>${humans()>1?esc(nm(j))+' gives':'You give'} ${arr(1,'#ff4d6d')}${card(want)}</div></div>${P(j).hand[want]>0?'':`<p class="hint" style="grid-column:1/-1;margin:0">No ${RN[want]} in hand to give.</p>`}
+<div class="obtn"><button class="sec" data-a="no" aria-label="Decline"><svg><use href="#u-x"/></svg></button><button class="pri" style="margin:0" data-a="yes" aria-label="Accept" ${P(j).hand[want]>0?'':'disabled'}><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`,(a)=>{closeSheet();res(a==='yes')},true);$('sheet-bg').classList.add('top')});
 }
 function passTo(j,msg){return new Promise(res=>sheet(`<h2>Pass to ${esc(nm(j))}</h2><p>${msg}</p><button class="pri" data-a="ok">I'm ${esc(nm(j))}, continue</button>`,()=>{closeSheet();res()},true,true))}
 async function askTrade(j,i,give,want){
@@ -1299,10 +1311,11 @@ function openTrade(){
  R.forEach(r=>{st.want[r]=0;st.give[r]=0});
  const sum=o=>R.reduce((a,r)=>a+o[r],0);
  const card=(r,n,a,dis,sub)=>`<button class="tc${n?' on':''}" data-a="${a}" data-r="${r}" ${dis?'disabled':''} style="--rc:${RC[r]}" aria-label="${RN[r]}"><svg><use href="#i-${r}"/></svg>${n?`<b>${n}</b>`:''}<small>${sub}</small></button>`;
+ const canCtr=o=>o.ctr&&R.every(x=>p.hand[x]>=o.ctr[x]);
  const draw=()=>{
   const ws=sum(st.want),gs=sum(st.give),wr=R.find(r=>st.want[r]);
   const bank=ws===1?R.filter(r=>r!==wr&&p.hand[r]>=rate(i,r)&&G.bank[wr]>0):[];
-  const top=Math.max(...G.players.map((_,j)=>vpPub(j)));const resp=st.resp?st.resp.map(o=>`<div class="resp"><span><i class="dot" style="display:inline-block;--c:${PCOL[P(o.j).col]}"></i> ${esc(nm(o.j))}${HINTS&&vpPub(o.j)===top&&vpPub(o.j)>=6&&vpPub(o.j)>vpPub(i)?`<small class="lead">leading · ${vpPub(o.j)} pts</small>`:''}</span>${o.ask?`<button class="sec" data-a="ask" data-r="${o.j}">Ask ${esc(nm(o.j))}</button>`:o.ok?`<button class="sec" data-a="deal" data-r="${o.j}">Trade</button>`:o.ctr?`<button class="sec" data-a="ctr" data-r="${o.j}">Counter: I give ${R.filter(x=>o.ctr[x]).map(x=>o.ctr[x]+' '+ic(x)).join(' ')}</button>`:'<em>No thanks</em>'}</div>`).join('')+(st.resp.some(o=>o.ok||o.ctr)||!HINTS?'':`<p class="hint">No takers. ${ws===1&&bank.length?'Try the bank deal above.':'Offer more cards, or collect 4 of one kind for a bank trade.'}</p>`):'';
+  const top=Math.max(...G.players.map((_,j)=>vpPub(j)));const resp=st.resp?st.resp.map(o=>`<div class="resp"><span><i class="dot" style="display:inline-block;--c:${PCOL[P(o.j).col]}"></i> ${esc(nm(o.j))}${HINTS&&vpPub(o.j)===top&&vpPub(o.j)>=6&&vpPub(o.j)>vpPub(i)?`<small class="lead">leading · ${vpPub(o.j)} pts</small>`:''}</span>${o.ask?`<button class="sec" data-a="ask" data-r="${o.j}">Ask ${esc(nm(o.j))}</button>`:o.ok?`<button class="sec" data-a="deal" data-r="${o.j}">Trade</button>`:o.ctr?`<button class="sec" data-a="ctr" data-r="${o.j}" ${canCtr(o)?'':'disabled title="You don\'t have these cards"'}>Counter: I give ${R.filter(x=>o.ctr[x]).map(x=>o.ctr[x]+' '+ic(x)).join(' ')}</button>`:'<em>No thanks</em>'}</div>`).join('')+(st.resp.some(o=>o.ok||canCtr(o)||o.ask)||!HINTS?'':`<p class="hint">No takers. ${ws===1&&bank.length?'Try the bank deal above.':'Offer more cards, or collect 4 of one kind for a bank trade.'}</p>`):'';
   sheet(`${X}<h2>Trade</h2>
 <h3>1. I want</h3><div class="tcs">${R.map(r=>card(r,st.want[r],'w',G.bank[r]<1&&false,RN[r])).join('')}</div>
 <h3>2. I give</h3><div class="tcs">${R.some(r=>p.hand[r])?R.filter(r=>p.hand[r]).map(r=>card(r,st.give[r],'g',st.give[r]>=p.hand[r],`${p.hand[r]-st.give[r]} left`)).join(''):'<p>You have no cards to give.</p>'}</div>
@@ -1316,14 +1329,12 @@ ${ws===1?(bank.length?`<p>Bank: get 1 ${RN[wr]} by paying</p><div class="row">${
    if(a==='clear'){R.forEach(x=>{st.want[x]=0;st.give[x]=0});st.resp=null}
    if(a==='bank'){const w=R.find(x=>st.want[x]),rt=rate(i,r);if(w&&p.hand[r]>=rt&&G.bank[w]>0){give(i,r,-rt);give(i,w,1);log(`${nm(i)} traded ${rt} ${RN[r]} to the bank for 1 ${RN[w]}`,i);toast(`+1 ${RN[w]}`);R.forEach(x=>{st.want[x]=0;st.give[x]=0});render()}}
    if(a==='offer'){
-    st.resp=[...Array(G.n).keys()].filter(j=>j!==i).map(j=>{if(!isBot(j))return{j,ok:false,ask:true,ctr:null};const ok=botAccept(j,st.give,st.want,i);let ctr=null;
-     if(!ok&&isBot(j)&&R.every(x=>P(j).hand[x]>=st.want[x])){const c={...st.give};for(let n=0;n<2&&!ctr;n++){const r2=maxBy(R.filter(x=>p.hand[x]>c[x]&&!st.want[x]),x=>(p.hand[x]-c[x])+(c[x]?1:0));if(r2==null)break;c[r2]++;if(botAccept(j,c,st.want,i))ctr={...c}}}
-     return{j,ok,ctr}});
+    st.resp=[...Array(G.n).keys()].filter(j=>j!==i).map(j=>{if(!isBot(j))return{j,ok:false,ask:true,ctr:null};const ok=botAccept(j,st.give,st.want,i);return{j,ok,ctr:ok?null:botCounter(j,i,st.give,st.want)}});
     if(!st.resp.some(o=>o.ok||o.ctr||o.ask))log(`${nm(i)==='You'?'Your':nm(i)+'\'s'} offer found no takers`,i);
    }
    if(a==='ask'){const o=st.resp&&st.resp.find(o=>o.j===+r),gid=G.id;if(!o)return;
     askTrade(o.j,i,{...st.give},{...st.want}).then(y=>{if(G.id!==gid)return;o.ask=false;o.ok=false;if(y)doDeal(o.j);else log(`${nm(o.j)} declined ${nm(i)==='You'?'your':nm(i)+'\'s'} offer`,o.j);render();draw()});return}
-   if(a==='ctr'){const o=st.resp.find(o=>o.j===+r);if(o&&o.ctr){R.forEach(x=>st.give[x]=o.ctr[x]);a='deal'}}
+   if(a==='ctr'){const o=st.resp.find(o=>o.j===+r);if(o&&canCtr(o)){R.forEach(x=>st.give[x]=o.ctr[x]);a='deal'}}
    if(a==='deal')doDeal(+r);
    draw();
   });
