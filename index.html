@@ -325,7 +325,7 @@ header nav{display:flex;gap:6px}
  </ul>
  <h3>Map of the Day</h3>
  <ul>
-  <li>A new challenge every day, from the star button or the game menu. The board, twist, seats and computer styles are the same for everyone; the dice and tech cards are not.</li>
+  <li>A new challenge every day, from the star button or the game menu. The board, twist and computer styles are the same for everyone. Who goes first, the dice and the tech cards are random every time.</li>
   <li>Earn up to 3 stars: one for winning, one for winning quickly, and one for a bonus goal. Fast and bonus stars only count when you win. Replay as often as you like; your best result counts.</li>
   <li>Your streak counts days in a row that you won that day's map. You can go back to older maps for stars, but they don't add to your streak.</li>
  </ul>
@@ -550,6 +550,8 @@ function setupReveal(){
  (G.owed||[]).forEach(([i,v])=>setupCards(i,v));G.owed=[];
 }
 function setupCards(i,v){const got=[];V[v].h.forEach(h=>{const t=G.tiles[h].t;if(R.includes(t)){give(i,t,1);got.push(RN[t])}});log(`${nm(i)} settled and collected ${got.join(', ')||'nothing'}`,i)}
+/* daily maps seed Math.random; who goes first stays truly random */
+const realRandom=Math.random;
 function makeBoard(o){
  if(o.dust&&o.map==='starter')o.map='random';
  const shape=o.map==='starter'?'classic':(SHAPES[o.shape]?o.shape:'gen'),rows=o.rows?o.rows.slice():o.dust?dustRows(o.n,shape,Math.random):shape==='gen'?genRows(Math.random):SHAPES[shape].rows;buildGeo(shape,rows);
@@ -580,7 +582,7 @@ function newGame(o){
  const deck=shuffle([...Array(14).fill('knight'),...Array(5).fill('vp'),'road','road','mono','mono','plenty','plenty']);
  const nh=o.humans.slice(0,o.n).filter(Boolean).length;
  const players=[...Array(o.n)].map((_,i)=>({name:o.humans[i]?(nh>1?PNAME[i]:'You'):PNAME[i],col:i,bot:!o.humans[i],style:(STY[(o.styles||[])[i]]?o.styles[i]:st[i%st.length]),hand:Object.fromEntries(R.map(r=>[r,0])),dev:[],knights:0,pieces:{road:15,village:5,town:4},rl:0}));
- const first=Math.floor(Math.random()*o.n),order=[...Array(o.n).keys()].map(k=>(k+first)%o.n);
+ const first=Math.floor(realRandom()*o.n),order=[...Array(o.n).keys()].map(k=>(k+first)%o.n);
  G={v:1,id:Math.random().toString(36).slice(2),opts:o,n:o.n,tiles,ports,robber:tiles.findIndex(t=>t.t==='dunes'),players,
   verts:V.map(()=>({o:null,k:0})),edges:E.map(()=>null),bank:Object.fromEntries(R.map(r=>[r,N>22?24:19])),shape,rows,deck,
   cur:0,phase:'setup',setupOrder:[...order,...order.slice().reverse()],setupIdx:0,setupLast:null,dice:null,rolled:false,devPlayed:false,
@@ -1366,7 +1368,7 @@ const dayKey=n=>new Date(n*864e5).toISOString().slice(0,10),dayNo=k=>Math.round(
 const todayNo=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 const dayLabel=k=>new Date(k+'T00:00:00Z').toLocaleDateString([],{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});
 function seeded(seed,f){const old=Math.random;Math.random=mulberry(seed);try{return f()}finally{Math.random=old}}
-/* the date alone decides the twist, board, seats, styles and bonus goal */
+/* the date alone decides the twist, board, styles and bonus goal */
 function dailyDef(key){
  const n=dayNo(key),k=TWK[n%TWK.length],t=TW[k],rnd=mulberry(n*7919+31),pk=a=>a[Math.floor(rnd()*a.length)];
  const bd=t.boards?pk(t.boards):null,sh=bd?'random':pk(t.shapes),st=shuffle(Object.keys(STY).filter(x=>x!=='balanced'),rnd);
@@ -1398,7 +1400,7 @@ function openDaily(key){
  sheet(`${X}<h2>${n===t?'Map of the Day':'Past map'}</h2>
 <div class="dnav"><button data-a="go" data-r="${n-1}" aria-label="Previous day" ${n>t-DBACK?'':'disabled'}>‹</button><div><b>${d.t.n}</b><small>${dayLabel(key)} · ${d.board} board</small></div><button data-a="go" data-r="${n+1}" aria-label="Next day" ${n<t?'':'disabled'}>›</button></div>
 <svg class="dmap" role="img" aria-label="Board preview" ${map}</svg><p class="dtw">${d.t.d}</p>
-${goalList(d,r&&r.g)}<p class="hint" style="margin-top:10px">${r&&r.best?`Fastest win: round ${r.best}. `:''}${s?`Streak: ${s} day${s>1?'s':''}. `:''}You play 3 computer rivals. The dice are different every time.${n<t?' Past maps don\'t add to your streak.':''}${busy?' Your current game will be saved first.':''}</p>
+${goalList(d,r&&r.g)}<p class="hint" style="margin-top:10px">${r&&r.best?`Fastest win: round ${r.best}. `:''}${s?`Streak: ${s} day${s>1?'s':''}. `:''}You play 3 computer rivals. Who goes first and the dice are random every time.${n<t?' Past maps don\'t add to your streak.':''}${busy?' Your current game will be saved first.':''}</p>
 <div class="ng-go"><button class="pri" data-a="${on?'close':'play'}">${on?'Continue':r?'Play again':'Play'}</button>${on?'<button class="sec" style="width:100%;margin-top:8px" data-a="play">Start over</button>':''}</div>`,
  (a,x)=>{if(a==='go')openDaily(dayKey(+x));if(a==='play'){if(busy&&!saveGame())return;startDaily(key)}},!!(G&&G.quit),!!(G&&G.quit));
 }
@@ -1421,7 +1423,7 @@ function dailyDone(){
   a.days[y.key]=r;putD(a);
  }
  const s=streak();
- return `<h3 style="text-align:center">${d.t.n} · ${dayLabel(y.key)}</h3>${starRow(nStars(G.dres.g))}<p style="text-align:center">${won?`Won in round ${rd}.`:'No stars this time. Same map, new dice: try again?'}${s?` Streak: ${s} day${s>1?'s':''}.`:''}</p>${goalList(d,G.dres.g)}`;
+ return `<h3 style="text-align:center">${d.t.n} · ${dayLabel(y.key)}</h3>${starRow(nStars(G.dres.g))}<p style="text-align:center">${won?`Won in round ${rd}.`:'No stars this time. Same map, new turn order and dice: try again?'}${s?` Streak: ${s} day${s>1?'s':''}.`:''}</p>${goalList(d,G.dres.g)}`;
 }
 function shareText(){
  const y=G.opts.daily,n=nStars(G.dres.g),s=streak(),u=/^https?:$/.test(location.protocol)?location.origin+location.pathname:'';
