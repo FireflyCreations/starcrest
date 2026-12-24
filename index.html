@@ -542,6 +542,8 @@ function deal(terr,M,rnd,bad){const pool=shuffle([...Array(Math.ceil(M/18))].fla
 /* space dust: hides a sector until something is built touching it (t.dust); the raider's black hole stays visible */
 function dustUp(tiles,o){if(!o.dust||o.survey)return;const rb=tiles.findIndex(t=>t.t==='dunes');tiles.forEach((t,h)=>{if(h!==rb&&t.t!=='void')t.dust=true})}
 function clearDust(i,vs){if(G.phase==='setup')return;const got=[];vs.forEach(v=>V[v].h.forEach(h=>{const t=G.tiles[h];if(t.dust){t.dust=false;got.push(tileName(t))}}));if(got.length)P(i).clr=(P(i).clr||0)+got.length;if(got.length)log(`${nm(i)} cleared the dust from ${got.join(', ')}`,i)}
+/* Deep Survey: building next to an unexplored sector turns it over. Only scouts earn the discovery card. */
+function clearFog(i,vs){if(!G.survey)return;const got=[];vs.forEach(v=>V[v].h.forEach(h=>{const t=G.tiles[h];if(t.fog){t.fog=false;got.push(tileName(t))}}));if(got.length)log(`${nm(i)} uncovered ${got.join(', ')}`,i)}
 /* during setup the dust clears for everyone at once, at the end of each round, so going later gives no extra information */
 function setupReveal(){
  if(!G.opts.dust||G.survey)return;let k=0;
@@ -780,10 +782,10 @@ function steal(i,j){
 }
 const willFall=t=>G.fall&&!G.esc&&t.n&&!G.tiles.some(x=>x.burnt&&x.t===t.t);
 function moveRobber(i,h){G.robber=h;const t=G.tiles[h];log(`${nm(i)} sent the raider to ${tileName(t)}`,i);const f=willFall(t);G.esc=0;if(f){log(`${t.n} ${RN[t.t].toLowerCase()} collapsed for good`);t.n=0;t.burnt=true;G.fall=R.filter(r=>!G.tiles.some(x=>x.burnt&&x.t===r)).length}}
-function placeVillage(i,v){G.verts[v]={o:i,k:1};const p=P(i);p.pieces.village--;clearDust(i,[v]);
+function placeVillage(i,v){G.verts[v]={o:i,k:1};const p=P(i);p.pieces.village--;clearDust(i,[v]);clearFog(i,[v]);
  if(G.rim&&G.phase!=='setup'){p.fr=p.fr||[];[...new Set(V[v].h.map(h=>G.tiles[h].c).filter(c=>c>0))].forEach(c=>{if(p.fr.includes(c))return;p.fr.push(c);log(`${nm(i)} lit a frontier beacon on a new cluster (+1)`,i);if(i===viewer())toast('Frontier beacon: +1 point')})}}
 function placeTown(i,v){G.verts[v].k=2;P(i).pieces.town--;P(i).pieces.village++}
-function placeRoad(i,e){G.edges[e]=i;P(i).pieces.road--;clearDust(i,[E[e].a,E[e].b])}
+function placeRoad(i,e){G.edges[e]=i;P(i).pieces.road--;clearDust(i,[E[e].a,E[e].b]);clearFog(i,[E[e].a,E[e].b])}
 function buyCharter(i){
  pay(i,'charter');const t=G.deck.pop();P(i).dev.push({t,turn:G.turn});
  log(`${nm(i)} bought a tech card`,i);
@@ -892,6 +894,11 @@ function bestShip(i){
  });
  bSS=bs;return bs>1?best:null;
 }
+/* the better free piece for a Lane crew: a lane, or in Outer Rim a hauler */
+function bestFree(i){
+ const r=P(i).pieces.road>0?bestRoad(i):null,h=bestShip(i);
+ return h!=null&&(r==null||bSS>=bRS)?{ship:true,e:h}:r!=null?{ship:false,e:r}:null;
+}
 function chooseGoal(i){
  const p=P(i),o=[];
  if(p.pieces.town>0&&myVillages(i).length)o.push('town');
@@ -904,10 +911,15 @@ function chooseGoal(i){
  return maxBy(o,g=>-(missing(p.hand,g)+(bias[g]||0)));
 }
 function hurtless(p,goal,c){if(!goal)return true;const h={...p.hand};for(const[r,k]of Object.entries(COST[c]))h[r]-=k;return missing(h,goal)===missing(p.hand,goal)}
+/* How bot j feels about dealing with player k, from public points only: 2 = no deals, k is about to win; 1 = k leads and is close, so it wants a better deal; 0 = fine. */
+function wary(j,k){
+ const left=(G.goal||10)-vpPub(k);if(left<=(sty(j).trade?1:2))return 2;
+ return left<=4&&vpPub(k)>vpPub(j)&&G.players.every((_,x)=>vpPub(x)<=vpPub(k))?1:0;
+}
 function botAccept(j,get,payOut,from){
  const p=P(j);
  if(R.some(r=>(payOut[r]||0)>p.hand[r]))return false;
- if(vpPub(from)>=Math.min(10,G.goal||10)-(sty(j).trade?1:2))return false;
+ const w=wary(j,from);if(w>1)return false;
  const g0=chooseGoal(j),need=g0?COST[g0]:{};
  let gain=0,loss=0;
  R.forEach(r=>{
@@ -915,7 +927,7 @@ function botAccept(j,get,payOut,from){
   gain+=Math.min(g,short)*2+Math.max(0,g-short)*.7;
   loss+=Math.min(l,spare)*.8+Math.max(0,l-spare)*2;
  });
- return gain>loss+(sty(j).trade?-.5:.1);
+ return gain>loss+(sty(j).trade?-.5:.1)+(w?.6:0);
 }
 function botDiscard(j,k){
  const p=P(j),g=chooseGoal(j),need=g?COST[g]:{};
@@ -976,9 +988,9 @@ async function botAct(i){
  const p=P(i),goal=chooseGoal(i),has=t=>p.dev.some(d=>d.t===t&&d.turn<G.turn);
  if(!G.devPlayed){
   if(has('knight')&&(sty(i).knights||G.flare||p.knights+1>=3&&G.army!==i&&(G.army==null||p.knights+1>P(G.army).knights))){await botKnight(i);return true}
-  if(has('road')&&p.pieces.road>0&&bestRoad(i)!=null){
+  if(has('road')&&bestFree(i)){
    takeDev(i,'road');log(`${nm(i)} called a Lane crew`,i);
-   for(let n=0;n<2&&p.pieces.road>0;n++){const e=bestRoad(i);if(e==null)break;placeRoad(i,e);updateAwards();render();await sleep(D())}
+   for(let n=0;n<2;n++){const f=bestFree(i);if(!f)break;(f.ship?placeShip:placeRoad)(i,f.e);updateAwards();render();await sleep(D())}
    return true;
   }
   if(has('plenty')&&goal){
@@ -1018,7 +1030,7 @@ async function botAct(i){
     const want=miss[0],spare=R.filter(r=>p.hand[r]-(need[r]||0)>=1).sort((a,b)=>(p.hand[b]-(need[b]||0))-(p.hand[a]-(need[a]||0)));
     if(spare.length){
      G.botOffered=(G.botOffered|0)+1;const g=spare[0],gid=G.id;
-     const others=[...Array(G.n).keys()].map(k=>(i+1+k)%G.n).filter(j=>j!==i&&(isBot(j)?botAccept(j,{[g]:1},{[want]:1},i):guessOne(j,want)>=.75));
+     const others=[...Array(G.n).keys()].map(k=>(i+1+k)%G.n).filter(j=>j!==i&&wary(i,j)<2&&(isBot(j)?botAccept(j,{[g]:1},{[want]:1},i):guessOne(j,want)>=.75)).sort((a,b)=>wary(i,a)-wary(i,b));
      if(others.some(j=>isBot(j)||!((G.nope||{})[j+':'+i+g+want]>G.turn-2*G.n||(G.askT||{})[i]>G.turn-2*G.n))){
      for(const j of others){
       const key=j+':'+i+g+want;G.nope=G.nope||{};
@@ -1153,7 +1165,7 @@ function buildMode(m){
 }
 $('a-build').onclick=()=>{if(!myTurn()||G.phase!=='main')return;if(G.mode&&G.mode!=='freeRoad'){pick=null;G.mode=null;render();return}if(!G.mode)openBuild()};
 $('b-log').onclick=()=>sheet(`${X}<h2>Log</h2>${G.log.slice().reverse().map(l=>`<div class="logl">${l.i>=0?`<i class="dot" style="display:inline-block;margin-right:6px;--c:${PCOL[P(l.i).col]}"></i>`:''}${esc(l.m)}</div>`).join('')}`,()=>{});
-const coastV=v=>V[v].h.length<3||V[v].h.some(isVoid);
+const coastV=v=>V[v].h.length<3||V[v].h.some(h=>isVoid(h)&&!fogd(h));
 function whyNot(i,k){
  const p=P(i);
  if(k==='charter')return 'The tech deck is empty.';
@@ -1600,7 +1612,7 @@ function renderBoard(){
   const me=b.o===viewer();s+=`<g class="${np&&prevB.v[v]!==b.o*3+b.k?'pop':''}"><g transform="translate(${x} ${y}) scale(1.6) translate(${-x} ${-y})"><ellipse cx="${x+1}" cy="${y+(b.k===1?9:12)}" rx="${b.k===1?12:17}" ry="3.5" fill="#0006"/>`+(b.k===1?`<path d="M${x-11},${y+9} V${y-2} L${x},${y-13} L${x+11},${y-2} V${y+9}Z" fill="url(#pc${P(b.o).col})" stroke="${c==='#f5f5f5'?'#3a4356':shade(c,-.55)}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="${x}" cy="${y+1}" r="3" fill="#13203a" opacity=".75"/>`
    :`<path d="M${x-16},${y+11} V${y+4} A8,8 0 0 1 ${x-2},${y+1} V${y-14} H${x+5} V${y-1} A9,9 0 0 1 ${x+16},${y+4} V${y+11}Z" fill="url(#pc${P(b.o).col})" stroke="${c==='#f5f5f5'?'#3a4356':shade(c,-.55)}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="${x+1.5}" cy="${y-16}" r="3" fill="#fff"/>`)+'</g></g>'});
  if(pick&&G.mode){const c=PCOL[P(G.cur).col];if(pick.k==='v'){const{x,y}=V[pick.i];s+=`<circle cx="${x}" cy="${y}" r="16" fill="none" stroke="#fff" stroke-width="2"/><circle class="ghost" cx="${x}" cy="${y}" r="11" fill="${c}"/>`}else{const a=V[E[pick.i].a],b=V[E[pick.i].b];s+=`<line class="ghost" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width="9" stroke-linecap="round"/>`}}
- tg.v.forEach(v=>{const{x,y}=V[v];if(G.rim&&coastV(v))s+=`<g pointer-events="none" transform="translate(${x+15} ${y-22})"><circle r="10" fill="#0a1a3a" stroke="#6ee9ff" stroke-width="2"/><path d="M0 -5v10M-4 -2h8M-5 2a5 5 0 0 0 10 0" stroke="#6ee9ff" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>`;s+=`<g class="tgtv" pointer-events="none"><circle class="tgtr" cx="${x}" cy="${y}" r="12"/><circle class="tgt" cx="${x}" cy="${y}" r="19"/><ellipse class="tgts" cx="${x-6}" cy="${y-8}" rx="6" ry="3.5" transform="rotate(-25 ${x-6} ${y-8})"/>${HINTS&&(()=>{const kn=V[v].h.filter(h=>!G.tiles[h].dust),du=kn.length<V[v].h.length,pv=kn.reduce((a,h)=>a+pips(G.tiles[h].n),0);return `<text class="spv${pv>=10?' hi':pv<=5&&!du?' lo':''}" x="${x}" y="${y+5}">${du?(pv?pv+'+':'?'):pv}</text>`})()||''}</g><circle class="hit" data-k="v" data-i="${v}" cx="${x}" cy="${y}" r="22"/>`});
+ tg.v.forEach(v=>{const{x,y}=V[v];if(G.rim&&coastV(v))s+=`<g pointer-events="none" transform="translate(${x+15} ${y-22})"><circle r="10" fill="#0a1a3a" stroke="#6ee9ff" stroke-width="2"/><path d="M0 -5v10M-4 -2h8M-5 2a5 5 0 0 0 10 0" stroke="#6ee9ff" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>`;s+=`<g class="tgtv" pointer-events="none"><circle class="tgtr" cx="${x}" cy="${y}" r="12"/><circle class="tgt" cx="${x}" cy="${y}" r="19"/><ellipse class="tgts" cx="${x-6}" cy="${y-8}" rx="6" ry="3.5" transform="rotate(-25 ${x-6} ${y-8})"/>${HINTS&&(()=>{const kn=V[v].h.filter(h=>!G.tiles[h].dust&&!fogd(h)),du=kn.length<V[v].h.length,pv=kn.reduce((a,h)=>a+pips(G.tiles[h].n),0);return `<text class="spv${pv>=10?' hi':pv<=5&&!du?' lo':''}" x="${x}" y="${y+5}">${du?(pv?pv+'+':'?'):pv}</text>`})()||''}</g><circle class="hit" data-k="v" data-i="${v}" cx="${x}" cy="${y}" r="22"/>`});
  $('layer').innerHTML=s+rs;
  if(np&&lastRob!=null&&lastRob!==G.robber&&!calm()){const a=H[lastRob];$('raider').animate([{transform:`translate(${a.x-r.x}px,${a.y-r.y}px)`},{transform:'none'}],{duration:650,easing:'cubic-bezier(.4,0,.2,1)'})}
  lastRob=G.robber;prevB={id:G.id,d:G.tiles.map(t=>!!t.dust),e:G.edges.slice(),s:(G.ships||[]).slice(),v:G.verts.map(b=>b.o==null?null:b.o*3+b.k)};
