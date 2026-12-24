@@ -1180,8 +1180,21 @@ function userClose(){closeSheet();render();if(G&&G.quit)showStart()}
 let HINTS=(()=>{try{return localStorage.getItem('starcrest-hints')!=='off'}catch(e){return true}})();
 function openMenu(){
  const live=G&&!G.quit&&G.phase!=='over';
- sheet(`${X}<h2>Game</h2><div class="col">${dailyCard()}<button class="pbtn" data-a="new">New game</button><button class="pbtn" data-a="save" ${live?'':'disabled'}>Save game</button><button class="pbtn" data-a="load">Load a saved game (${getSaves().length})</button><button class="pbtn" data-a="quit" ${live?'':'disabled'}>Quit game</button><button class="pbtn" data-a="ach">Achievements (${Object.keys(getA().un).length}/${ACH.length}) · ${rankOf(getA().xp).n}</button><button class="pbtn" data-a="hints" aria-pressed="${HINTS}">Hints: ${HINTS?'On':'Off'}</button></div><p style="margin-top:8px">Hints show spot strength on build spots, flag the leader in trades, and outline your hand in red when a 7 would cost you cards.</p><p style="margin-top:12px">Your current game also saves itself as you play, on this device.</p>`,
- a=>{if(a==='daily'){openDaily();return}if(a==='ach'){openAch();return}if(a==='hints'){HINTS=!HINTS;try{localStorage.setItem('starcrest-hints',HINTS?'on':'off')}catch(e){}render();openMenu();return}if(a==='new')openNew();if(a==='save'){saveGame();userClose()}if(a==='load')openLoad();if(a==='quit')confirmQuit()});
+ sheet(`${X}<h2>Game</h2><div class="col">${dailyCard()}<button class="pbtn" data-a="new">New game</button><button class="pbtn" data-a="save" ${live?'':'disabled'}>Save game</button><button class="pbtn" data-a="load">Load a saved game (${getSaves().length})</button><button class="pbtn" data-a="quit" ${live?'':'disabled'}>Quit game</button><button class="pbtn" data-a="ach">Achievements (${Object.keys(getA().un).length}/${ACH.length}) · ${rankOf(getA().xp).n}</button><button class="pbtn" data-a="hints" aria-pressed="${HINTS}">Hints: ${HINTS?'On':'Off'}</button><button class="pbtn" data-a="upd">Check for updates</button></div><p style="margin-top:8px">Hints show spot strength on build spots, flag the leader in trades, and outline your hand in red when a 7 would cost you cards.</p><p style="margin-top:12px">Your current game also saves itself as you play, on this device.</p><p id="ver" style="margin-top:12px"></p>`,
+ a=>{if(a==='upd'){checkUpd();return}if(a==='daily'){openDaily();return}if(a==='ach'){openAch();return}if(a==='hints'){HINTS=!HINTS;try{localStorage.setItem('starcrest-hints',HINTS?'on':'off')}catch(e){}render();openMenu();return}if(a==='new')openNew();if(a==='save'){saveGame();userClose()}if(a==='load')openLoad();if(a==='quit')confirmQuit()});
+ showVer();
+}
+/* Versions: the game's comes from its offline cache (VERSION in sw.js), the Android app's from the app itself. */
+const appInfo=()=>{try{return JSON.parse(window.Native.update())}catch(e){return null}};
+async function showVer(){
+ let v='';try{v=(await caches.keys()).filter(k=>/^starcrest-\d+$/.test(k)).map(k=>+k.slice(10)).sort((a,b)=>b-a)[0]||''}catch(e){}
+ const a=appInfo(),el=$('ver');if(el)el.textContent=[v&&'Game version '+v,a&&'Android app '+a.v].filter(Boolean).join(' · ');
+}
+async function checkUpd(){
+ toast('Checking for updates…');
+ if(appInfo())window.Native.checkUpdate();
+ try{const reg=await navigator.serviceWorker.getRegistration();await reg.update();if(!reg.installing&&!reg.waiting)toast('The game is up to date')}
+ catch(e){toast('Could not check. Are you online?')}
 }
 function saveGame(){
  if(!G||G.quit||G.phase==='over')return false;

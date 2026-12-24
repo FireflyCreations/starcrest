@@ -9,7 +9,7 @@ A space-themed hex trading and building board game for 3 or 4 players. Play agai
 Open the link above once while online, then:
 
 - **iPhone:** in Safari, tap Share → Add to Home Screen.
-- **Android:** in Chrome, tap ⋮ → Install app.
+- **Android:** in Chrome, tap ⋮ → Install app. Or [download the Android app](https://github.com/FireflyCreations/starcrest/raw/main/Starcrest.apk) (Android 8 or later).
 
 After the first visit it works offline. It updates itself the next time you open it online.
 
@@ -28,3 +28,10 @@ After the first visit it works offline. It updates itself the next time you open
 - `index.html`: the whole game (HTML, CSS and JavaScript in one file).
 - `manifest.webmanifest`, `sw.js`, `icons/`: what makes it installable and offline-ready. **Change `VERSION` in `sw.js` every time you change any file.** That is what makes installed apps show the update screen and download the new version. If you forget, installed apps keep the old version.
 - `fonts/`: bundled fonts, so it needs no outside services.
+- `android/`: the Android app, a thin shell around the live page with a copy of the game inside for a first launch with no internet. `Starcrest.apk` is the finished app.
+
+## Versions and updates
+
+- **The game:** `VERSION` in `sw.js`. Pushing to `main` updates the website, installed web apps and the Android app. No new APK needed.
+- **The Android app:** only when something in `android/` changes. Run `android/release.sh "What changed"`. It raises the version, builds, and pushes. The app checks `android/latest.json` when it opens (at most hourly) and installs newer versions.
+- The build needs `starcrest.keystore` and `starcrest.pass` in `android/`. They are deliberately not in this repo. Keep a private copy: updates only install when signed with the same key.

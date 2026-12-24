@@ -1,0 +1,6 @@
+# signing key: never commit this
+*.keystore
+*.pass
+*.idsig
+android/out/
+android/assets/
