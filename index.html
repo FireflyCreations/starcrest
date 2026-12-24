@@ -1191,10 +1191,11 @@ async function showVer(){
  const a=appInfo(),el=$('ver');if(el)el.textContent=[v&&'Game version '+v,a&&'Android app '+a.v].filter(Boolean).join(' · ');
 }
 async function checkUpd(){
- toast('Checking for updates…');
+ const say=m=>{const b=$('sheet').querySelector('[data-a=upd]');if(b)b.textContent=m;else toast(m)};
+ say('Checking for updates…');
  if(appInfo())window.Native.checkUpdate();
- try{const reg=await navigator.serviceWorker.getRegistration();await reg.update();if(!reg.installing&&!reg.waiting)toast('The game is up to date')}
- catch(e){toast('Could not check. Are you online?')}
+ try{const reg=await navigator.serviceWorker.getRegistration();await reg.update();if(!reg.installing&&!reg.waiting)say('The game is up to date')}
+ catch(e){say('Could not check. Are you online?')}
 }
 function saveGame(){
  if(!G||G.quit||G.phase==='over')return false;
