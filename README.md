@@ -2,7 +2,7 @@
 
 A space-themed hex trading and building board game for 3 or 4 players. Play against computer opponents with different play styles, or pass-and-play with friends on one phone.
 
-**Play:** https://buttercupcreations.github.io/starcrest/
+**Play:** https://fireflycreations.github.io/starcrest/
 
 ## Install it as an app
 
