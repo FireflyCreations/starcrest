@@ -1180,8 +1180,8 @@ function userClose(){closeSheet();render();if(G&&G.quit)showStart()}
 let HINTS=(()=>{try{return localStorage.getItem('starcrest-hints')!=='off'}catch(e){return true}})();
 function openMenu(){
  const live=G&&!G.quit&&G.phase!=='over';
- sheet(`${X}<h2>Game</h2><div class="col">${dailyCard()}<button class="pbtn" data-a="new">New game</button><button class="pbtn" data-a="save" ${live?'':'disabled'}>Save game</button><button class="pbtn" data-a="load">Load a saved game (${getSaves().length})</button><button class="pbtn" data-a="quit" ${live?'':'disabled'}>Quit game</button><button class="pbtn" data-a="ach">Achievements (${Object.keys(getA().un).length}/${ACH.length}) · ${rankOf(getA().xp).n}</button><button class="pbtn" data-a="hints" aria-pressed="${HINTS}">Hints: ${HINTS?'On':'Off'}</button><button class="pbtn" data-a="upd">Check for updates</button></div><p style="margin-top:8px">Hints show spot strength on build spots, flag the leader in trades, and outline your hand in red when a 7 would cost you cards.</p><p style="margin-top:12px">Your current game also saves itself as you play, on this device.</p><p id="ver" style="margin-top:12px"></p>`,
- a=>{if(a==='upd'){checkUpd();return}if(a==='daily'){openDaily();return}if(a==='ach'){openAch();return}if(a==='hints'){HINTS=!HINTS;try{localStorage.setItem('starcrest-hints',HINTS?'on':'off')}catch(e){}render();openMenu();return}if(a==='new')openNew();if(a==='save'){saveGame();userClose()}if(a==='load')openLoad();if(a==='quit')confirmQuit()});
+ sheet(`${X}<h2>Game</h2><div class="col">${dailyCard()}<button class="pbtn" data-a="new">New game</button><button class="pbtn" data-a="save" ${live?'':'disabled'}>Save game</button><button class="pbtn" data-a="load">Load a saved game (${getSaves().length})</button><button class="pbtn" data-a="quit" ${live?'':'disabled'}>Quit game</button><button class="pbtn" data-a="ach">Achievements (${Object.keys(getA().un).length}/${ACH.length}) · ${rankOf(getA().xp).n}</button><button class="pbtn" data-a="hints" aria-pressed="${HINTS}">Hints: ${HINTS?'On':'Off'}</button><button class="pbtn" data-a="move">Move my progress</button><button class="pbtn" data-a="upd">Check for updates</button></div><p style="margin-top:8px">Hints show spot strength on build spots, flag the leader in trades, and outline your hand in red when a 7 would cost you cards.</p><p style="margin-top:12px">Your current game also saves itself as you play, on this device.</p><p id="ver" style="margin-top:12px"></p>`,
+ a=>{if(a==='upd'){checkUpd();return}if(a==='move'){openMove();return}if(a==='daily'){openDaily();return}if(a==='ach'){openAch();return}if(a==='hints'){HINTS=!HINTS;try{localStorage.setItem('starcrest-hints',HINTS?'on':'off')}catch(e){}render();openMenu();return}if(a==='new')openNew();if(a==='save'){saveGame();userClose()}if(a==='load')openLoad();if(a==='quit')confirmQuit()});
  showVer();
 }
 /* Versions: the game's comes from its offline cache (VERSION in sw.js), the Android app's from the app itself. */
@@ -1189,6 +1189,42 @@ const appInfo=()=>{try{return JSON.parse(window.Native.update())}catch(e){return
 async function showVer(){
  let v='';try{v=(await caches.keys()).filter(k=>/^starcrest-\d+$/.test(k)).map(k=>+k.slice(10)).sort((a,b)=>b-a)[0]||''}catch(e){}
  const a=appInfo(),el=$('ver');if(el)el.textContent=[v&&'Game version '+v,a&&'Android app '+a.v].filter(Boolean).join(' · ');
+}
+/* Move progress between devices or apps: every saved key, gzipped into one line of text. */
+const MOVE=[KEY,SK,'starcrest-ach-v1','starcrest-daily-v1','starcrest-hints'],MTA='style="width:100%;height:110px;font:16px/1.4 monospace;word-break:break-all;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px"';
+const pipe=(b,t)=>new Response(new Blob([b]).stream().pipeThrough(t));
+async function packMove(){
+ const o={};MOVE.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)o[k]=v});
+ const u=new Uint8Array(await pipe(JSON.stringify(o),new CompressionStream('gzip')).arrayBuffer());
+ let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode(...u.subarray(i,i+8192));
+ return 'STARCREST1:'+btoa(b);
+}
+async function readMove(t){
+ t=t.replace(/\s+/g,'');const m=/^STARCREST1:([A-Za-z0-9+/=]+)$/.exec(t);if(!m)throw 0;
+ const d=JSON.parse(await pipe(Uint8Array.from(atob(m[1]),c=>c.charCodeAt(0)),new DecompressionStream('gzip')).text()),o={};
+ MOVE.forEach(k=>{if(typeof d[k]!=='string')return;if(k!=='starcrest-hints'){const v=JSON.parse(d[k]);if(!v||typeof v!=='object'||(k===SK)!==Array.isArray(v))throw 0}o[k]=d[k]});
+ if(!Object.keys(o).length)throw 0;return o;
+}
+function openMove(){
+ sheet(`${X}<h2>Move my progress</h2><p>Takes your saved games, current game, achievements and Map of the Day streak to another phone, browser or the Android app.</p><div class="col"><button class="pri" style="margin:0" data-a="out">Copy progress from here</button><button class="pbtn" data-a="in">Bring progress in</button></div>`,a=>{if(a==='out')moveOut();if(a==='in')moveIn()});
+}
+async function moveOut(){
+ let t;try{t=await packMove()}catch(e){toast('Could not make a code on this device');return}
+ sheet(`${X}<h2>Copy progress</h2><p>Copy this code. Then, in the other app, open the menu, tap Move my progress, then Bring progress in. Nothing here changes.</p><textarea id="mv" aria-label="Progress code" readonly ${MTA}>${t}</textarea><button class="pri" data-a="cp">Copy code</button>`,(a,_,b)=>{
+  if(a!=='cp')return;const ta=$('mv'),old=()=>{ta.focus();ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}b.textContent=ok?'Copied':'Select all above, then copy'};
+  try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied'},old)}catch(e){old()}});
+}
+function moveIn(){
+ sheet(`${X}<h2>Bring progress in</h2><p id="mv-m">Paste the code from the other app.</p><textarea id="mv" aria-label="Progress code" autocomplete="off" autocapitalize="off" spellcheck="false" ${MTA}></textarea><button class="pri" data-a="go">Continue</button>`,async a=>{
+  if(a!=='go')return;let o;try{o=await readMove($('mv').value)}catch(e){$('mv-m').textContent='That code is incomplete or not from Starcrest. Copy it again and paste all of it.';return}
+  const ac=JSON.parse(o[AK]||'{}'),n=JSON.parse(o[SK]||'[]').length;
+  sheet(`${X}<h2>Replace progress here?</h2><p>The code has ${n} saved game${n===1?'':'s'}, ${Object.keys(ac.un||{}).length} achievements and ${+ac.wins||0} win${+ac.wins===1?'':'s'}. It replaces the progress in this app, which can't be undone.</p><div class="col"><button class="pri" style="margin:0" data-a="yes">Replace and restart</button><button class="pbtn" data-a="close">Cancel</button></div>`,x=>{
+   if(x!=='yes')return;const was=MOVE.map(k=>[k,localStorage.getItem(k)]);
+   try{MOVE.forEach(k=>localStorage.removeItem(k));Object.keys(o).forEach(k=>localStorage.setItem(k,o[k]))}
+   catch(e){was.forEach(([k,v])=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(_){}});toast('Not enough space on this device');return}
+   if(G)G.quit=true;location.reload();
+  });
+ });
 }
 async function checkUpd(){
  const say=m=>{const b=$('sheet').querySelector('[data-a=upd]');if(b)b.textContent=m;else toast(m)};
