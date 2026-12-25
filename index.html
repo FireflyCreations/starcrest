@@ -1036,6 +1036,7 @@ async function botAct(i){
       const key=j+':'+i+g+want;G.nope=G.nope||{};
       G.askT=G.askT||{};
       if(!isBot(j)&&(G.nope[key]>G.turn-2*G.n||G.askT[i]>G.turn-2*G.n))continue;
+      if(!isBot(j)&&P(j).hand[want]<1)continue; // can't pay: declined for them, without a pop-up
       if(!isBot(j)){G.askT[i]=G.turn;if(humans()>1&&G.lastHuman!==j){await passTo(j,`${esc(nm(i))} has a trade offer for you. Hand the device over.`);if(G.id!==gid)return false;G.lastHuman=j;render()}}
       const ok=isBot(j)?botAccept(j,{[g]:1},{[want]:1},i):await askHuman(j,i,g,want);
       if(!ok&&!isBot(j))G.nope[key]=G.turn;
@@ -1306,8 +1307,8 @@ function chooseVictim(vs){return new Promise(res=>sheet(`<h2>Take a card from…
 function askHuman(j,from,g,want){
  const card=r=>`<span class="oc" style="--rc:${RC[r]}" title="${RN[r]}"><svg><use href="#i-${r}"/></svg></span>`;
  const arr=(up,c)=>`<svg class="arr" viewBox="0 0 24 24"><path d="${up?'M12 3l8 9h-5v9H9v-9H4z':'M12 21l8-9h-5V3H9v9H4z'}" fill="${c}"/></svg>`;
- return new Promise(res=>{sheet(`<div class="offer"><div><div class="orow"><i class="dot" style="--c:${PCOL[P(from).col]}"></i>${esc(nm(from))}${(()=>{const top=Math.max(...G.players.map((_,k)=>vpPub(k)));return HINTS&&vpPub(from)===top&&vpPub(from)>=6&&vpPub(from)>vpPub(j)?`<small class="lead">leading · ${vpPub(from)} pts</small>`:''})()} offers ${arr(0,'#5fd39a')}${card(g)}</div><div class="orow"><i class="dot" style="--c:${PCOL[P(j).col]}"></i>${humans()>1?esc(nm(j))+' gives':'You give'} ${arr(1,'#ff4d6d')}${card(want)}</div></div>${P(j).hand[want]>0?'':`<p class="hint" style="grid-column:1/-1;margin:0">No ${RN[want]} in hand to give.</p>`}
-<div class="obtn"><button class="sec" data-a="no" aria-label="Decline"><svg><use href="#u-x"/></svg></button><button class="pri" style="margin:0" data-a="yes" aria-label="Accept" ${P(j).hand[want]>0?'':'disabled'}><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`,(a)=>{closeSheet();res(a==='yes')},true);$('sheet-bg').classList.add('top')});
+ return new Promise(res=>{sheet(`<div class="offer"><div><div class="orow"><i class="dot" style="--c:${PCOL[P(from).col]}"></i>${esc(nm(from))}${(()=>{const top=Math.max(...G.players.map((_,k)=>vpPub(k)));return HINTS&&vpPub(from)===top&&vpPub(from)>=6&&vpPub(from)>vpPub(j)?`<small class="lead">leading · ${vpPub(from)} pts</small>`:''})()} offers ${arr(0,'#5fd39a')}${card(g)}</div><div class="orow"><i class="dot" style="--c:${PCOL[P(j).col]}"></i>${humans()>1?esc(nm(j))+' gives':'You give'} ${arr(1,'#ff4d6d')}${card(want)}</div></div>
+<div class="obtn"><button class="sec" data-a="no" aria-label="Decline"><svg><use href="#u-x"/></svg></button><button class="pri" style="margin:0" data-a="yes" aria-label="Accept"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`,(a)=>{closeSheet();res(a==='yes')},true);$('sheet-bg').classList.add('top')});
 }
 function passTo(j,msg){return new Promise(res=>sheet(`<h2>Pass to ${esc(nm(j))}</h2><p>${msg}</p><button class="pri" data-a="ok">I'm ${esc(nm(j))}, continue</button>`,()=>{closeSheet();res()},true,true))}
 async function askTrade(j,i,give,want){
