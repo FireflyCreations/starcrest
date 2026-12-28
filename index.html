@@ -190,6 +190,7 @@ header nav{display:flex;gap:6px}
 .shapes button{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:6px 4px;color:var(--ink);display:flex;flex-direction:column}
 .shapes button small{color:var(--mute);font-size:11.5px}.shapes button.on{border-color:#6ec1ff;background:#24508f}
 .ng-go{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom,0px));margin:16px -16px calc(-16px - env(safe-area-inset-bottom,0px));padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(#10284f00,var(--panel) 18px);text-align:center}
+.endgo .two{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:8px}.endgo .two button{min-width:0;padding-left:6px;padding-right:6px;line-height:1.15}#sheet .wide{width:100%;margin-top:8px}
 .ng-go small{display:block;color:var(--mute);margin-bottom:6px;font-weight:700}.ng-go .pri{margin:0;width:100%}
 .sec:disabled{opacity:.4}
 .row{display:flex;gap:6px;flex-wrap:wrap}
@@ -1328,7 +1329,7 @@ $('b-new').onclick=()=>openMenu();
 const SK='starcrest-saves';
 const getSaves=()=>{try{return JSON.parse(localStorage.getItem(SK))||[]}catch(e){return []}};
 const putSaves=a=>{try{localStorage.setItem(SK,JSON.stringify(a));return true}catch(e){return false}};
-function userClose(){closeSheet();render();if(G&&G.quit)showStart()}
+function userClose(){closeSheet();render();if(G&&G.quit)showStart();else if(G&&G.phase==='over'&&G.winner!=null)showWin()}
 let HINTS=(()=>{try{return localStorage.getItem('starcrest-hints')!=='off'}catch(e){return true}})();
 let RECAP=(()=>{try{return localStorage.getItem('starcrest-recap')!=='off'}catch(e){return true}})();
 /* ---------- tutorial: a short practice game. Everything here is skipped unless G.tut is set ---------- */
@@ -1632,15 +1633,27 @@ function openAch(){
 <div class="stats"><span><b>${a.games}</b>games</span><span><b>${a.wins}</b>wins</span><span><b>${a.streak}</b>streak</span><span><b>${a.best}</b>best streak</span></div>
 <h3>${n} of ${ACH.length} unlocked</h3><div class="achs">${ACH.map(([k,t,d])=>`<div class="ach${a.un[k]?' on':''}"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z"/></svg><div><b>${t}</b><small>${d}</small></div></div>`).join('')}</div>`,()=>{});
 }
+/* end-screen choices: one main button, two beside it, anything else further up the page */
+function endBtns(dy,cm){
+ const b=(a,t,c='sec')=>`<button class="${c}" data-a="${a}">${t}</button>`;
+ if(dy)return{main:b('share','Share result','pri'),side:b('again','Play again'),more:b('daily','Map of the Day','sec wide')};
+ if(cm){const won=G.winner===achMe(),nx=CAMP[cm.m+1]&&campOpen(cm.m+1);
+  if(won&&nx)return{main:b('next',`Next mission: ${CAMP[cm.m+1].n}`,'pri'),side:b('again','Replay mission'),more:b('camp','All missions','sec wide')};
+  return{main:b('again',won?'Replay mission':'Try again','pri'),side:b('camp','All missions'),more:!won&&nx?b('next',`Next mission: ${CAMP[cm.m+1].n}`,'sec wide'):''}}
+ if(G.opts.tut)return{main:b('mis','Start the campaign','pri'),side:b('setup','New game'),more:''};
+ return{main:b('again','New game, same settings','pri'),side:b('setup','Change settings')+b('mis','Campaign'),more:''};
+}
+function goHome(){G.quit=true;G.id='quit-'+Math.random();pick=null;G.mode=null;try{localStorage.removeItem(KEY)}catch(e){}render();showStart()}
 function showWin(){
- const cd=campDone(),res=checkAch(),dy=dailyDone(),cm=G.opts.camp;
+ const cd=campDone(),res=checkAch(),dy=dailyDone(),cm=G.opts.camp,end=endBtns(!!dy,cm);
  const order=[...Array(G.n).keys()].sort((a,b)=>vpAll(b)-vpAll(a));
  sheet(`<h2>${G.winner===G.lastHuman&&!isBot(G.winner)?(nm(G.winner)==='You'?'You win!':esc(nm(G.winner))+' wins!'):esc(nm(G.winner))+' wins'}</h2>${dy||cd||''}<p>Final scores, relics revealed.</p>
 ${order.map(j=>`<div class="rank"><i class="dot" style="--c:${PCOL[P(j).col]}"></i>${esc(nm(j))}<b>${vpAll(j)}</b><div class="pts">${ptsParts(j).map(x=>`<span>${ptsLab(x)} <em>+${x.v}</em></span>`).join('')}</div></div>`).join('')}
 ${recap()}
 ${res?(()=>{const r=rankOf(res.a.xp),r0=rankOf(res.before);return `<div class="rankbox"><b>+${res.xp} XP · ${r.n}${r.k>r0.k?' · Rank up!':''}</b><div class="xpbar"><i style="width:${r.hi?Math.round((res.a.xp-r.lo)/(r.hi-r.lo)*100):100}%"></i></div></div>${res.got.length?`<h3>New achievements</h3><div class="achs">${res.got.map(k=>{const[_,t,d]=ACH.find(x=>x[0]===k);return `<div class="ach on new"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z"/></svg><div><b>${t}</b><small>${d}</small></div></div>`}).join('')}</div>`:''}`})():''}
-${dy?'<button class="pri" data-a="share">Share result</button><button class="sec" style="width:100%;margin-top:8px" data-a="again">Play this map again</button><button class="sec" style="width:100%;margin-top:8px" data-a="daily">Map of the Day</button>':cm?`${CAMP[cm.m+1]&&campOpen(cm.m+1)?'<button class="pri" data-a="next">Next mission</button><button class="sec" style="width:100%;margin-top:8px" data-a="again">Play this mission again</button>':'<button class="pri" data-a="again">Try again</button>'}<button class="sec" style="width:100%;margin-top:8px" data-a="camp">Campaign</button>`:'<button class="pri" data-a="again">Play again</button>'}<button class="sec" style="width:100%;margin-top:8px" data-a="copy">Copy game log</button><button class="sec" style="width:100%;margin-top:8px" data-a="setup">Change players or map</button>`,
- a=>{if(a==='share')shareDaily();if(a==='daily')openDaily(G.opts.daily.key);if(a==='camp')openCamp();if(a==='next')openMission(G.opts.camp.m+1);if(a==='again')G.opts.camp?startCamp(G.opts.camp.m):G.opts.daily?startDaily(G.opts.daily.key):newGame(G.opts.tut?baseOpts():G.opts);if(a==='setup')openNew();if(a==='copy')copyLog()},true);
+${end.more}<button class="sec wide" data-a="copy">Copy game log</button>
+<div class="ng-go endgo">${end.main}<div class="two">${end.side}<button class="sec" data-a="home">Main menu</button></div></div>`,
+ a=>{if(a==='home'){goHome();return}if(a==='mis')openMission(campAt());if(a==='share')shareDaily();if(a==='daily')openDaily(G.opts.daily.key);if(a==='camp')openCamp();if(a==='next')openMission(G.opts.camp.m+1);if(a==='again')G.opts.camp?startCamp(G.opts.camp.m):G.opts.daily?startDaily(G.opts.daily.key):newGame(G.opts.tut?baseOpts():G.opts);if(a==='setup')openNew();if(a==='copy')copyLog()},true);
  $('sheet').scrollTop=0;
 }
 /* ---------- map of the day: screens and results ---------- */
