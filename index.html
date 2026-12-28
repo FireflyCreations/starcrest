@@ -50,6 +50,7 @@ header nav{display:flex;gap:6px}
 #board-wrap{position:relative;background:#0a0630;overflow:hidden}
 #bgfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#board{position:relative;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #fallbar{position:absolute;top:11px;left:58px;right:100px;width:fit-content;margin:0 auto;display:flex;gap:4px;padding:4px;border-radius:999px;background:#13203a99;pointer-events:none}#fallbar[hidden]{display:none}#board-wrap.fb #board{height:calc(100% - 46px);margin-top:46px;overflow:visible}#fallbar b{position:relative;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--rc)}#fallbar svg{width:18px;height:18px}#fallbar b.gone{filter:grayscale(1) brightness(.45)}#fallbar b.gone:after{content:'';position:absolute;left:-2px;right:-2px;top:11px;height:4px;background:#ff3a3a;transform:rotate(-45deg);border-radius:2px}
+#evbar{position:absolute;top:8px;left:60px;right:102px;width:fit-content;max-width:calc(100% - 162px);margin:0 auto;min-height:40px;padding:3px 12px;border-radius:12px;border:2px solid var(--line);background:#13203ae6;color:var(--ink);text-align:center;line-height:1.15}#evbar[hidden]{display:none}#evbar small{display:block;font-size:11px;font-weight:800;color:var(--mute);white-space:nowrap}#evbar b{display:block;font-size:14px;font-weight:900}#evbar.next{border-color:#ffd23f}#evbar.now{border-color:#ff7a3d;background:#4a1d10e6}.env{cursor:pointer}
 #fit{position:absolute;left:10px;bottom:10px;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#13203acc;font-weight:900;font-size:14px;padding:0 12px}
 #fit[hidden]{display:none}
 #dice{position:absolute;top:8px;right:10px;display:flex;gap:6px}
@@ -258,7 +259,7 @@ header nav{display:flex;gap:6px}
  <div id="board-wrap">
   <svg id="bgfx" aria-hidden="true" viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice"></svg>
   <svg id="board" viewBox="-305 -282 610 564" role="img" aria-label="Star cluster board"><defs id="bdefs"></defs><g id="sea"></g><g id="layer"></g></svg>
-  <div id="dice"></div><button id="fit" hidden>Fit</button><div id="fallbar" hidden></div><button id="bank" aria-label="Bank supply" aria-expanded="false" title="Bank supply"></button>
+  <div id="dice"></div><button id="fit" hidden>Fit</button><div id="fallbar" hidden></div><button id="evbar" hidden></button><button id="bank" aria-label="Bank supply" aria-expanded="false" title="Bank supply"></button>
  </div>
  <section id="panel">
   <div id="status"></div>
@@ -337,6 +338,14 @@ header nav{display:flex;gap:6px}
   <li>An outpost, lane or hauler clears the dust from every sector it touches, for everyone to see. Lanes are a good way to scout ahead.</li>
   <li>During setup, the dust clears at the end of each round, once everyone has placed, so nobody gets to peek by going later. Your starting cards arrive after the second round.</li>
   <li>The raider can't be sent into dust. Computer players can't see through it either.</li>
+ </ul>
+ <h3>Solar Storms (optional)</h3>
+ <ul>
+  <li>Turn them on under <b>New game → Extras</b>, in any mode. Every third round a storm changes the rules for everyone until that round ends. The bar at the top of the board shows the forecast one round ahead. Tap it for the full list.</li>
+ </ul>
+ <h3>Alien Envoys (optional)</h3>
+ <ul>
+  <li>Turn them on under <b>New game → Extras</b>. After setup, three envoys (out of six) wait at junctions away from everyone. The first player to reach one with a lane, hauler or outpost makes a pact and keeps its perk for the whole game. Each player can hold one pact. Tap an envoy to see what it offers.</li>
  </ul>
  <h3>Setup</h3>
  <p>Each player places an outpost and a lane, then a second pair in reverse order. Your second outpost pays out one card from each sector it touches.</p>
@@ -590,10 +599,12 @@ function newGame(o){
   verts:V.map(()=>({o:null,k:0})),edges:E.map(()=>null),bank:Object.fromEntries(R.map(r=>[r,N>22?24:19])),shape,rows,deck,
   cur:0,phase:'setup',setupOrder:[...order,...order.slice().reverse()],setupIdx:0,setupLast:null,dice:null,rolled:false,devPlayed:false,
   turn:1,longest:null,army:null,log:[],mode:null,freeRoads:0,winner:null,lastHuman:Math.max(0,players.findIndex(p=>!p.bot)),botOffered:false,hl:0};
- if(o.daily){G.tw=o.daily.tw;if(TW[G.tw].goal)G.goal=TW[G.tw].goal;if(G.tw==='flare')G.flare=3;if(G.tw==='collapse')G.fall=5}
+ const tk=o.daily?o.daily.tw:o.tw;if(tk){G.tw=tk;if(TW[G.tw].goal)G.goal=TW[G.tw].goal;if(G.tw==='flare')G.flare=3;if(G.tw==='collapse')G.fall=5}
+ addMods(o);
  lastHand=null;closeSheet();
  log(`New ${o.map==='starter'?'starter':(SHAPES[shape]?SHAPES[shape].n.toLowerCase():'uncharted')} cluster, ${N} sectors. Place your outposts.`);
  if(o.daily)log(`Map of the Day: ${TW[G.tw].n}. ${TW[G.tw].d}`);
+ logMods();
  setupStep();
 }
 
@@ -648,8 +659,10 @@ function rimGame(o){
   verts:V.map(()=>({o:null,k:0})),edges:E.map(()=>null),ships:E.map(()=>null),bank:Object.fromEntries(R.map(r=>[r,24])),shape:'rim',rows,deck,
   cur:0,phase:'setup',setupOrder:[...order,...order.slice().reverse()],setupIdx:0,setupLast:null,dice:null,rolled:false,devPlayed:false,
   turn:1,longest:null,army:null,log:[],mode:null,freeRoads:0,winner:null,lastHuman:Math.max(0,players.findIndex(p=>!p.bot)),botOffered:false,hl:0};
+ addMods(o);
  lastHand=null;closeSheet();
- log(sv?`Deep Survey: your home cluster is at the bottom. Everything else is unexplored, with ${nIs} clusters hidden in it. First to 12 points wins.`:`${wild?'Uncharted Rim':'Outer Rim'}: a home cluster of ${home.length} sectors and ${new Set(isl.map(k=>cl[k])).size} outer clusters across open space. First to 12 points wins.`);
+ log(sv?`Deep Survey: your home cluster is at the bottom. Everything else is unexplored, with ${nIs} clusters hidden in it. First to ${G.goal} points wins.`:`${wild?'Uncharted Rim':'Outer Rim'}: a home cluster of ${home.length} sectors and ${new Set(isl.map(k=>cl[k])).size} outer clusters across open space. First to ${G.goal} points wins.`);
+ logMods();
  setupStep();
 }
 
@@ -661,7 +674,16 @@ const TW={
  trade:{n:'Trade Winds',d:'Every station trades any resource at 2:1 or better, but the bank charges 5:1.',par:15,bonus:['port2','bank5','col3'],shapes:['random','wide','diamond','large']},
  dust:{n:'Lost in Dust',d:'Every sector starts hidden in space dust, on a one-of-a-kind board.',par:17,dust:true,bonus:['clear4','lane','col3'],
   boards:[['Comet',[1,2,3,4,5,6,7,6]],['Ringed planet',[3,4,5,10,5,4,3]],['Twin nebula',[7,6,5,4,5,6,7]]]}};
-const TWK=['flare','collapse','rush','trade','dust'];
+Object.assign(TW,{
+ double:{n:'Double Star',d:'When the dice show a double, every sector pays twice.',par:14,bonus:['col3','lead3','bank5'],shapes:['random','classic','wide','diamond']},
+ hot:{n:'Hot Cargo',d:'Each round one resource is in demand: the bank takes it from everyone at 2:1.',par:15,bonus:['bank5','col3','notech'],shapes:['random','classic','hourglass','large']},
+ truce:{n:'Supply Drop',d:'A rolled 7 brings no raider and no discards. Everyone gets a card they are short of instead. Escorts still move the raider.',par:12,bonus:['col3','lane','lead3'],shapes:['random','compact','wide','hourglass']},
+ fleet:{n:'Escort Duty',d:'Everyone starts with an Escort card, and Biggest fleet is worth 3 points.',fv:3,par:15,bonus:['army','lead3','port2'],shapes:['random','classic','diamond','large']},
+ lanes:{n:'Express Lanes',d:'Longest lane is worth 3 points. Everyone starts with the cards for 2 extra lanes.',lv:3,par:13,bonus:['lane','port2','trade3'],shapes:['random','wide','diamond','large']},
+ storm:{n:'Storm Season',d:'A solar storm hits every second round. The forecast at the top of the board gives you one round to get ready.',storms:2,par:15,bonus:['col3','trade3','lead3'],shapes:['random','classic','wide','hourglass']},
+ contact:{n:'First Contact',d:'Three alien envoys wait on the board. Reach one first with a lane or outpost to win its help for the whole game. One pact each.',envoys:true,par:15,bonus:['pact','lane','col3'],shapes:['random','wide','diamond','large']}});
+/* the first five rotated on their own before NEWTW, and past maps must not change */
+const TWK=['flare','collapse','rush','trade','dust'],TWK2=['storm','double','contact','rush','lanes','collapse','truce','dust','hot','flare','fleet','trade'],NEWTW='2026-12-29';
 const tw=k=>G.tw===k;
 const portsOf=i=>G.ports.filter(p=>G.verts[E[p.e].a].o===i||G.verts[E[p.e].b].o===i).length;
 const logN=(i,re)=>G.log.filter(l=>l.i===i&&re.test(l.m)).reduce((a,l)=>a+(l.n||1),0);
@@ -675,12 +697,98 @@ const BONUS={
  trade3:['Make 3 trades with other players',i=>logN(i,/ traded (1 .* )?with /)>=3],
  port2:['Settle 2 stations',i=>portsOf(i)>=2],
  bank5:['Make 5 bank trades',i=>logN(i,/to the bank/)>=5],
+ army:['Hold Biggest fleet',i=>G.army===i],
+ pact:['Make a pact with an envoy',i=>!!P(i).pact],
  clear4:['Clear 4 sectors of dust after setup',i=>(P(i).clr||0)>=4]};
 function endFlare(i){if(!G.flare)return;G.flare--;if(G.flare){log(`The solar flare weakens: ${G.flare} more Escort${G.flare>1?'s':''} to end it`);return}G.flareBy=i;log(`${nm(i)} ended the solar flare. 6s and 8s produce again!`,i);toast('The solar flare is over')}
 
+/* ---------- optional extras: Solar Storms, Alien Envoys, gifts. Nothing here runs unless its option is on ---------- */
+const stat=(i,k,n=1)=>{const a=G.st||(G.st=G.players.map(()=>({})));a[i][k]=(a[i][k]||0)+n};
+function addMods(o){
+ const t=TW[G.tw]||{},st=t.storms||(o.storms?3:0);
+ if(o.goal)G.goal=o.goal;
+ if(t.lv)G.lv=t.lv;if(t.fv)G.fv=t.fv;
+ if(G.tw==='fleet')G.players.forEach(p=>p.dev.push({t:'knight',turn:0}));
+ if(st)G.storm={every:st,deck:[],now:null,next:null};
+ if(t.envoys||o.envoys)G.envoys=[];
+ (o.names||[]).forEach((n,i)=>{if(n&&G.players[i]&&G.players[i].bot)G.players[i].name=n});
+}
+function logMods(){
+ if(G.storm&&!tw('storm'))log('Solar Storms: a storm hits every third round, with one round of warning.');
+ if(G.envoys&&!tw('contact'))log('Alien Envoys: three envoys arrive after setup. Reach one first to make a pact.');
+}
+/* after setup, before the first turn */
+function openPlay(){
+ if(tw('lanes')){G.players.forEach((_,j)=>{give(j,'clay',2);give(j,'timber',2)});log('Express Lanes: everyone gets the cards for 2 extra lanes')}
+ const gf=G.opts.gifts;if(gf)Object.keys(gf).forEach(j=>{const g=gf[j],i=+j;if(!P(i))return;Object.keys(g).forEach(x=>give(i,x,g[x]));log(`Supply crate: ${nm(i)} ${nm(i)==='You'?'start':'starts'} with ${R.filter(x=>g[x]).map(x=>g[x]+' '+RN[x]).join(', ')}`,i)});
+ if(G.envoys)placeEnvoys();
+}
+/* runs once at the start of every round */
+function newRound(){
+ if((G.turn-1)%G.n)return;const rd=(G.turn-1)/G.n+1;
+ if(tw('hot')){G.hot=shuffle(R.filter(r=>r!==G.hot))[0];log(`Hot cargo this round: the bank takes ${RN[G.hot]} at 2:1`)}
+ if(!G.storm)return;
+ const q=G.storm,k=rd%q.every;if(q.now){q.now=null}
+ if(k===0&&q.next){q.now=q.next;q.next=null;hitStorm(q.now)}
+ if(k===q.every-1){if(!q.deck.length)q.deck=shuffle(Object.keys(STORM));const e=q.deck.pop();q.next={k:e,r:STORM[e].res?R[Math.floor(Math.random()*5)]:null};log(`Storm forecast for next round: ${stormN(q.next)}. ${stormD(q.next)}`)}
+}
+const STORM={
+ surge:{res:1,n:'# surge',d:'# sectors pay double.'},
+ out:{res:1,n:'# blackout',d:'# sectors pay nothing.'},
+ closed:{n:'Stations down',d:'Stations are closed. The bank trades at 4:1 for everyone.'},
+ market:{n:'Open market',d:'The bank trades at 3:1 or better for everyone.'},
+ shield:{n:'Ion shield',d:'Nobody discards on a 7.'},
+ wind:{n:'Solar wind',d:'The raider is blown back to the black hole when the storm arrives.'},
+ convoy:{n:'Supply convoy',d:'Everyone gets 1 card they are short of when the storm arrives.'},
+ burst:{n:'Radiation burst',d:'When the storm arrives, anyone holding more than 7 cards loses 2 at random.'}};
+const stormN=e=>STORM[e.k].n.replace('#',e.r?RN[e.r]:''),stormD=e=>STORM[e.k].d.replace('#',e.r?RN[e.r]:'');
+const storm=(k,r)=>!!(G.storm&&G.storm.now&&G.storm.now.k===k&&(!r||G.storm.now.r===r));
+function shortCard(j){const r=leastR(j);if(r)give(j,r,1);return r}
+function hitStorm(e){
+ log(`Solar storm: ${stormN(e)}. ${stormD(e)}`);
+ if(e.k==='wind'){const h=G.tiles.findIndex(t=>t.t==='dunes');if(h>=0&&G.robber!==h){G.robber=h;log('The raider was blown back to the black hole')}}
+ if(e.k==='convoy')log(G.players.map((_,j)=>{const r=shortCard(j);return `${nm(j)} ${r?'+1 '+RN[r]:'nothing'}`}).join(' · '));
+ if(e.k==='burst')G.players.forEach((p,j)=>{if(hsize(p)<=7)return;for(let n=0;n<2;n++){const c=R.flatMap(r=>Array(p.hand[r]).fill(r));give(j,c[Math.floor(Math.random()*c.length)],-1)}log(`${nm(j)} lost 2 cards to the radiation`,j)});
+ toast(`Solar storm: ${stormN(e)}`);
+}
+/* how many times over sector type r pays for this roll */
+const payX=r=>(tw('double')&&G.dice&&G.dice[0]===G.dice[1]?2:1)*(storm('surge',r)?2:storm('out',r)?0:1);
+const bankBase=()=>tw('trade')?5:storm('market')?3:4;
+const ENV={
+ merch:{n:'Tessari Merchants',s:'Merchants',c:'#ffd23f',d:'The bank always trades with you at 3:1 or better.'},
+ vault:{n:'Vorn Quartermasters',s:'Quartermasters',c:'#7fd4ff',d:'You only discard on a 7 if you hold more than 9 cards.'},
+ lore:{n:'Lumen Archivists',s:'Archivists',c:'#ffffff',d:'Worth 1 point.'},
+ pirate:{n:'Kesh Corsairs',s:'Corsairs',c:'#ff7a5c',d:'When you move the raider, you take 2 cards instead of 1.'},
+ grow:{n:'Oru Gardeners',s:'Gardeners',c:'#7dff9a',d:'When your own roll pays you nothing (except a 7), you get 1 card you are short of.'},
+ ward:{n:'Mirin Wardens',s:'Wardens',c:'#d9a6ff',d:'The raider can never take cards from you.'}};
+const pact=(i,k)=>P(i).pact===k,handCap=i=>pact(i,'vault')?9:7;
+const envAt=(i,v)=>!!G.envoys&&!P(i).pact&&G.envoys.some(e=>e.v===v&&e.o==null);
+/* junctions nobody is close to, preferring ones that at least two players could race for */
+function placeEnvoys(){
+ const dist=G.players.map((_,i)=>{const d=Array(V.length).fill(99),q=[];const add=v=>{if(d[v]){d[v]=0;q.push(v)}};
+  G.verts.forEach((b,v)=>{if(b.o===i)add(v)});G.edges.forEach((o,e)=>{if(o===i){add(E[e].a);add(E[e].b)}});
+  while(q.length){const v=q.shift();V[v].n.forEach(x=>{if(d[x]>d[v]+1){d[x]=d[v]+1;q.push(x)}})}return d});
+ const hop=(a,b)=>{const seen=new Map([[a,0]]),q=[a];while(q.length){const v=q.shift();if(v===b)return seen.get(v);V[v].n.forEach(x=>{if(!seen.has(x)){seen.set(x,seen.get(v)+1);q.push(x)}})}return 99};
+ const kinds=shuffle(Object.keys(ENV)),near=v=>dist.map(d=>d[v]).sort((a,b)=>a-b),used=[];
+ for(let n=0;n<3;n++){
+  let c=[];for(const m of[3,2]){c=V.map((_,v)=>v).filter(v=>free(v)&&!V[v].h.some(fogd)&&(!G.rim||V[v].h.some(h=>G.tiles[h].c===0))&&near(v)[0]>=m&&used.every(u=>hop(u,v)>=3));if(c.length)break}
+  if(!c.length)break;
+  const v=maxBy(c,v=>{const x=near(v);return -(x[1]-x[0])*2-x[0]*.5+Math.random()});
+  used.push(v);G.envoys.push({k:kinds[n],v,o:null});
+ }
+ log(`Envoys have arrived: ${G.envoys.map(e=>ENV[e.k].n).join(', ')||'none found a berth'}`);
+}
+function meetEnvoy(i,vs){
+ if(!G.envoys||G.phase==='setup')return;
+ vs.forEach(v=>{if(!envAt(i,v))return;const e=G.envoys.find(e=>e.v===v&&e.o==null);e.o=i;P(i).pact=e.k;log(`${nm(i)} made a pact with the ${ENV[e.k].n}. ${ENV[e.k].d}`,i);if(i===viewer())toast(`Pact made: ${ENV[e.k].n}`)});
+}
+function openEnvoys(){sheet(`${X}<h2>Alien Envoys</h2><p>Be the first to reach an envoy's junction with a lane, hauler or outpost. Each player can hold one pact.</p>${(G.envoys||[]).map(e=>`<div class="dc envc"><b style="color:${ENV[e.k].c}">${ENV[e.k].n}</b><p>${ENV[e.k].d}</p><p>${e.o==null?'Still waiting on the board.':`Pact with ${esc(nm(e.o))}.`}</p></div>`).join('')||'<p>The envoys arrive once setup is done.</p>'}`,()=>{})}
+function openStorm(){const q=G.storm;if(!q){sheet(`${X}<h2>Hot cargo</h2><p>The bank takes ${G.hot?RN[G.hot]:'a new resource'} at 2:1 from everyone this round. It changes every round.</p>`,()=>{});return}
+ sheet(`${X}<h2>Solar Storms</h2><p>${q.now?`<b>Now: ${stormN(q.now)}.</b> ${stormD(q.now)} It lasts until the end of this round.`:q.next?`<b>Next round: ${stormN(q.next)}.</b> ${stormD(q.next)}`:'All clear for now.'}${q.now&&q.next?`</p><p><b>Next round: ${stormN(q.next)}.</b> ${stormD(q.next)}`:''}</p><p>A storm hits every ${q.every===2?'second':'third'} round and is announced one round ahead. It affects everyone the same way.</p><h3>Possible storms</h3><ul class="help">${Object.values(STORM).map(x=>`<li><b>${x.n.replace('# s','Resource s').replace('# b','Resource b')}:</b> ${x.d.replace('# sectors','one resource\'s sectors').replace(/^o/,'O')}</li>`).join('')}</ul>`,()=>{})}
+
 /* ---------- rules ---------- */
 const portAt=v=>{const p=G.ports.find(p=>E[p.e].a===v||E[p.e].b===v);return p?p.t:null};
-function rate(i,r){let b=tw('trade')?5:4;G.ports.forEach(p=>{const e=E[p.e];if(G.verts[e.a].o===i||G.verts[e.b].o===i){if(p.t==='any'||tw('trade'))b=Math.min(b,tw('trade')?2:3);else if(p.t===r)b=2}});return b}
+function rate(i,r){let b=bankBase();if(tw('hot')&&G.hot===r)b=2;if(G.envoys&&pact(i,'merch'))b=Math.min(b,3);if(storm('closed'))return Math.min(b,4);G.ports.forEach(p=>{const e=E[p.e];if(G.verts[e.a].o===i||G.verts[e.b].o===i){if(p.t==='any'||tw('trade'))b=Math.min(b,tw('trade')?2:3);else if(p.t===r)b=2}});return b}
 const isVoid=h=>G.tiles[h].t==='void';
 const fogd=h=>!!G.tiles[h].fog;
 const landV=v=>V[v].h.some(h=>!isVoid(h)&&!fogd(h));
@@ -695,7 +803,7 @@ function canShip(i,e){
  return [E[e].a,E[e].b].some(x=>{const o=G.verts[x].o;if(o===i)return true;if(o!=null)return false;return V[x].e.some(f=>f!==e&&G.ships[f]===i)});
 }
 const shipsFor=i=>G.rim?E.map((_,e)=>e).filter(e=>canShip(i,e)):[];
-function placeShip(i,e){G.ships[e]=i;P(i).pieces.ship--;clearDust(i,[E[e].a,E[e].b]);if(G.survey)revealAt(i,e)}
+function placeShip(i,e){G.ships[e]=i;P(i).pieces.ship--;clearDust(i,[E[e].a,E[e].b]);meetEnvoy(i,[E[e].a,E[e].b]);if(G.survey)revealAt(i,e)}
 COST.scout={timber:1,wool:1};COST.kit=COST.village;
 const leastR=i=>{const rs=R.filter(x=>G.bank[x]>0);return rs.length?maxBy(rs,x=>-P(i).hand[x]+Math.random()*.1):null};
 function revealAt(i,e){
@@ -725,7 +833,7 @@ function canRoad(i,e){
 const roadsFor=i=>E.map((_,e)=>e).filter(e=>canRoad(i,e));
 const spots=i=>V.map((_,v)=>v).filter(v=>canVillage(i,v));
 const myVillages=i=>V.map((_,v)=>v).filter(v=>G.verts[v].o===i&&G.verts[v].k===1);
-function vpPub(i){let s=(P(i).fr||[]).length+(P(i).bty||0);G.verts.forEach(b=>{if(b.o===i)s+=b.k});if(G.longest===i)s+=2;if(G.army===i)s+=2;return s}
+function vpPub(i){let s=(P(i).fr||[]).length+(P(i).bty||0);G.verts.forEach(b=>{if(b.o===i)s+=b.k});if(G.longest===i)s+=G.lv||2;if(G.army===i)s+=G.fv||2;if(P(i).pact==='lore')s++;return s}
 const vpAll=i=>vpPub(i)+P(i).dev.filter(d=>d.t==='vp').length;
 function roadLen(i){
  let best=0;const used=new Set(),SH=G.ships||[],own=e=>G.edges[e]===i?1:SH[e]===i?2:0;
@@ -758,8 +866,8 @@ function produce(sum){
  if(G.flare&&isRed(sum)){log(`The solar flare burns out every ${sum}. Nobody collects anything`);return}
  const fl=[],okR=new Set(),nebs=[],was=G.players.map(p=>({...p.hand}));
  const claims=Object.fromEntries(R.map(r=>[r,{}]));
- H.forEach((h,hi)=>{const t=G.tiles[hi];if(t.n!==sum)return;if(hi===G.robber){log(`The raider blocks ${t.t==='neb'?'the nebula':RN[t.t].toLowerCase()} on ${sum}`);return}
-  h.v.forEach(v=>{const b=G.verts[v];if(b.o==null)return;if(t.t==='neb'){nebs.push([b.o,b.k]);return}claims[t.t][b.o]=(claims[t.t][b.o]||0)+b.k;fl.push([hi,b.o,t.t,b.k])})});
+ H.forEach((h,hi)=>{const t=G.tiles[hi];if(t.n!==sum)return;if(hi===G.robber){h.v.forEach(v=>{const b=G.verts[v];if(b.o!=null)stat(b.o,'blk',b.k)});log(`The raider blocks ${t.t==='neb'?'the nebula':RN[t.t].toLowerCase()} on ${sum}`);return}
+  h.v.forEach(v=>{const b=G.verts[v];if(b.o==null)return;if(t.t==='neb'){nebs.push([b.o,b.k*payX('neb')]);return}const x=payX(t.t);if(!x)return;claims[t.t][b.o]=(claims[t.t][b.o]||0)+b.k*x;fl.push([hi,b.o,t.t,b.k])})});
  const got={};
  R.forEach(r=>{const c=claims[r],ks=Object.keys(c),tot=ks.reduce((a,k)=>a+c[k],0);if(!tot)return;
   if(tot<=G.bank[r])ks.forEach(k=>{give(+k,r,c[k]);okR.add(r);(got[k]=got[k]||[]).push(`+${c[k]} ${RN[r]}`)});
@@ -768,24 +876,26 @@ function produce(sum){
  nebs.forEach(([o,k])=>{for(let n=0;n<k;n++){const rs=R.filter(r=>G.bank[r]>0);if(!rs.length)break;const r=maxBy(rs,r=>-P(o).hand[r]+Math.random()*.1);give(o,r,1);(got[o]=got[o]||[]).push(`+1 ${RN[r]} (nebula)`)}});
  fx.push(()=>fl.filter(f=>okR.has(f[2])).forEach((f,n)=>{for(let k=0;k<f[3];k++)fly(hexXY(f[0]),tgtEl(f[1]),f[2],n*110+k*80)}));
  G.recent=[...(G.recent||[]),G.players.map((p,j)=>Object.fromEntries(R.map(x=>[x,p.hand[x]-was[j][x]])))].slice(-G.n);
+ G.players.forEach((p,j)=>stat(j,'inc',hsize(p)-hsize({hand:was[j]})));
  const parts=Object.keys(got).map(k=>`${nm(+k)} ${got[k].join(' ')}`);
  log(parts.length?parts.join(' · '):'Nobody collects anything',-1);
  const me=String(viewer());if(got[me])toast(got[me].join('  '));
 }
-const victims=(i,h)=>[...new Set((G.tiles[h].t==='void'?H[h].e.map(e=>G.ships[e]):H[h].v.map(v=>G.verts[v].o)).filter(o=>o!=null&&o!==i&&hsize(P(o))>0))];
-function steal(i,j){
+const victims=(i,h)=>[...new Set((G.tiles[h].t==='void'?H[h].e.map(e=>G.ships[e]):H[h].v.map(v=>G.verts[v].o)).filter(o=>o!=null&&o!==i&&hsize(P(o))>0&&!(G.envoys&&pact(o,'ward'))))];
+function steal(i,j){if(G.envoys&&pact(i,'pirate')&&hsize(P(j))>1)steal1(i,j);steal1(i,j)}
+function steal1(i,j){
  const pool=R.flatMap(r=>Array(P(j).hand[r]).fill(r));if(!pool.length)return;
  const r=pool[Math.floor(Math.random()*pool.length)];xfer(j,i,r,1);
- const show=i===viewer()||j===viewer()?r:null;fx.push(()=>fly(elXY(tgtEl(j)),tgtEl(i),show,0));
+ stat(j,'lost');const show=i===viewer()||j===viewer()?r:null;fx.push(()=>fly(elXY(tgtEl(j)),tgtEl(i),show,0));
  log(`${nm(i)} took a card from ${nm(j)}`,i);
  if(i===viewer())toast(`You took 1 ${RN[r]}`);else if(j===viewer())toast(`${nm(i)} took your ${RN[r]}`);
 }
 const willFall=t=>G.fall&&!G.esc&&t.n&&!G.tiles.some(x=>x.burnt&&x.t===t.t);
 function moveRobber(i,h){G.robber=h;const t=G.tiles[h];log(`${nm(i)} sent the raider to ${tileName(t)}`,i);const f=willFall(t);G.esc=0;if(f){log(`${t.n} ${RN[t.t].toLowerCase()} collapsed for good`);t.n=0;t.burnt=true;G.fall=R.filter(r=>!G.tiles.some(x=>x.burnt&&x.t===r)).length}}
-function placeVillage(i,v){G.verts[v]={o:i,k:1};const p=P(i);p.pieces.village--;clearDust(i,[v]);clearFog(i,[v]);
+function placeVillage(i,v){G.verts[v]={o:i,k:1};const p=P(i);p.pieces.village--;clearDust(i,[v]);clearFog(i,[v]);meetEnvoy(i,[v]);
  if(G.rim&&G.phase!=='setup'){p.fr=p.fr||[];[...new Set(V[v].h.map(h=>G.tiles[h].c).filter(c=>c>0))].forEach(c=>{if(p.fr.includes(c))return;p.fr.push(c);log(`${nm(i)} lit a frontier beacon on a new cluster (+1)`,i);if(i===viewer())toast('Frontier beacon: +1 point')})}}
-function placeTown(i,v){G.verts[v].k=2;P(i).pieces.town--;P(i).pieces.village++}
-function placeRoad(i,e){G.edges[e]=i;P(i).pieces.road--;clearDust(i,[E[e].a,E[e].b]);clearFog(i,[E[e].a,E[e].b])}
+function placeTown(i,v){G.verts[v].k=2;if(!(G.st&&G.st[i].c1))stat(i,'c1',Math.ceil(G.turn/G.n));P(i).pieces.town--;P(i).pieces.village++}
+function placeRoad(i,e){G.edges[e]=i;P(i).pieces.road--;clearDust(i,[E[e].a,E[e].b]);clearFog(i,[E[e].a,E[e].b]);meetEnvoy(i,[E[e].a,E[e].b])}
 function buyCharter(i){
  pay(i,'charter');const t=G.deck.pop();P(i).dev.push({t,turn:G.turn});
  log(`${nm(i)} bought a tech card`,i);
@@ -799,7 +909,7 @@ function doPlenty(i,rs){rs.forEach(r=>{if(G.bank[r]>0)give(i,r,1)});log(`${nm(i)
 function setupStep(){
  pick=null;
  if(G.setupIdx===G.n||G.setupIdx===2*G.n)setupReveal();
- if(G.setupIdx>=G.setupOrder.length){if(tw('rush')){G.players.forEach((_,j)=>{for(const r in COST.village)give(j,r,1)});log('Rush Hour: everyone gets the cards for an extra outpost')}G.cur=G.setupOrder[0];G.turn=1;log(`Setup done. ${nm(G.cur)} ${nm(G.cur)==='You'?'go':'goes'} first. Let the trading begin!`);startTurn();return}
+ if(G.setupIdx>=G.setupOrder.length){if(tw('rush')){G.players.forEach((_,j)=>{for(const r in COST.village)give(j,r,1)});log('Rush Hour: everyone gets the cards for an extra outpost')}openPlay();G.cur=G.setupOrder[0];G.turn=1;log(`Setup done. ${nm(G.cur)} ${nm(G.cur)==='You'?'go':'goes'} first. Let the trading begin!`);startTurn();return}
  G.cur=G.setupOrder[G.setupIdx];G.mode='setupVillage';G.setupLast=null;render();
  if(isBot(G.cur))setTimeout(botSetup,0);else passCheck();
 }
@@ -812,6 +922,7 @@ function setupRoad(i,e){placeRoad(i,e);G.mode=null;G.setupIdx++;setupStep()}
 function startTurn(){
  pick=null;
  G.phase='roll';G.rolled=false;G.devPlayed=false;if(G.survey)G.scouts.forEach(s=>{if(s.o===G.cur)s.m=3});G.botOffered=false;G.mode=null;G.hl=0;
+ newRound();
  if(checkWin())return;
  render();
  if(isBot(G.cur))setTimeout(botTurn,0);else passCheck();
@@ -826,13 +937,14 @@ async function doRoll(){
  const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6),s=a+b;
  G.dice=[a,b];G.rolled=true;G.hl=s;G.diceAnim=true;
  log(`${nm(G.cur)} rolled ${s}`,G.cur);
- if(s===7){render();await afterSeven()}
- else{produce(s);G.phase='main';render()}
+ if(s===7&&tw('truce')){log(`Supply drop: ${G.players.map((_,j)=>{const r=shortCard(j);return `${nm(j)} ${r?'+1 '+RN[r]:'nothing'}`}).join(' · ')}`);G.phase='main';render()}
+ else if(s===7){render();await afterSeven()}
+ else{const h0=hsize(P(G.cur));produce(s);if(G.envoys&&pact(G.cur,'grow')&&hsize(P(G.cur))===h0){const r=shortCard(G.cur);if(r)log(`The Gardeners gave ${nm(G.cur)==='You'?'you':nm(G.cur)} 1 ${RN[r]}`,G.cur)}G.phase='main';render()}
 }
 async function afterSeven(){
  const gid=G.id;G.phase='discard';render();
  for(let j=0;j<G.n;j++){
-  const c=hsize(P(j));if(c<=7)continue;const k=Math.floor(c/2);
+  const c=hsize(P(j));if(c<=handCap(j)||storm('shield'))continue;const k=Math.floor(c/2);stat(j,'disc',k);
   if(isBot(j))botDiscard(j,k);else{if(humans()>1&&j!==G.lastHuman){await passTo(j,`A 7 was rolled and ${esc(nm(j))} must discard ${k}. Hand the device over.`);if(G.id!==gid)return;G.lastHuman=j}await humanDiscard(j,k);if(G.id!==gid)return}
  }
  if(humans()>1&&!isBot(G.cur)&&G.lastHuman!==G.cur){await passTo(G.cur,`Discards done. Hand the device back to ${esc(nm(G.cur))}.`);if(G.id!==gid)return;G.lastHuman=G.cur}
@@ -864,7 +976,7 @@ function vScore(i,v){
  const have=new Set();G.verts.forEach((b,x)=>{if(b.o===i)V[x].h.forEach(h=>have.add(G.tiles[h].t))});
  let s=0;
  V[v].h.forEach(h=>{const t=G.tiles[h];if(t.dust){s+=3.8;return}if(t.t==='dunes'||t.t==='void'||t.fog||t.burnt)return;let pp=pips(t.n);if(h===G.robber)pp*=.6;s+=pp*(sty(i).w[t.t]||1)*(G.rim&&(t.t==='timber'||t.t==='stone')?1.1:1);if(!have.has(t.t)){s+=1.2;have.add(t.t)}});
- const pt=portAt(v);if(pt)s+=tw('trade')?2.5:pt==='any'?1:(have.has(pt)?1.5:.4);
+ if(envAt(i,v))s+=4;const pt=portAt(v);if(pt)s+=tw('trade')?2.5:pt==='any'?1:(have.has(pt)?1.5:.4);
  if(G.rim&&G.phase==='setup'&&(V[v].h.length<3||V[v].h.some(isVoid)))s+=1.5;
  return s;
 }
@@ -876,6 +988,7 @@ function bestRoad(i){
   const ends=[E[e].a,E[e].b].filter(x=>!conn(x));
   let s=ends.length?0:.1;
   ends.forEach(x=>{if(free(x))s=Math.max(s,vScore(i,x));V[x].n.forEach(y=>{if(free(y))s=Math.max(s,vScore(i,y)*.6)})});
+  if(G.envoys)ends.forEach(x=>{if(envAt(i,x))s=Math.max(s,10);V[x].n.forEach(y=>{if(envAt(i,y))s=Math.max(s,6)})});
   s+=Math.random()*.3;if(s>bs){bs=s;best=e}
  });
  bRS=bs;return bs>.5?best:null;
@@ -1108,8 +1221,10 @@ function targets(){
  return t;
 }
 let pick=null,bankOpen=false,boardMoved=false;
+$('evbar').onclick=()=>openStorm();
 $('bank').onclick=()=>{bankOpen=!bankOpen;render()};
 async function onTarget(k,x){
+ if(k==='env'){openEnvoys();return}
  if(!myTurn()||$('sheet-bg').hidden===false)return;
  const i=G.cur,p=P(i);
  if(k==='sc'){const sc=G.scouts[x];if(sc&&sc.o===i&&G.phase==='main'&&(!G.mode||G.mode==='move')){if(sc.m>0){G.mode='move';G.selScout=x;pick=null;render()}else toast('This scout has no moves left this turn')}return}
@@ -1334,7 +1449,7 @@ function openTrade(){
 <h3>2. I give</h3><div class="tcs">${R.some(r=>p.hand[r])?R.filter(r=>p.hand[r]).map(r=>card(r,st.give[r],'g',st.give[r]>=p.hand[r],`${p.hand[r]-st.give[r]} left`)).join(''):'<p>You have no cards to give.</p>'}</div>
 ${ws||gs?'<button class="sec" data-a="clear" style="margin-top:8px">Clear</button>':''}
 <h3>3. Make the deal</h3>
-${ws===1?(bank.length?`<p>Bank: get 1 ${RN[wr]} by paying</p><div class="row">${bank.map(r=>`<button class="sec" data-a="bank" data-r="${r}">${rate(i,r)} ${ic(r)} ${RN[r]}</button>`).join('')}</div>`:`<p>You can't afford a bank trade for ${RN[wr]} yet (${tw('trade')?5:4}:1, or better at your stations).</p>`):'<p>Pick exactly 1 card you want to see bank deals.</p>'}
+${ws===1?(bank.length?`<p>Bank: get 1 ${RN[wr]} by paying</p><div class="row">${bank.map(r=>`<button class="sec" data-a="bank" data-r="${r}">${rate(i,r)} ${ic(r)} ${RN[r]}</button>`).join('')}</div>`:`<p>You can't afford a bank trade for ${RN[wr]} yet (${bankBase()}:1, or better at your stations).</p>`):'<p>Pick exactly 1 card you want to see bank deals.</p>'}
 <button class="pri" data-a="offer" ${ws&&gs?'':'disabled'}>${ws&&gs?'Offer to players':'Pick cards to want and give to offer players'}</button>${resp}`,
   (a,r)=>{
    if(a==='w'){st.want[r]++;st.give[r]=0;st.resp=null}
@@ -1379,7 +1494,7 @@ ${types.length?types.map(t=>{const all=p.dev.filter(d=>d.t===t).length,ready=p.d
  draw();
 }
 function ptsParts(j){const vs=G.verts.filter(b=>b&&b.o===j),o=vs.filter(b=>b.k===1).length,c=vs.filter(b=>b.k===2).length,r=P(j).dev.filter(d=>d.t==='vp').length;
- return [[o,'outpost',o],[c,'colony',c*2],[G.longest===j?1:0,'Longest lane',2],[G.army===j?1:0,'Biggest fleet',2],[r,'relic',r],[(P(j).fr||[]).length,'beacon',(P(j).fr||[]).length],[P(j).bty||0,'derelict',P(j).bty||0]].filter(x=>x[0]).map(([n,l,v])=>({n,l,v}))}
+ return [[o,'outpost',o],[c,'colony',c*2],[G.longest===j?1:0,'Longest lane',G.lv||2],[G.army===j?1:0,'Biggest fleet',G.fv||2],[r,'relic',r],[(P(j).fr||[]).length,'beacon',(P(j).fr||[]).length],[P(j).bty||0,'derelict',P(j).bty||0],[P(j).pact==='lore'?1:0,'Archivists',1]].filter(x=>x[0]).map(([n,l,v])=>({n,l,v}))}
 const ptsLab=x=>x.l[0]===x.l[0].toUpperCase()?x.l:x.n+' '+(x.n>1?(x.l==='colony'?'colonies':x.l+'s'):x.l);
 const ptsText=j=>ptsParts(j).map(x=>`${ptsLab(x)} +${x.v}`).join(', ');
 
@@ -1454,7 +1569,7 @@ const dayLabel=k=>new Date(k+'T00:00:00Z').toLocaleDateString([],{weekday:'short
 function seeded(seed,f){const old=Math.random;Math.random=mulberry(seed);try{return f()}finally{Math.random=old}}
 /* the date alone decides the twist, board, styles and bonus goal */
 function dailyDef(key){
- const n=dayNo(key),k=TWK[n%TWK.length],t=TW[k],rnd=mulberry(n*7919+31),pk=a=>a[Math.floor(rnd()*a.length)];
+ const n=dayNo(key),n2=n-dayNo(NEWTW),k=n2<0?TWK[n%TWK.length]:TWK2[n2%TWK2.length],t=TW[k],rnd=mulberry(n*7919+31),pk=a=>a[Math.floor(rnd()*a.length)];
  const bd=t.boards?pk(t.boards):null,sh=bd?'random':pk(t.shapes),st=shuffle(Object.keys(STY).filter(x=>x!=='balanced'),rnd);
  return{key,seed:n*104729+7,tw:k,t,bonus:pk(t.bonus),board:bd?bd[0]:sh==='random'?'Uncharted':SHAPES[sh].n,
   opts:{n:4,humans:[true,false,false,false],styles:st,map:'random',shape:sh,...(bd?{rows:bd[1]}:{}),...(t.dust?{dust:true}:{})}};
@@ -1521,7 +1636,7 @@ function shareDaily(){
 }
 $('twist').onclick=()=>{if(!G.tw||!liveGame()){openDaily();return}const d=dailyDef(G.opts.daily.key);sheet(`${X}<h2>${d.t.n}</h2><p>${d.t.d}${tw('flare')&&!G.flare?` <b>${G.flareBy===G.lastHuman?'You':esc(nm(G.flareBy))} already ended it.</b>`:''}${G.flare?` <b>${G.flare} to go.</b>`:''}${tw('collapse')?` <b>${G.fall?`${G.fall} resource${G.fall>1?'s':''} can still lose a sector.`:'The star is stable now.'}</b><br>Collapsed (now safe): ${R.filter(r=>G.tiles.some(t=>t.burnt&&t.t===r)).map(r=>RN[r]).join(', ')||'none yet'}. At risk: ${R.filter(r=>!G.tiles.some(t=>t.burnt&&t.t===r)).map(r=>RN[r]).join(', ')||'none'}.`:''}</p><p>Round ${Math.ceil(G.turn/G.n)} now. First to ${G.goal||10} points wins.</p>${goalList(d)}`,()=>{})};
 function copyLog(){
- const t=['Starcrest game log',`${new Date().toLocaleString()} · ${G.rim?`${G.survey?'Deep Survey expansion':(G.opts.rimMap==='random'?'Uncharted':'Standard')+' Rim (Outer Rim expansion)'}, ${G.tiles.filter(t=>t.t!=='void').length} sectors, first to ${G.goal}`:`${SHAPES[G.shape]?SHAPES[G.shape].n:'Uncharted'} cluster, ${H.length} sectors`}${G.tw?`, Map of the Day: ${TW[G.tw].n}`:''}${G.opts.dust&&!G.survey?', space dust':''}`,'',
+ const t=['Starcrest game log',`${new Date().toLocaleString()} · ${G.rim?`${G.survey?'Deep Survey expansion':(G.opts.rimMap==='random'?'Uncharted':'Standard')+' Rim (Outer Rim expansion)'}, ${G.tiles.filter(t=>t.t!=='void').length} sectors, first to ${G.goal}`:`${SHAPES[G.shape]?SHAPES[G.shape].n:'Uncharted'} cluster, ${H.length} sectors`}${G.tw?`, Map of the Day: ${TW[G.tw].n}`:''}${G.opts.dust&&!G.survey?', space dust':''}${G.opts.storms?', Solar Storms':''}${G.opts.envoys?', Alien Envoys':''}`,'',
   'Final scores:',...[...Array(G.n).keys()].sort((a,b)=>vpAll(b)-vpAll(a)).map(j=>`  ${nm(j)}${isBot(j)?' ('+sty(j).n+')':''}: ${vpAll(j)} points (${ptsText(j)})`),'',
   'Log:',...G.log.map(l=>'  '+l.m)].join('\n');
  const fallback=()=>{sheet(`${X}<h2>Game log</h2><p>Select all, then copy.</p><textarea id="logtxt" readonly style="width:100%;height:50vh;font:14px/1.4 monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px">${esc(t)}</textarea><button class="sec" style="width:100%;margin-top:8px" data-a="back">Back to results</button>`,a=>{if(a==='back')showWin()});const ta=$('logtxt');ta.focus();ta.select()};
@@ -1549,10 +1664,13 @@ ${o.survey?'<p class="hint">Your home cluster sits at the bottom. Everything abo
  :seg('mm',[['random','Random'],['pick','Choose'],...(o.dust?[]:[['starter','Starter']])],mm)+(mm==='pick'?`<div class="shapes">${Object.keys(SHAPES).map(k=>`<button data-a="shape" data-r="${k}" class="${o.shape===k?'on':''}"><b>${SHAPES[k].n}</b><small>${(o.dust?dustRows(o.n,k):SHAPES[k].rows).reduce((a,b)=>a+b)} sectors</small></button>`).join('')}</div>`:`<p class="hint">${mm==='starter'?'The same balanced board every time. Good for learning.':'A new shape, size and layout every game.'}</p>`)}
 ${o.survey?'':`<h3>4. Space dust</h3>
 ${seg('dust',[[0,'Off'],[1,'On']],o.dust?1:0)}<p class="hint">${o.dust?'Every sector starts hidden, on a bigger board. Building next to one clears the dust and shows what it is.':'All sectors are visible from the start.'}</p>`}
-<h3>${o.survey?4:5}. Computer speed</h3>
+<h3>${o.survey?4:5}. Extras</h3>
+${seg('storms',[[0,'No storms'],[1,'Solar Storms']],o.storms?1:0)}<p class="hint">${o.storms?'Every third round a storm changes the rules for one round. You always get a round of warning.':'Add solar storms that briefly change the rules, always announced a round ahead.'}</p>
+<div style="height:8px"></div>${seg('envoys',[[0,'No envoys'],[1,'Alien Envoys']],o.envoys?1:0)}<p class="hint">${o.envoys?'Three envoys wait on the board. The first player to reach each one gets its help for the whole game. One pact each.':'Add three alien visitors to race for, each with its own lasting perk.'}</p>
+<h3>${o.survey?5:6}. Computer speed</h3>
 ${seg('fast',[[0,'Relaxed'],[1,'Quick']],o.fast?1:0)}
 </div>
-<div class="ng-go"><small>${o.n} players · ${nh===0?'all computers':nh===1?(nb?`you vs ${nb} computer${nb>1?'s':''}`:'just you'):`${nh} people${nb?` + ${nb} computer${nb>1?'s':''}`:''}`} · ${mapName}${o.dust&&!o.survey?' · space dust':''}</small><button class="pri" data-a="go">Start game</button></div>`,
+<div class="ng-go"><small>${o.n} players · ${nh===0?'all computers':nh===1?(nb?`you vs ${nb} computer${nb>1?'s':''}`:'just you'):`${nh} people${nb?` + ${nb} computer${nb>1?'s':''}`:''}`} · ${mapName}${o.dust&&!o.survey?' · space dust':''}${o.storms?' · storms':''}${o.envoys?' · envoys':''}</small><button class="pri" data-a="go">Start game</button></div>`,
   (a,r)=>{
    if(a==='rim'){o.rim=r!=='0';o.survey=r==='2'}
    if(a==='n')o.n=+r;
@@ -1561,6 +1679,7 @@ ${seg('fast',[[0,'Relaxed'],[1,'Quick']],o.fast?1:0)}
    if(a==='mm'){if(r==='starter')o.map='starter';else{o.map='random';o.shape=r==='pick'?(SHAPES[o.shape]?o.shape:'classic'):'random'}}
    if(a==='shape'){o.shape=r;o.map='random'}
    if(a==='fast')o.fast=r==='1';
+   if(a==='storms')o.storms=r==='1';if(a==='envoys')o.envoys=r==='1';
    if(a==='dust'){o.dust=r==='1';if(o.dust&&o.map==='starter'&&!o.rim){o.map='random';o.shape='random'}}
    if(a==='go'){newGame(o);return}
    draw();
@@ -1614,6 +1733,7 @@ function renderBoard(){
    :`<path d="M${x-16},${y+11} V${y+4} A8,8 0 0 1 ${x-2},${y+1} V${y-14} H${x+5} V${y-1} A9,9 0 0 1 ${x+16},${y+4} V${y+11}Z" fill="url(#pc${P(b.o).col})" stroke="${c==='#f5f5f5'?'#3a4356':shade(c,-.55)}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="${x+1.5}" cy="${y-16}" r="3" fill="#fff"/>`)+'</g></g>'});
  if(pick&&G.mode){const c=PCOL[P(G.cur).col];if(pick.k==='v'){const{x,y}=V[pick.i];s+=`<circle cx="${x}" cy="${y}" r="16" fill="none" stroke="#fff" stroke-width="2"/><circle class="ghost" cx="${x}" cy="${y}" r="11" fill="${c}"/>`}else{const a=V[E[pick.i].a],b=V[E[pick.i].b];s+=`<line class="ghost" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width="9" stroke-linecap="round"/>`}}
  tg.v.forEach(v=>{const{x,y}=V[v];if(G.rim&&coastV(v))s+=`<g pointer-events="none" transform="translate(${x+15} ${y-22})"><circle r="10" fill="#0a1a3a" stroke="#6ee9ff" stroke-width="2"/><path d="M0 -5v10M-4 -2h8M-5 2a5 5 0 0 0 10 0" stroke="#6ee9ff" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>`;s+=`<g class="tgtv" pointer-events="none"><circle class="tgtr" cx="${x}" cy="${y}" r="12"/><circle class="tgt" cx="${x}" cy="${y}" r="19"/><ellipse class="tgts" cx="${x-6}" cy="${y-8}" rx="6" ry="3.5" transform="rotate(-25 ${x-6} ${y-8})"/>${HINTS&&(()=>{const kn=V[v].h.filter(h=>!G.tiles[h].dust&&!fogd(h)),du=kn.length<V[v].h.length,pv=kn.reduce((a,h)=>a+pips(G.tiles[h].n),0);return `<text class="spv${pv>=10?' hi':pv<=5&&!du?' lo':''}" x="${x}" y="${y+5}">${du?(pv?pv+'+':'?'):pv}</text>`})()||''}</g><circle class="hit" data-k="v" data-i="${v}" cx="${x}" cy="${y}" r="22"/>`});
+ (G.envoys||[]).forEach((e,k)=>{if(e.o!=null)return;const{x,y}=V[e.v],c=ENV[e.k].c;s+=`<g class="env" data-k="env" data-i="${k}" ${G.mode?'pointer-events="none"':''} transform="translate(${x} ${y-(G.mode?24:0)})"><title>${ENV[e.k].n}</title><circle r="19" fill="#0a0630cc" stroke="${c}" stroke-width="2.5" stroke-dasharray="5 3"/><path d="M-7,-1 A7,8 0 0 1 7,-1Z" fill="#dff6ff" stroke="#0a1a3a" stroke-width="1.2"/><ellipse cy="2" rx="14" ry="5" fill="${c}" stroke="#0a1a3a" stroke-width="1.5"/><path d="M-5,8 L-7,13 M0,8 V14 M5,8 L7,13" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/></g>`});
  $('layer').innerHTML=s+rs;
  if(np&&lastRob!=null&&lastRob!==G.robber&&!calm()){const a=H[lastRob];$('raider').animate([{transform:`translate(${a.x-r.x}px,${a.y-r.y}px)`},{transform:'none'}],{duration:650,easing:'cubic-bezier(.4,0,.2,1)'})}
  lastRob=G.robber;prevB={id:G.id,d:G.tiles.map(t=>!!t.dust),e:G.edges.slice(),s:(G.ships||[]).slice(),v:G.verts.map(b=>b.o==null?null:b.o*3+b.k)};
@@ -1624,7 +1744,7 @@ function render(){
  const vw=viewer();
  renderBoard();
  $('players').style.setProperty('--n',G.n);
- $('players').innerHTML=G.players.map((p,i)=>`<div class="pl${i===G.cur?' on':''}" style="--c:${PCOL[p.col]}">${i===G.cur&&G.winner==null?`<div class="turn">${isBot(i)?'Playing':'Your turn'}</div>`:''}<div class="pn" title="${p.bot?sty(i).n+': '+(sty(i).d||''):''}"><i></i>${esc(p.name)}</div><div class="pv">${i===vw?vpAll(i):vpPub(i)}</div><div class="ps"><span title="Cards"><svg><use href="#u-card"/></svg>${hsize(p)}</span><span title="Tech cards"><svg><use href="#u-tech"/></svg>${p.dev.length}</span><span title="Longest lane"><svg><use href="#u-lane"/></svg>${p.rl}</span></div><div class="pb">${G.longest===i?'<span>Lane +2</span>':''}${G.army===i?'<span>Fleet +2</span>':''}${(p.fr||[]).length?`<span>Beacon +${p.fr.length}</span>`:''}</div></div>`).join('');
+ $('players').innerHTML=G.players.map((p,i)=>`<div class="pl${i===G.cur?' on':''}" style="--c:${PCOL[p.col]}">${i===G.cur&&G.winner==null?`<div class="turn">${isBot(i)?'Playing':'Your turn'}</div>`:''}<div class="pn" title="${p.bot?sty(i).n+': '+(sty(i).d||''):''}"><i></i>${esc(p.name)}</div><div class="pv">${i===vw?vpAll(i):vpPub(i)}</div><div class="ps"><span title="Cards"><svg><use href="#u-card"/></svg>${hsize(p)}</span><span title="Tech cards"><svg><use href="#u-tech"/></svg>${p.dev.length}</span><span title="Longest lane"><svg><use href="#u-lane"/></svg>${p.rl}</span></div><div class="pb">${G.longest===i?'<span>Lane +${G.lv||2}</span>':''}${G.army===i?'<span>Fleet +${G.fv||2}</span>':''}${(p.fr||[]).length?`<span>Beacon +${p.fr.length}</span>`:''}${p.pact?`<span style="background:${ENV[p.pact].c}" title="${ENV[p.pact].d}">${ENV[p.pact].s}</span>`:''}</div></div>`).join('');
  const d=G.dice;
  $('dice').innerHTML=d?d.map((n,k)=>`<div class="die${k?' red':''}${G.diceAnim?' roll':''}" aria-label="Die ${n}">${[...Array(9)].map((_,j)=>`<i class="${FACES[n].includes(j)?'on':''}"></i>`).join('')}</div>`).join(''):'';
  G.diceAnim=false;
@@ -1636,10 +1756,10 @@ function render(){
  $('status').innerHTML=`<div><b>${esc(txt[0])}</b><small>${esc(pick?'Tap Confirm, or tap another glowing spot.':txt[1])}</small></div>${me&&['road','village','town','ship','scout','move','settle'].includes(G.mode)?'<button>Cancel</button>':''}${me&&G.mode==='freeRoad'?'<button>Skip</button>':''}${pick?'<button class="ok" id="s-ok">Confirm</button>':''}`;
  const BI='<svg viewBox="0 0 24 24" style="width:24px;height:24px"><path d="M3 9 L12 4 L21 9Z" fill="#1d4a8a"/><path d="M5 10h2v7H5zM11 10h2v7h-2zM17 10h2v7h-2z" fill="#1d4a8a"/><rect x="3" y="18" width="18" height="2.5" fill="#1d4a8a"/></svg>';
  $('bank').setAttribute('aria-expanded',bankOpen);
- {const fb=$('fallbar'),on=G.tw==='collapse';fb.hidden=!on;$('board-wrap').classList.toggle('fb',on);if(on)fb.innerHTML=R.map(r=>{const x=G.tiles.some(t=>t.burnt&&t.t===r);return `<b class="${x?'gone':''}" style="--rc:${RC[r]}" title="${RN[r]}: ${x?'collapsed, now safe':'can still collapse'}"><svg><use href="#i-${r}"/></svg></b>`}).join('')}
+ {const fb=$('fallbar'),on=G.tw==='collapse';fb.hidden=!on;const eb=$('evbar'),q=G.storm,e=q&&(q.now||q.next),ho=tw('hot');eb.hidden=!q&&!ho;$('board-wrap').classList.toggle('fb',on||!eb.hidden);if(!eb.hidden){eb.className=ho||q.now?'now':q.next?'next':'';eb.innerHTML=ho?`<small>Hot cargo, 2:1</small><b>${G.hot?RN[G.hot]:'Soon'}</b>`:`<small>${q.now?'Storm now':q.next?'Storm next round':'Solar Storms'}</small><b>${e?stormN(e):'All clear'}</b>`}if(on)fb.innerHTML=R.map(r=>{const x=G.tiles.some(t=>t.burnt&&t.t===r);return `<b class="${x?'gone':''}" style="--rc:${RC[r]}" title="${RN[r]}: ${x?'collapsed, now safe':'can still collapse'}"><svg><use href="#i-${r}"/></svg></b>`}).join('')}
  $('bank').innerHTML=!bankOpen?BI:R.map(r=>`<span title="${RN[r]}"><svg><use href="#i-${r}"/></svg>${G.bank[r]}</span>`).join('')+`<span title="Tech cards"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" fill="#8ff3ff" stroke="#0a1030" stroke-width="1.5"/><path d="M9 12l2 2 4-5" stroke="#0a1030" stroke-width="2" fill="none"/></svg>${G.deck.length}</span>`;
  const vp=P(vw),tot=hsize(vp);
- $('hand').classList.toggle('over',HINTS&&hsize(vp)>7);$('hand').title=hsize(vp)>7?`${hsize(vp)} cards: a 7 makes you discard ${Math.floor(hsize(vp)/2)}`:'';
+ $('hand').classList.toggle('over',HINTS&&hsize(vp)>handCap(vw));$('hand').title=hsize(vp)>handCap(vw)?`${hsize(vp)} cards: a 7 makes you discard ${Math.floor(hsize(vp)/2)}`:'';
  $('hand').innerHTML=(R.some(r=>vp.hand[r])?'':'<div class="none">No resources yet</div>')+R.filter(r=>vp.hand[r]).map(r=>`<div class="rc${vp.hand[r]?'':' zero'}${vp.hand[r]>1?' stack':''}${lastHand&&lastHand.who===vw&&vp.hand[r]>lastHand.h[r]?' up':''}" style="--rc:${RC[r]}" title="${RN[r]}"><svg><use href="#i-${r}"/></svg><b>${vp.hand[r]}</b></div>`).join('')+['knight','road','mono','plenty','vp'].filter(t=>vp.dev.some(d=>d.t===t)).map(t=>{const n=vp.dev.filter(d=>d.t===t).length,rd=t==='vp'||vp.dev.some(d=>d.t===t&&d.turn<G.turn);return `<div class="rc dev${n>1?' stack':''}${rd?'':' new'}" data-dev="${t}" style="--rc:#7b5cd6" title="${DEVN[t]}${rd?'':' (playable next turn)'}"><svg><use href="#d-${t}"/></svg><i>${DEVN[t]}</i>${n>1?`<b>${n}</b>`:''}</div>`}).join('');
  lastHand={who:vw,h:{...vp.hand}};
  const main=me&&G.phase==='main'&&!G.mode;
@@ -1675,9 +1795,9 @@ function statusText(){
   case 'ship':return ['Launch a hauler','Each hauler must touch your coastal building or the end of your last hauler. Tap a glowing edge, then Confirm.'];
   case 'robber':return ['Move the raider',G.fall?(G.esc?'Escort move: the raider blocks and steals but nothing collapses.':'Rolled 7: the first sector hit of each resource collapses for good.'):'Tap a sector touching a rival. It stops producing until the raider leaves.'];
  }
- if(G.phase==='roll')return [who+'Roll the dice',hsize(p)>7?'You hold more than 7 cards: a 7 would cost you half.':'Or launch an Escort first to chase off the raider.'];
+ if(G.phase==='roll')return [who+'Roll the dice',hsize(p)>handCap(i)&&!tw('truce')?`You hold more than ${handCap(i)} cards: a 7 would cost you half.`:'Or launch an Escort first to chase off the raider.'];
  if(G.phase==='discard')return ['Waiting for discards…','A 7 was rolled.'];
- return [who+'Build, trade, or end your turn',buy.length?'You can afford: '+buy.join(', ')+'.':(hsize(p)>7?'More than 7 cards: spend or trade before the next 7.':`Trade ${tw('trade')?5:4}:1 with the bank, or better at stations you have settled.`)];
+ return [who+'Build, trade, or end your turn',buy.length?'You can afford: '+buy.join(', ')+'.':(hsize(p)>handCap(i)?`More than ${handCap(i)} cards: spend or trade before the next 7.`:`Trade ${bankBase()}:1 with the bank, or better at stations you have settled.`)];
 }
 
 /* ---------- boot ---------- */
