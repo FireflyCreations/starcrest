@@ -192,6 +192,7 @@ header nav{display:flex;gap:6px}
 .ng-go{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom,0px));margin:16px -16px calc(-16px - env(safe-area-inset-bottom,0px));padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(#10284f00,var(--panel) 18px);text-align:center}
 .endgo .two{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:8px}.endgo .two button{min-width:0;padding-left:6px;padding-right:6px;line-height:1.15}#sheet .wide{width:100%;margin-top:8px}
 .splash{text-align:center}.splash img{border-radius:16px;box-shadow:0 0 28px #6ee9ff55}.news{padding-left:20px;margin:4px 0 0}.news li{margin:6px 0}
+.paused{display:block;border-color:#6ee9ff;margin-top:14px}.paused p{margin:2px 0 0}
 .ng-go small{display:block;color:var(--mute);margin-bottom:6px;font-weight:700}.ng-go .pri{margin:0;width:100%}
 .sec:disabled{opacity:.4}
 .row{display:flex;gap:6px;flex-wrap:wrap}
@@ -1180,7 +1181,7 @@ async function botAct(i){
  return false;
 }
 async function botSetup(){
- const gid=G.id;if(busyId===gid)return;busyId=gid;
+ const gid=G.id;if(G.quit||busyId===gid)return;busyId=gid;
  try{
   const i=G.cur;if(G.phase!=='setup'||!isBot(i))return;
   await sleep(D());if(G.id!==gid)return;
@@ -1191,7 +1192,7 @@ async function botSetup(){
  }finally{if(busyId===gid)busyId=null}
 }
 async function botTurn(){
- const gid=G.id;if(busyId===gid||G.winner!=null)return;busyId=gid;
+ const gid=G.id;if(G.quit||busyId===gid||G.winner!=null)return;busyId=gid;
  const i=G.cur;let done=false;
  try{
   if(!isBot(i))return;
@@ -1410,6 +1411,7 @@ const appInfo=()=>{try{return JSON.parse(window.Native.update())}catch(e){return
 /* ---------- what's new ----------
    Add an entry at the top with every update. v must match VERSION in sw.js. Write for players: what changed for them. */
 const NEWS=[
+ {v:37,t:["<b>Better choices after an update:</b> this screen now shows the game you were playing, and lets you continue it, start a new one or go to the main menu."]},
  {v:36,t:["<b>What's new screen:</b> after an update, this tells you what changed. You can reopen it from the game menu."]},
  {v:35,t:['<b>Campaign:</b> Mission 1 now needs 7 points, so it can no longer be won on your first turn. Stars you already have are safe.']},
  {v:34,t:['<b>Clearer end screen:</b> start a new game, change settings, carry on with the campaign or go to the main menu, without scrolling.']},
@@ -1425,8 +1427,21 @@ function newsFor(s){
  const n=NEWS.filter(x=>x.v>(last||33));return n.length?n:null;
 }
 const newsHtml=n=>n.map(x=>`<h3>Version ${x.v}</h3><ul class="help news">${x.t.map(t=>`<li>${t}</li>`).join('')}</ul>`).join('');
-function openNews(n,done){
- sheet(`<div class="splash"><img src="icons/icon-192.png" alt="" width="72" height="72"><h2>What's new</h2><p>Starcrest has been updated.</p></div>${newsHtml(n)}<div class="ng-go"><button class="pri" data-a="ok">Let's play</button></div>`,a=>{if(a==='ok'){newsSeen();closeSheet();done()}},true,true);
+/* live: G is a game in progress, paused behind this screen until the player picks */
+function openNews(n,live){
+ const o=G.opts;
+ if(live&&G.phase==='setup'&&!o.camp&&!o.daily&&!o.tut&&!G.verts.some(b=>b.o!=null&&!isBot(b.o)))live=false; /* a fresh board nobody has touched */
+ const quit=()=>{G.quit=true;G.id='quit-'+Math.random();pick=null;G.mode=null;try{localStorage.removeItem(KEY)}catch(e){}render()};
+ if(!live)quit();
+ const kind=o.camp?`Mission ${o.camp.m+1}: ${CAMP[o.camp.m].n}`:o.daily?`Map of the Day: ${TW[o.daily.tw].n}`:o.tut?'Tutorial':G.survey?'Deep Survey':G.rim?'Outer Rim':'Base game';
+ const card=live?`<div class="dc paused"><b>Your game is waiting</b><p>${kind} · ${G.phase==='setup'?'placing outposts':'round '+Math.ceil(G.turn/G.n)}</p><p>${G.players.map((p,j)=>`${esc(p.name)} ${isBot(j)?vpPub(j):vpAll(j)}`).join(' · ')}</p></div>`:'';
+ const foot=live?`<button class="pri" data-a="ok">Continue game</button><div class="two"><button class="sec" data-a="new">New game</button><button class="sec" data-a="home">Main menu</button></div><small style="margin:8px 0 0">New game and Main menu save this game first.${getSaves().length>=8?' That replaces your oldest saved game.':''}</small>`
+  :'<button class="pri" data-a="new">New game</button><div class="two"><button class="sec" data-a="mis">Campaign</button><button class="sec" data-a="home">Main menu</button></div>';
+ sheet(`<div class="splash"><img src="icons/icon-192.png" alt="" width="72" height="72"><h2>What's new</h2><p>Starcrest has been updated.</p></div>${newsHtml(n)}${card}<div class="ng-go endgo">${foot}</div>`,a=>{
+  if(a==='ok'){newsSeen();closeSheet();resume();return}
+  if(live){if(!saveGame())return;quit()}
+  newsSeen();if(a==='new')openNew();else if(a==='mis')openMission(campAt());else showStart();
+ },true,true);
 }
 function openNewsAll(){sheet(`${X}<h2>What's new</h2>${newsHtml(NEWS)}`,()=>{},!!(G&&G.quit),!!(G&&G.quit))}
 async function showVer(){
@@ -2057,8 +2072,8 @@ window.tidecrest={openTut:()=>openTut(),newGame,startDaily,openDaily,dailyDef,sh
 function boot(d){
  let s=d&&d.G;
  if(!s){try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
- if(s&&s.v===1&&s.players&&s.phase!=='over'&&!s.quit){buildGeo(s.shape||'classic',s.rows);G=s;const w=newsFor(s);if(w){render();openNews(w,resume)}else resume()}
- else{const w=newsFor(s);newGame({n:4,humans:[true,false,false,false],map:'random',shape:'random',fast:false});if(w)openNews(w,userClose)}
+ if(s&&s.v===1&&s.players&&s.phase!=='over'&&!s.quit){buildGeo(s.shape||'classic',s.rows);G=s;const w=newsFor(s);if(w){render();openNews(w,true)}else resume()}
+ else{const w=newsFor(s);newGame({n:4,humans:[true,false,false,false],map:'random',shape:'random',fast:false});if(w)openNews(w,false)}
  if(!(s&&s.v===1)&&tutNew())openTut(true);
 }
 window.claude?.hot?.snapshot?.(()=>({G}));
