@@ -191,6 +191,7 @@ header nav{display:flex;gap:6px}
 .shapes button small{color:var(--mute);font-size:11.5px}.shapes button.on{border-color:#6ec1ff;background:#24508f}
 .ng-go{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom,0px));margin:16px -16px calc(-16px - env(safe-area-inset-bottom,0px));padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(#10284f00,var(--panel) 18px);text-align:center}
 .endgo .two{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:8px}.endgo .two button{min-width:0;padding-left:6px;padding-right:6px;line-height:1.15}#sheet .wide{width:100%;margin-top:8px}
+.splash{text-align:center}.splash img{border-radius:16px;box-shadow:0 0 28px #6ee9ff55}.news{padding-left:20px;margin:4px 0 0}.news li{margin:6px 0}
 .ng-go small{display:block;color:var(--mute);margin-bottom:6px;font-weight:700}.ng-go .pri{margin:0;width:100%}
 .sec:disabled{opacity:.4}
 .row{display:flex;gap:6px;flex-wrap:wrap}
@@ -1400,12 +1401,34 @@ function tutEnd(){
 }
 function openMenu(){
  const live=G&&!G.quit&&G.phase!=='over';
- sheet(`${X}<h2>Game</h2><div class="col">${dailyCard()}${campCard()}<button class="pbtn" data-a="new">New game</button><button class="pbtn" data-a="tut">Tutorial</button><button class="pbtn" data-a="save" ${live?'':'disabled'}>Save game</button><button class="pbtn" data-a="load">Load a saved game (${getSaves().length})</button><button class="pbtn" data-a="quit" ${live?'':'disabled'}>Quit game</button><button class="pbtn" data-a="ach">Achievements (${Object.keys(getA().un).length}/${ACH.length}) · ${rankOf(getA().xp).n}</button><button class="pbtn" data-a="hints" aria-pressed="${HINTS}">Hints: ${HINTS?'On':'Off'}</button><button class="pbtn" data-a="recap" aria-pressed="${RECAP}">After-game recap: ${RECAP?'On':'Off'}</button><button class="pbtn" data-a="move">Move my progress</button><button class="pbtn" data-a="upd">Check for updates</button></div><p style="margin-top:8px">Hints show spot strength on build spots, flag the leader in trades, and outline your hand in red when a 7 would cost you cards.</p><p style="margin-top:12px">Your current game also saves itself as you play, on this device.</p><p id="ver" style="margin-top:12px"></p>`,
- a=>{if(a==='upd'){checkUpd();return}if(a==='tut'){openTut();return}if(a==='move'){openMove();return}if(a==='camp'){openCamp();return}if(a==='recap'){RECAP=!RECAP;try{localStorage.setItem('starcrest-recap',RECAP?'on':'off')}catch(e){}openMenu();return}if(a==='daily'){openDaily();return}if(a==='ach'){openAch();return}if(a==='hints'){HINTS=!HINTS;try{localStorage.setItem('starcrest-hints',HINTS?'on':'off')}catch(e){}render();openMenu();return}if(a==='new')openNew();if(a==='save'){saveGame();userClose()}if(a==='load')openLoad();if(a==='quit')confirmQuit()});
+ sheet(`${X}<h2>Game</h2><div class="col">${dailyCard()}${campCard()}<button class="pbtn" data-a="new">New game</button><button class="pbtn" data-a="tut">Tutorial</button><button class="pbtn" data-a="save" ${live?'':'disabled'}>Save game</button><button class="pbtn" data-a="load">Load a saved game (${getSaves().length})</button><button class="pbtn" data-a="quit" ${live?'':'disabled'}>Quit game</button><button class="pbtn" data-a="ach">Achievements (${Object.keys(getA().un).length}/${ACH.length}) · ${rankOf(getA().xp).n}</button><button class="pbtn" data-a="hints" aria-pressed="${HINTS}">Hints: ${HINTS?'On':'Off'}</button><button class="pbtn" data-a="recap" aria-pressed="${RECAP}">After-game recap: ${RECAP?'On':'Off'}</button><button class="pbtn" data-a="move">Move my progress</button><button class="pbtn" data-a="news">What's new</button><button class="pbtn" data-a="upd">Check for updates</button></div><p style="margin-top:8px">Hints show spot strength on build spots, flag the leader in trades, and outline your hand in red when a 7 would cost you cards.</p><p style="margin-top:12px">Your current game also saves itself as you play, on this device.</p><p id="ver" style="margin-top:12px"></p>`,
+ a=>{if(a==='news'){openNewsAll();return}if(a==='upd'){checkUpd();return}if(a==='tut'){openTut();return}if(a==='move'){openMove();return}if(a==='camp'){openCamp();return}if(a==='recap'){RECAP=!RECAP;try{localStorage.setItem('starcrest-recap',RECAP?'on':'off')}catch(e){}openMenu();return}if(a==='daily'){openDaily();return}if(a==='ach'){openAch();return}if(a==='hints'){HINTS=!HINTS;try{localStorage.setItem('starcrest-hints',HINTS?'on':'off')}catch(e){}render();openMenu();return}if(a==='new')openNew();if(a==='save'){saveGame();userClose()}if(a==='load')openLoad();if(a==='quit')confirmQuit()});
  showVer();
 }
 /* Versions: the game's comes from its offline cache (VERSION in sw.js), the Android app's from the app itself. */
 const appInfo=()=>{try{return JSON.parse(window.Native.update())}catch(e){return null}};
+/* ---------- what's new ----------
+   Add an entry at the top with every update. v must match VERSION in sw.js. Write for players: what changed for them. */
+const NEWS=[
+ {v:36,t:["<b>What's new screen:</b> after an update, this tells you what changed. You can reopen it from the game menu."]},
+ {v:35,t:['<b>Campaign:</b> Mission 1 now needs 7 points, so it can no longer be won on your first turn. Stars you already have are safe.']},
+ {v:34,t:['<b>Clearer end screen:</b> start a new game, change settings, carry on with the campaign or go to the main menu, without scrolling.']},
+ {v:33,t:['<b>Fixed:</b> the Longest lane and Biggest fleet labels showed stray code instead of points.']},
+ {v:32,t:['<b>Tutorial:</b> learn the game by playing 14 short steps. Find it in the game menu.']},
+ {v:31,t:['<b>Campaign:</b> 30 missions in 5 chapters, with 3 stars each.','<b>After-game recap:</b> see what decided the game. You can turn it off in the menu.','<b>Simpler New game screen.</b>']},
+ {v:30,t:['<b>Solar Storms and Alien Envoys:</b> two add-ons you can switch on under New game.','<b>Map of the Day:</b> seven new twists.']}];
+const NK='starcrest-news',newsSeen=()=>{try{localStorage.setItem(NK,NEWS[0].v)}catch(e){}};
+/* entries this player has not seen, or null. New players get the tutorial instead. */
+function newsFor(s){
+ let last;try{last=+localStorage.getItem(NK)}catch(e){return null}
+ if(!last&&!s&&tutNew()){newsSeen();return null}
+ const n=NEWS.filter(x=>x.v>(last||33));return n.length?n:null;
+}
+const newsHtml=n=>n.map(x=>`<h3>Version ${x.v}</h3><ul class="help news">${x.t.map(t=>`<li>${t}</li>`).join('')}</ul>`).join('');
+function openNews(n,done){
+ sheet(`<div class="splash"><img src="icons/icon-192.png" alt="" width="72" height="72"><h2>What's new</h2><p>Starcrest has been updated.</p></div>${newsHtml(n)}<div class="ng-go"><button class="pri" data-a="ok">Let's play</button></div>`,a=>{if(a==='ok'){newsSeen();closeSheet();done()}},true,true);
+}
+function openNewsAll(){sheet(`${X}<h2>What's new</h2>${newsHtml(NEWS)}`,()=>{},!!(G&&G.quit),!!(G&&G.quit))}
 async function showVer(){
  let v='';try{v=(await caches.keys()).filter(k=>/^starcrest-\d+$/.test(k)).map(k=>+k.slice(10)).sort((a,b)=>b-a)[0]||''}catch(e){}
  const a=appInfo(),el=$('ver');if(el)el.textContent=[v&&'Game version '+v,a&&'Android app '+a.v].filter(Boolean).join(' · ');
@@ -2034,8 +2057,8 @@ window.tidecrest={openTut:()=>openTut(),newGame,startDaily,openDaily,dailyDef,sh
 function boot(d){
  let s=d&&d.G;
  if(!s){try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
- if(s&&s.v===1&&s.players&&s.phase!=='over'&&!s.quit){buildGeo(s.shape||'classic',s.rows);G=s;resume()}
- else newGame({n:4,humans:[true,false,false,false],map:'random',shape:'random',fast:false});
+ if(s&&s.v===1&&s.players&&s.phase!=='over'&&!s.quit){buildGeo(s.shape||'classic',s.rows);G=s;const w=newsFor(s);if(w){render();openNews(w,resume)}else resume()}
+ else{const w=newsFor(s);newGame({n:4,humans:[true,false,false,false],map:'random',shape:'random',fast:false});if(w)openNews(w,userClose)}
  if(!(s&&s.v===1)&&tutNew())openTut(true);
 }
 window.claude?.hot?.snapshot?.(()=>({G}));
