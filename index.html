@@ -1411,6 +1411,7 @@ const appInfo=()=>{try{return JSON.parse(window.Native.update())}catch(e){return
 /* ---------- what's new ----------
    Add an entry at the top with every update. v must match VERSION in sw.js. Write for players: what changed for them. */
 const NEWS=[
+ {v:39,t:['<b>Opens on the main menu:</b> when you have no game to continue, Starcrest no longer drops you into a random one.']},
  {v:38,t:['<b>Tidier menus:</b> no more yellow box around the close button after a tap.','<b>Campaign from New game:</b> pick up your next mission right from the top of the New game screen.']},
  {v:37,t:["<b>Better choices after an update:</b> this screen now shows the game you were playing, and lets you continue it, start a new one or go to the main menu."]},
  {v:36,t:["<b>What's new screen:</b> after an update, this tells you what changed. You can reopen it from the game menu."]},
@@ -2079,8 +2080,7 @@ function boot(d){
  let s=d&&d.G;
  if(!s){try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
  if(s&&s.v===1&&s.players&&s.phase!=='over'&&!s.quit){buildGeo(s.shape||'classic',s.rows);G=s;const w=newsFor(s);if(w){render();openNews(w,true)}else resume()}
- else{const w=newsFor(s);newGame({n:4,humans:[true,false,false,false],map:'random',shape:'random',fast:false});if(w)openNews(w,false)}
- if(!(s&&s.v===1)&&tutNew())openTut(true);
+ else{const w=newsFor(s);newGame({n:4,humans:[true,false,false,false],map:'random',shape:'random',fast:false});if(w)openNews(w,false);else{goHome();if(!(s&&s.v===1)&&tutNew())openTut(true)}}
 }
 window.claude?.hot?.snapshot?.(()=>({G}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
