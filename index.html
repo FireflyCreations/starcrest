@@ -184,7 +184,7 @@ header nav{display:flex;gap:6px}
 .sty{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:800;font-size:14px;color:var(--mute)}
 .sty select{flex:1;min-height:38px;border-radius:9px;background:#0a1a3a;color:#fff;border:1px solid var(--line);padding:0 10px;font:inherit;font-weight:800}
 .styd{display:block;color:var(--mute);margin-top:4px;font-size:12.5px}
-.games,.adds{display:grid;gap:6px}.ng h3 small{color:var(--mute);font-weight:700;font-size:13px}.add{display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 12px;color:var(--ink)}.add span{flex:1}.add b,.add small{display:block}.add small{color:var(--mute);font-size:12.5px;line-height:1.3}.add.on{border-color:#6ec1ff}.sw{flex:none;width:44px;height:26px;border-radius:13px;background:#0a1a3a;border:1px solid var(--line);position:relative}.sw::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#7f95bd;transition:left .15s}.add.on .sw{background:#1d62c4;border-color:#6ec1ff}.add.on .sw::after{left:21px;background:#fff}.fold{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:6px}.fold>button{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:8px 12px;background:none;border:0;color:var(--ink);text-align:left}.fold>button span{flex:1;text-align:right;color:var(--mute);font-weight:700;font-size:14px}.fold>button i{font-style:normal;font-size:20px;color:var(--mute);transform:rotate(90deg)}.fold.open>button i{transform:rotate(-90deg)}.fold>div{padding:2px 10px 12px}.seat.row{display:flex;align-items:center;gap:8px}.seat.row b{width:58px}.seat.row select{flex:1;min-width:0;min-height:38px;border-radius:9px;background:#0a1a3a;color:#fff;border:1px solid var(--line);padding:0 10px;font:inherit;font-weight:800}
+#sheet:focus{outline:none}.games,.adds{display:grid;gap:6px}.ng .mode{padding:7px 12px;gap:1px}.ng h3{margin-top:14px}.gocamp{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:8px 14px;text-align:left;color:var(--ink);background:linear-gradient(#24508f,#183a6b);border:2px solid #6ee9ff;border-radius:14px}.gocamp span{flex:1}.gocamp b,.gocamp small{display:block}.gocamp b{font-size:16px}.gocamp small{color:var(--mute);font-size:13px}.gocamp i{font-style:normal;font-size:24px;color:#6ee9ff}.ng h3 small{color:var(--mute);font-weight:700;font-size:13px}.add{display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 12px;color:var(--ink)}.add span{flex:1}.add b,.add small{display:block}.add small{color:var(--mute);font-size:12.5px;line-height:1.3}.add.on{border-color:#6ec1ff}.sw{flex:none;width:44px;height:26px;border-radius:13px;background:#0a1a3a;border:1px solid var(--line);position:relative}.sw::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#7f95bd;transition:left .15s}.add.on .sw{background:#1d62c4;border-color:#6ec1ff}.add.on .sw::after{left:21px;background:#fff}.fold{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:6px}.fold>button{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:8px 12px;background:none;border:0;color:var(--ink);text-align:left}.fold>button span{flex:1;text-align:right;color:var(--mute);font-weight:700;font-size:14px}.fold>button i{font-style:normal;font-size:20px;color:var(--mute);transform:rotate(90deg)}.fold.open>button i{transform:rotate(-90deg)}.fold>div{padding:2px 10px 12px}.seat.row{display:flex;align-items:center;gap:8px}.seat.row b{width:58px}.seat.row select{flex:1;min-width:0;min-height:38px;border-radius:9px;background:#0a1a3a;color:#fff;border:1px solid var(--line);padding:0 10px;font:inherit;font-weight:800}
 .ng .hint{margin:6px 0 0;color:var(--mute);font-size:13px}
 .shapes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
 .shapes button{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:6px 4px;color:var(--ink);display:flex;flex-direction:column}
@@ -278,7 +278,7 @@ header nav{display:flex;gap:6px}
   <div id="log" aria-live="polite"></div>
  </section>
 </div>
-<div id="sheet-bg" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="sheet-bg" hidden><div id="sheet" tabindex="-1" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status"></div>
 <div id="upd" hidden role="alertdialog" aria-live="polite" aria-labelledby="upd-t"><div class="upd-c"><img src="icons/icon-192.png" alt="" width="84" height="84"><h2 id="upd-t">Updating Starcrest</h2><div class="upd-track"><i id="upd-bar"></i></div><p id="upd-n">Checking for files…</p><small id="upd-s"></small><button id="upd-go" class="sec" hidden>Taking too long? Tap to restart</button></div></div>
 
@@ -1411,6 +1411,7 @@ const appInfo=()=>{try{return JSON.parse(window.Native.update())}catch(e){return
 /* ---------- what's new ----------
    Add an entry at the top with every update. v must match VERSION in sw.js. Write for players: what changed for them. */
 const NEWS=[
+ {v:38,t:['<b>Tidier menus:</b> no more yellow box around the close button after a tap.','<b>Campaign from New game:</b> pick up your next mission right from the top of the New game screen.']},
  {v:37,t:["<b>Better choices after an update:</b> this screen now shows the game you were playing, and lets you continue it, start a new one or go to the main menu."]},
  {v:36,t:["<b>What's new screen:</b> after an update, this tells you what changed. You can reopen it from the game menu."]},
  {v:35,t:['<b>Campaign:</b> Mission 1 now needs 7 points, so it can no longer be won on your first turn. Stars you already have are safe.']},
@@ -1519,7 +1520,9 @@ function showStart(){
 $('status').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='s-ok'){if(pick)onTarget(pick.k,pick.i);return}pick=null;if(G.mode==='freeRoad'){G.freeRoads=0}G.mode=null;render()});
 
 /* ---------- sheets ---------- */
-function sheet(html,h,lock,cover){document.querySelectorAll('.fly').forEach(d=>d.remove());$('sheet').innerHTML=html;const bg=$('sheet-bg');bg.hidden=false;bg.dataset.lock=lock?'1':'';bg.classList.toggle('cover',!!cover);sheetH=h;const f=$('sheet').querySelector('button:not(:disabled)');if(f)f.focus({preventScroll:true})}
+/* the focus ring is for keyboard play: after a tap, focus the panel itself instead of its first button */
+let byKey=false;addEventListener('keydown',()=>{byKey=true},true);addEventListener('pointerdown',()=>{byKey=false},true);
+function sheet(html,h,lock,cover){document.querySelectorAll('.fly').forEach(d=>d.remove());$('sheet').innerHTML=html;const bg=$('sheet-bg');bg.hidden=false;bg.dataset.lock=lock?'1':'';bg.classList.toggle('cover',!!cover);sheetH=h;const f=byKey?$('sheet').querySelector('button:not(:disabled)'):$('sheet');if(f)f.focus({preventScroll:true})}
 function closeSheet(){$('sheet-bg').hidden=true;$('sheet-bg').classList.remove('top');sheetH=null;$('sheet').innerHTML=''}
 $('sheet').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b.dataset.a==='close'){userClose();return}if(sheetH)sheetH(b.dataset.a,b.dataset.r,b)});
 $('sheet-bg').addEventListener('click',e=>{if(e.target===$('sheet-bg')&&!$('sheet-bg').dataset.lock)userClose()});
@@ -1906,7 +1909,7 @@ function openNew(){
  const o=JSON.parse(JSON.stringify(baseOpts()));
  o.styles=o.styles||[];o.humans=[0,1,2,3].map(k=>!!o.humans[k]);
  const seg=(a,items,cur)=>`<div class="seg">${items.map(([v,t])=>`<button data-a="${a}" data-r="${v}" class="${String(cur)===String(v)?'on':''}" aria-pressed="${String(cur)===String(v)}">${t}</button>`).join('')}</div>`;
- let open='';
+ let open='';const cm=liveGame()&&G.opts.camp?G.opts.camp.m:campAt();
  const fold=(k,t,v,body)=>`<div class="fold${open===k?' open':''}"><button data-a="fold" data-r="${k}" aria-expanded="${open===k}"><b>${t}</b><span>${v}</span><i>›</i></button>${open===k?`<div>${body}</div>`:''}</div>`;
  const mapMode=()=>o.map==='starter'?'starter':(SHAPES[o.shape]?'pick':'random');
  const draw=()=>{
@@ -1915,9 +1918,11 @@ function openNew(){
   const mapName=o.survey?'Deep Survey':o.rim?(o.rimMap==='random'?'Uncharted Rim':'Standard Rim'):mm==='starter'?'Starter board':mm==='pick'?SHAPES[o.shape].n+' board':'Random board';
   sheet(`${X}<h2>New game</h2>
 <div class="ng">
+<button class="gocamp" data-a="mis"><span><b>${campStars()||(liveGame()&&G.opts.camp)?'Continue campaign':'Start the campaign'}</b><small>Mission ${cm+1}: ${CAMP[cm].n}</small></span><i>›</i></button>
+<h3>Or play a single game</h3>
 <div class="games">${[[0,'Base game','The classic race on one cluster. First to 10.'],[1,'Outer Rim','Fly haulers to outer clusters. First to 12.'],[2,'Deep Survey','Scout hidden space and settle it. First to 12.']].map(([v,t,d])=>{const on=(o.survey?2:o.rim?1:0)===v;return `<button data-a="rim" data-r="${v}" class="mode${on?' on':''}" aria-pressed="${on}"><b>${t}</b><small>${d}</small></button>`}).join('')}</div>
 <h3>Add-ons <small>optional</small></h3>
-<div class="adds">${[...(o.survey?[]:[['dust','Space dust','Sectors stay hidden until someone builds beside them.']]),['storms','Solar Storms','Every third round a storm changes the rules, with a warning.'],['envoys','Alien Envoys','Race to reach three aliens. Each gives a lasting perk.']].map(([k,t,d])=>`<button data-a="${k}" data-r="${o[k]?0:1}" class="add${o[k]?' on':''}" role="switch" aria-checked="${!!o[k]}"><span><b>${t}</b><small>${d}</small></span><i class="sw"></i></button>`).join('')}</div>
+<div class="adds">${[...(o.survey?[]:[['dust','Space dust','Sectors start hidden until built beside.']]),['storms','Solar Storms','Storms change the rules every third round.'],['envoys','Alien Envoys','Race to meet aliens with lasting perks.']].map(([k,t,d])=>`<button data-a="${k}" data-r="${o[k]?0:1}" class="add${o[k]?' on':''}" role="switch" aria-checked="${!!o[k]}"><span><b>${t}</b><small>${d}</small></span><i class="sw"></i></button>`).join('')}</div>
 <h3>Setup</h3>
 ${fold('who','Players',`${nh===0?'All computers':nh===1?(nb?`You vs ${nb} computer${nb>1?'s':''}`:'Just you'):`${nh} people${nb?`, ${nb} computer${nb>1?'s':''}`:''}`}`,`${seg('n',[[3,'3 players'],[4,'4 players']],o.n)}
 <div class="seats">${[...Array(o.n).keys()].map(i=>{const st=STY[o.styles[i]]?o.styles[i]:'random',cur=o.humans[i]?'h':st;return `<label class="seat row" style="--c:${PCOL[i]}"><i class="dot"></i><b>${PNAME[i]}</b><select data-seat="${i}"><option value="h"${cur==='h'?' selected':''}>Person</option><optgroup label="Computer">${[['random','Computer: any style'],...Object.keys(STY).filter(k=>k!=='balanced').map(k=>[k,'Computer: '+STY[k].n])].map(([k,n])=>`<option value="${k}"${cur===k?' selected':''}>${n}</option>`).join('')}</optgroup></select></label>`}).join('')}</div>
@@ -1937,6 +1942,7 @@ ${fold('speed','Computer speed',o.fast?'Quick':'Relaxed',seg('fast',[[0,'Relaxed
    if(a==='fast')o.fast=r==='1';
    if(a==='storms')o.storms=r==='1';if(a==='envoys')o.envoys=r==='1';
    if(a==='dust'){o.dust=r==='1';if(o.dust&&o.map==='starter'&&!o.rim){o.map='random';o.shape='random'}}
+   if(a==='mis'){openMission(cm);return}
    if(a==='go'){newGame(o);return}
    draw();
   });
