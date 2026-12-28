@@ -41,3 +41,4 @@ After the first visit it works offline. It updates itself the next time you open
 - **Solar Storms** and **Alien Envoys** are switches under New game, off by default. With them off, the game plays exactly as before.
 - **Campaign**: 30 missions in 5 chapters, 3 stars each. Difficulty comes only from announced settings (goals, rivals, supply crates, add-ons); computer players always follow the same rules.
 - **After-game recap** can be turned off in the game menu.
+- **Tutorial**: a 14-step practice game, offered on first launch and always in the game menu. Its cards and dice are set up for the lessons, and it does not count toward achievements.
