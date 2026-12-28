@@ -50,7 +50,7 @@ header nav{display:flex;gap:6px}
 #board-wrap{position:relative;background:#0a0630;overflow:hidden}
 #bgfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#board{position:relative;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #fallbar{position:absolute;top:11px;left:58px;right:100px;width:fit-content;margin:0 auto;display:flex;gap:4px;padding:4px;border-radius:999px;background:#13203a99;pointer-events:none}#fallbar[hidden]{display:none}#board-wrap.fb #board{height:calc(100% - 46px);margin-top:46px;overflow:visible}#fallbar b{position:relative;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--rc)}#fallbar svg{width:18px;height:18px}#fallbar b.gone{filter:grayscale(1) brightness(.45)}#fallbar b.gone:after{content:'';position:absolute;left:-2px;right:-2px;top:11px;height:4px;background:#ff3a3a;transform:rotate(-45deg);border-radius:2px}
-#evbar{position:absolute;top:8px;left:60px;right:102px;width:fit-content;max-width:calc(100% - 162px);margin:0 auto;min-height:40px;padding:3px 12px;border-radius:12px;border:2px solid var(--line);background:#13203ae6;color:var(--ink);text-align:center;line-height:1.15}#evbar[hidden]{display:none}#evbar small{display:block;font-size:11px;font-weight:800;color:var(--mute);white-space:nowrap}#evbar b{display:block;font-size:14px;font-weight:900}#evbar.next{border-color:#ffd23f}#evbar.now{border-color:#ff7a3d;background:#4a1d10e6}.env{cursor:pointer}
+#evbar{position:absolute;top:8px;left:60px;right:102px;width:fit-content;max-width:calc(100% - 162px);margin:0 auto;min-height:40px;padding:3px 12px;border-radius:12px;border:2px solid var(--line);background:#13203ae6;color:var(--ink);text-align:center;line-height:1.15}#evbar[hidden]{display:none}#evbar small{display:block;font-size:11px;font-weight:800;color:var(--mute);white-space:nowrap}#evbar b{display:block;font-size:14px;font-weight:900}#evbar.next{border-color:#ffd23f}#evbar.now{border-color:#ff7a3d;background:#4a1d10e6}.env{cursor:pointer}.cmis{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}.cmis:disabled{opacity:.45}.cmis.at{border-color:#6ee9ff}.cst{display:flex;flex:none;font-size:13px;color:var(--mute)}.cst svg{width:20px;height:20px;fill:none;stroke:#7f95bd;stroke-width:1.8}.cst svg.on{fill:#ffd23f;stroke:#ffd23f}.recap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px 10px;margin-top:12px}.recap ul{margin:4px 0 0;padding-left:18px;font-size:14px;line-height:1.4}.recap li{margin:4px 0}
 #fit{position:absolute;left:10px;bottom:10px;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#13203acc;font-weight:900;font-size:14px;padding:0 12px}
 #fit[hidden]{display:none}
 #dice{position:absolute;top:8px;right:10px;display:flex;gap:6px}
@@ -183,6 +183,7 @@ header nav{display:flex;gap:6px}
 .sty{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:800;font-size:14px;color:var(--mute)}
 .sty select{flex:1;min-height:38px;border-radius:9px;background:#0a1a3a;color:#fff;border:1px solid var(--line);padding:0 10px;font:inherit;font-weight:800}
 .styd{display:block;color:var(--mute);margin-top:4px;font-size:12.5px}
+.games,.adds{display:grid;gap:6px}.ng h3 small{color:var(--mute);font-weight:700;font-size:13px}.add{display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 12px;color:var(--ink)}.add span{flex:1}.add b,.add small{display:block}.add small{color:var(--mute);font-size:12.5px;line-height:1.3}.add.on{border-color:#6ec1ff}.sw{flex:none;width:44px;height:26px;border-radius:13px;background:#0a1a3a;border:1px solid var(--line);position:relative}.sw::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#7f95bd;transition:left .15s}.add.on .sw{background:#1d62c4;border-color:#6ec1ff}.add.on .sw::after{left:21px;background:#fff}.fold{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:6px}.fold>button{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:8px 12px;background:none;border:0;color:var(--ink);text-align:left}.fold>button span{flex:1;text-align:right;color:var(--mute);font-weight:700;font-size:14px}.fold>button i{font-style:normal;font-size:20px;color:var(--mute);transform:rotate(90deg)}.fold.open>button i{transform:rotate(-90deg)}.fold>div{padding:2px 10px 12px}.seat.row{display:flex;align-items:center;gap:8px}.seat.row b{width:58px}.seat.row select{flex:1;min-width:0;min-height:38px;border-radius:9px;background:#0a1a3a;color:#fff;border:1px solid var(--line);padding:0 10px;font:inherit;font-weight:800}
 .ng .hint{margin:6px 0 0;color:var(--mute);font-size:13px}
 .shapes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
 .shapes button{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:6px 4px;color:var(--ink);display:flex;flex-direction:column}
@@ -325,6 +326,11 @@ header nav{display:flex;gap:6px}
   <li><b>Scout</b> (1 starwood, 1 biogel, 3 each): built on an open-space edge touching your building. From your next turn, tap it and fly up to 3 edges per turn. Scouts reveal hidden sectors as they pass: you get 1 card of that sector's type, or a card you're short of for empty space.</li>
   <li><b>Colonist</b> (outpost cost): load onto a scout that touches one of your buildings. Fly it anywhere and <b>Land colonists</b> to found an outpost at its spot, no lanes needed. Distance rules still apply.</li>
  </ul>
+ <h3>Campaign</h3>
+ <ul>
+  <li>30 missions in 5 chapters, from the start screen or the game menu. Win a mission to open the next. Early missions hand you a supply crate of extra cards; the crates shrink as you go, and late rivals bring their own. Every crate is shown before you launch, and computer players always play by the same rules as you.</li>
+  <li>Each mission has 3 stars: win, win by the target round, and a bonus goal. If you're stuck after 3 tries, you can skip ahead and come back.</li>
+ </ul>
  <h3>Map of the Day</h3>
  <ul>
   <li>A new challenge every day, from the star button or the game menu. The board, twist and computer styles are the same for everyone. Who goes first, the dice and the tech cards are random every time.</li>
@@ -341,11 +347,11 @@ header nav{display:flex;gap:6px}
  </ul>
  <h3>Solar Storms (optional)</h3>
  <ul>
-  <li>Turn them on under <b>New game → Extras</b>, in any mode. Every third round a storm changes the rules for everyone until that round ends. The bar at the top of the board shows the forecast one round ahead. Tap it for the full list.</li>
+  <li>Turn them on under <b>New game → Add-ons</b>, in any mode. Every third round a storm changes the rules for everyone until that round ends. The bar at the top of the board shows the forecast one round ahead. Tap it for the full list.</li>
  </ul>
  <h3>Alien Envoys (optional)</h3>
  <ul>
-  <li>Turn them on under <b>New game → Extras</b>. After setup, three envoys (out of six) wait at junctions away from everyone. The first player to reach one with a lane, hauler or outpost makes a pact and keeps its perk for the whole game. Each player can hold one pact. Tap an envoy to see what it offers.</li>
+  <li>Turn them on under <b>New game → Add-ons</b>. After setup, three envoys (out of six) wait at junctions away from everyone. The first player to reach one with a lane, hauler or outpost makes a pact and keeps its perk for the whole game. Each player can hold one pact. Tap an envoy to see what it offers.</li>
  </ul>
  <h3>Setup</h3>
  <p>Each player places an outpost and a lane, then a second pair in reverse order. Your second outpost pays out one card from each sector it touches.</p>
@@ -604,6 +610,7 @@ function newGame(o){
  lastHand=null;closeSheet();
  log(`New ${o.map==='starter'?'starter':(SHAPES[shape]?SHAPES[shape].n.toLowerCase():'uncharted')} cluster, ${N} sectors. Place your outposts.`);
  if(o.daily)log(`Map of the Day: ${TW[G.tw].n}. ${TW[G.tw].d}`);
+ if(o.camp)log(`Campaign mission ${o.camp.m+1}: ${CAMP[o.camp.m].n}. First to ${G.goal||10} points.${G.tw?` ${TW[G.tw].n}: ${TW[G.tw].d}`:''}`);
  logMods();
  setupStep();
 }
@@ -654,7 +661,7 @@ function rimGame(o){
  const deck=shuffle([...Array(14).fill('knight'),...Array(5).fill('vp'),'road','road','mono','mono','plenty','plenty']);
  const nh=o.humans.slice(0,o.n).filter(Boolean).length;
  const players=[...Array(o.n)].map((_,i)=>({name:o.humans[i]?(nh>1?PNAME[i]:'You'):PNAME[i],col:i,bot:!o.humans[i],style:(STY[(o.styles||[])[i]]?o.styles[i]:st[i%st.length]),hand:Object.fromEntries(R.map(r=>[r,0])),dev:[],knights:0,pieces:{road:15,village:5,town:4,ship:15,scout:3},rl:0,fr:[],bty:0}));
- const first=Math.floor(Math.random()*o.n),order=[...Array(o.n).keys()].map(k=>(k+first)%o.n);
+ const first=Math.floor((o.camp?realRandom:Math.random)()*o.n),order=[...Array(o.n).keys()].map(k=>(k+first)%o.n);
  G={v:1,id:Math.random().toString(36).slice(2),opts:o,n:o.n,rim:true,survey:sv,scouts:[],goal:12,tiles,ports,robber:tiles.findIndex(t=>t.t==='dunes'),players,
   verts:V.map(()=>({o:null,k:0})),edges:E.map(()=>null),ships:E.map(()=>null),bank:Object.fromEntries(R.map(r=>[r,24])),shape:'rim',rows,deck,
   cur:0,phase:'setup',setupOrder:[...order,...order.slice().reverse()],setupIdx:0,setupLast:null,dice:null,rolled:false,devPlayed:false,
@@ -697,6 +704,8 @@ const BONUS={
  trade3:['Make 3 trades with other players',i=>logN(i,/ traded (1 .* )?with /)>=3],
  port2:['Settle 2 stations',i=>portsOf(i)>=2],
  bank5:['Make 5 bank trades',i=>logN(i,/to the bank/)>=5],
+ relic:['Own a relic',i=>P(i).dev.some(d=>d.t==='vp')],
+ beacon2:['Light 2 frontier beacons',i=>(P(i).fr||[]).length>=2],
  army:['Hold Biggest fleet',i=>G.army===i],
  pact:['Make a pact with an envoy',i=>!!P(i).pact],
  clear4:['Clear 4 sectors of dust after setup',i=>(P(i).clr||0)>=4]};
@@ -1318,10 +1327,11 @@ const getSaves=()=>{try{return JSON.parse(localStorage.getItem(SK))||[]}catch(e)
 const putSaves=a=>{try{localStorage.setItem(SK,JSON.stringify(a));return true}catch(e){return false}};
 function userClose(){closeSheet();render();if(G&&G.quit)showStart()}
 let HINTS=(()=>{try{return localStorage.getItem('starcrest-hints')!=='off'}catch(e){return true}})();
+let RECAP=(()=>{try{return localStorage.getItem('starcrest-recap')!=='off'}catch(e){return true}})();
 function openMenu(){
  const live=G&&!G.quit&&G.phase!=='over';
- sheet(`${X}<h2>Game</h2><div class="col">${dailyCard()}<button class="pbtn" data-a="new">New game</button><button class="pbtn" data-a="save" ${live?'':'disabled'}>Save game</button><button class="pbtn" data-a="load">Load a saved game (${getSaves().length})</button><button class="pbtn" data-a="quit" ${live?'':'disabled'}>Quit game</button><button class="pbtn" data-a="ach">Achievements (${Object.keys(getA().un).length}/${ACH.length}) · ${rankOf(getA().xp).n}</button><button class="pbtn" data-a="hints" aria-pressed="${HINTS}">Hints: ${HINTS?'On':'Off'}</button><button class="pbtn" data-a="move">Move my progress</button><button class="pbtn" data-a="upd">Check for updates</button></div><p style="margin-top:8px">Hints show spot strength on build spots, flag the leader in trades, and outline your hand in red when a 7 would cost you cards.</p><p style="margin-top:12px">Your current game also saves itself as you play, on this device.</p><p id="ver" style="margin-top:12px"></p>`,
- a=>{if(a==='upd'){checkUpd();return}if(a==='move'){openMove();return}if(a==='daily'){openDaily();return}if(a==='ach'){openAch();return}if(a==='hints'){HINTS=!HINTS;try{localStorage.setItem('starcrest-hints',HINTS?'on':'off')}catch(e){}render();openMenu();return}if(a==='new')openNew();if(a==='save'){saveGame();userClose()}if(a==='load')openLoad();if(a==='quit')confirmQuit()});
+ sheet(`${X}<h2>Game</h2><div class="col">${dailyCard()}${campCard()}<button class="pbtn" data-a="new">New game</button><button class="pbtn" data-a="save" ${live?'':'disabled'}>Save game</button><button class="pbtn" data-a="load">Load a saved game (${getSaves().length})</button><button class="pbtn" data-a="quit" ${live?'':'disabled'}>Quit game</button><button class="pbtn" data-a="ach">Achievements (${Object.keys(getA().un).length}/${ACH.length}) · ${rankOf(getA().xp).n}</button><button class="pbtn" data-a="hints" aria-pressed="${HINTS}">Hints: ${HINTS?'On':'Off'}</button><button class="pbtn" data-a="recap" aria-pressed="${RECAP}">After-game recap: ${RECAP?'On':'Off'}</button><button class="pbtn" data-a="move">Move my progress</button><button class="pbtn" data-a="upd">Check for updates</button></div><p style="margin-top:8px">Hints show spot strength on build spots, flag the leader in trades, and outline your hand in red when a 7 would cost you cards.</p><p style="margin-top:12px">Your current game also saves itself as you play, on this device.</p><p id="ver" style="margin-top:12px"></p>`,
+ a=>{if(a==='upd'){checkUpd();return}if(a==='move'){openMove();return}if(a==='camp'){openCamp();return}if(a==='recap'){RECAP=!RECAP;try{localStorage.setItem('starcrest-recap',RECAP?'on':'off')}catch(e){}openMenu();return}if(a==='daily'){openDaily();return}if(a==='ach'){openAch();return}if(a==='hints'){HINTS=!HINTS;try{localStorage.setItem('starcrest-hints',HINTS?'on':'off')}catch(e){}render();openMenu();return}if(a==='new')openNew();if(a==='save'){saveGame();userClose()}if(a==='load')openLoad();if(a==='quit')confirmQuit()});
  showVer();
 }
 /* Versions: the game's comes from its offline cache (VERSION in sw.js), the Android app's from the app itself. */
@@ -1331,7 +1341,7 @@ async function showVer(){
  const a=appInfo(),el=$('ver');if(el)el.textContent=[v&&'Game version '+v,a&&'Android app '+a.v].filter(Boolean).join(' · ');
 }
 /* Move progress between devices or apps: every saved key, gzipped into one line of text. */
-const MOVE=[KEY,SK,'starcrest-ach-v1','starcrest-daily-v1','starcrest-hints'],MTA='style="width:100%;height:110px;font:16px/1.4 monospace;word-break:break-all;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px"';
+const MOVE=[KEY,SK,'starcrest-ach-v1','starcrest-daily-v1','starcrest-camp-v1','starcrest-hints','starcrest-recap'],MTA='style="width:100%;height:110px;font:16px/1.4 monospace;word-break:break-all;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px"';
 const pipe=(b,t)=>new Response(new Blob([b]).stream().pipeThrough(t));
 async function packMove(){
  const o={};MOVE.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)o[k]=v});
@@ -1342,11 +1352,11 @@ async function packMove(){
 async function readMove(t){
  t=t.replace(/\s+/g,'');const m=/^STARCREST1:([A-Za-z0-9+/=]+)$/.exec(t);if(!m)throw 0;
  const d=JSON.parse(await pipe(Uint8Array.from(atob(m[1]),c=>c.charCodeAt(0)),new DecompressionStream('gzip')).text()),o={};
- MOVE.forEach(k=>{if(typeof d[k]!=='string')return;if(k!=='starcrest-hints'){const v=JSON.parse(d[k]);if(!v||typeof v!=='object'||(k===SK)!==Array.isArray(v))throw 0}o[k]=d[k]});
+ MOVE.forEach(k=>{if(typeof d[k]!=='string')return;if(k!=='starcrest-hints'&&k!=='starcrest-recap'){const v=JSON.parse(d[k]);if(!v||typeof v!=='object'||(k===SK)!==Array.isArray(v))throw 0}o[k]=d[k]});
  if(!Object.keys(o).length)throw 0;return o;
 }
 function openMove(){
- sheet(`${X}<h2>Move my progress</h2><p>Takes your saved games, current game, achievements and Map of the Day streak to another phone, browser or the Android app.</p><div class="col"><button class="pri" style="margin:0" data-a="out">Copy progress from here</button><button class="pbtn" data-a="in">Bring progress in</button></div>`,a=>{if(a==='out')moveOut();if(a==='in')moveIn()});
+ sheet(`${X}<h2>Move my progress</h2><p>Takes your saved games, current game, achievements, campaign and Map of the Day streak to another phone, browser or the Android app.</p><div class="col"><button class="pri" style="margin:0" data-a="out">Copy progress from here</button><button class="pbtn" data-a="in">Bring progress in</button></div>`,a=>{if(a==='out')moveOut();if(a==='in')moveIn()});
 }
 async function moveOut(){
  let t;try{t=await packMove()}catch(e){toast('Could not make a code on this device');return}
@@ -1395,8 +1405,8 @@ function confirmQuit(){
 }
 function showStart(){
  const n=getSaves().length;
- sheet(`<h2 style="font-size:40px;text-align:center">Starcrest</h2><p style="text-align:center">Trade, build and race to 10 points across a neon star cluster.</p>${dailyCard()}<button class="pri" data-a="new">New game</button><button class="sec" style="width:100%;margin-top:8px" data-a="load" ${n?'':'disabled'}>Load a saved game${n?' ('+n+')':''}</button>`,
- a=>{if(a==='daily')openDaily();if(a==='new')openNew();if(a==='load')openLoad()},true,true);
+ sheet(`<h2 style="font-size:40px;text-align:center">Starcrest</h2><p style="text-align:center">Trade, build and race to 10 points across a neon star cluster.</p>${dailyCard()}${campCard()}<button class="pri" data-a="new">New game</button><button class="sec" style="width:100%;margin-top:8px" data-a="load" ${n?'':'disabled'}>Load a saved game${n?' ('+n+')':''}</button>`,
+ a=>{if(a==='daily')openDaily();if(a==='camp')openCamp();if(a==='new')openNew();if(a==='load')openLoad()},true,true);
 }
 $('status').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='s-ok'){if(pick)onTarget(pick.k,pick.i);return}pick=null;if(G.mode==='freeRoad'){G.freeRoads=0}G.mode=null;render()});
 
@@ -1520,7 +1530,11 @@ const ACH=[
  ['embargo','Embargo!','Play an Embargo card'],
  ['big','Deep Space','Win on a cluster of 25+ sectors'],
  ['tour','Galaxy Tour','Win on 4 different board shapes'],
- ['rim','Rim Runner','Win an Outer Rim game']];
+ ['rim','Rim Runner','Win an Outer Rim game'],
+ ['storm','Storm Chaser','Win a game with Solar Storms'],
+ ['pact','First Contact','Win while holding an envoy pact'],
+ ['camp1','Graduate','Finish chapter 1 of the campaign'],
+ ['campall','Legend of Starcrest','Finish every campaign mission']];
 const RANKS=[[0,'Cadet'],[200,'Pilot'],[500,'Navigator'],[1000,'Captain'],[2000,'Commodore'],[3500,'Admiral'],[6000,'Star Marshal']];
 const AK='starcrest-ach-v1';
 const getA=()=>{try{return Object.assign({un:{},games:0,wins:0,streak:0,best:0,xp:0,shapes:[]},JSON.parse(localStorage.getItem(AK))||{})}catch(e){return {un:{},games:0,wins:0,streak:0,best:0,xp:0,shapes:[]}}};
@@ -1538,7 +1552,7 @@ function checkAch(){
  const T={first:true,win1:won,win3:a.wins>=3,win10:a.wins>=10,streak2:a.streak>=2,streak3:a.streak>=3,full:won&&G.n===4&&G.players.filter(q=>q.bot).length===3,
   photo:won&&vpAll(me)-second===1,comeback:won&&(G.maxDef||0)>=3,speed:won&&!(G.goal<10)&&Math.ceil(G.turn/G.n)<=18,col4:cols>=4,lane10:L.some(m=>{const x=/Longest lane goes to .*\((\d+)\)/.exec(m);return x&&+x[1]>=10}),
   fleet:won&&G.army===me,relic2:relics>=2,notech:won&&cnt(/bought a tech card/)===0,trade5:cnt(/ traded with /)>=5,bank5:cnt(/to the bank/)>=5,raid5:cnt(/sent the raider/)>=5,embargo:cnt(/declared an embargo/)>0,
-  big:won&&!G.rim&&H.length>=25,rim:won&&!!G.rim,tour:a.shapes.length>=4};
+  big:won&&!G.rim&&H.length>=25,rim:won&&!!G.rim,storm:won&&!!G.storm,pact:won&&!!P(me).pact,camp1:CAMP.slice(0,6).every((_,m)=>campWon(m)),campall:CAMP.every((_,m)=>campWon(m)),tour:a.shapes.length>=4};
  ACH.forEach(([k])=>{if(T[k]&&!a.un[k]){a.un[k]=Date.now();got.push(k)}});
  const before=a.xp,xp=me!=null?vpAll(me)*10+(won?50:0)+got.length*25:10;a.xp+=xp;putA(a);
  return {got,xp,before,a};
@@ -1550,13 +1564,14 @@ function openAch(){
 <h3>${n} of ${ACH.length} unlocked</h3><div class="achs">${ACH.map(([k,t,d])=>`<div class="ach${a.un[k]?' on':''}"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z"/></svg><div><b>${t}</b><small>${d}</small></div></div>`).join('')}</div>`,()=>{});
 }
 function showWin(){
- const res=checkAch(),dy=dailyDone();
+ const cd=campDone(),res=checkAch(),dy=dailyDone(),cm=G.opts.camp;
  const order=[...Array(G.n).keys()].sort((a,b)=>vpAll(b)-vpAll(a));
- sheet(`<h2>${G.winner===G.lastHuman&&!isBot(G.winner)?(nm(G.winner)==='You'?'You win!':esc(nm(G.winner))+' wins!'):esc(nm(G.winner))+' wins'}</h2>${dy||''}<p>Final scores, relics revealed.</p>
+ sheet(`<h2>${G.winner===G.lastHuman&&!isBot(G.winner)?(nm(G.winner)==='You'?'You win!':esc(nm(G.winner))+' wins!'):esc(nm(G.winner))+' wins'}</h2>${dy||cd||''}<p>Final scores, relics revealed.</p>
 ${order.map(j=>`<div class="rank"><i class="dot" style="--c:${PCOL[P(j).col]}"></i>${esc(nm(j))}<b>${vpAll(j)}</b><div class="pts">${ptsParts(j).map(x=>`<span>${ptsLab(x)} <em>+${x.v}</em></span>`).join('')}</div></div>`).join('')}
+${recap()}
 ${res?(()=>{const r=rankOf(res.a.xp),r0=rankOf(res.before);return `<div class="rankbox"><b>+${res.xp} XP · ${r.n}${r.k>r0.k?' · Rank up!':''}</b><div class="xpbar"><i style="width:${r.hi?Math.round((res.a.xp-r.lo)/(r.hi-r.lo)*100):100}%"></i></div></div>${res.got.length?`<h3>New achievements</h3><div class="achs">${res.got.map(k=>{const[_,t,d]=ACH.find(x=>x[0]===k);return `<div class="ach on new"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z"/></svg><div><b>${t}</b><small>${d}</small></div></div>`}).join('')}</div>`:''}`})():''}
-${dy?'<button class="pri" data-a="share">Share result</button><button class="sec" style="width:100%;margin-top:8px" data-a="again">Play this map again</button><button class="sec" style="width:100%;margin-top:8px" data-a="daily">Map of the Day</button>':'<button class="pri" data-a="again">Play again</button>'}<button class="sec" style="width:100%;margin-top:8px" data-a="copy">Copy game log</button><button class="sec" style="width:100%;margin-top:8px" data-a="setup">Change players or map</button>`,
- a=>{if(a==='share')shareDaily();if(a==='daily')openDaily(G.opts.daily.key);if(a==='again')G.opts.daily?startDaily(G.opts.daily.key):newGame(G.opts);if(a==='setup')openNew();if(a==='copy')copyLog()},true);
+${dy?'<button class="pri" data-a="share">Share result</button><button class="sec" style="width:100%;margin-top:8px" data-a="again">Play this map again</button><button class="sec" style="width:100%;margin-top:8px" data-a="daily">Map of the Day</button>':cm?`${CAMP[cm.m+1]&&campOpen(cm.m+1)?'<button class="pri" data-a="next">Next mission</button><button class="sec" style="width:100%;margin-top:8px" data-a="again">Play this mission again</button>':'<button class="pri" data-a="again">Try again</button>'}<button class="sec" style="width:100%;margin-top:8px" data-a="camp">Campaign</button>`:'<button class="pri" data-a="again">Play again</button>'}<button class="sec" style="width:100%;margin-top:8px" data-a="copy">Copy game log</button><button class="sec" style="width:100%;margin-top:8px" data-a="setup">Change players or map</button>`,
+ a=>{if(a==='share')shareDaily();if(a==='daily')openDaily(G.opts.daily.key);if(a==='camp')openCamp();if(a==='next')openMission(G.opts.camp.m+1);if(a==='again')G.opts.camp?startCamp(G.opts.camp.m):G.opts.daily?startDaily(G.opts.daily.key):newGame(G.opts);if(a==='setup')openNew();if(a==='copy')copyLog()},true);
  $('sheet').scrollTop=0;
 }
 /* ---------- map of the day: screens and results ---------- */
@@ -1604,7 +1619,7 @@ ${goalList(d,r&&r.g)}<p class="hint" style="margin-top:10px">${r&&r.best?`Fastes
  (a,x)=>{if(a==='go')openDaily(dayKey(+x));if(a==='play'){if(busy&&!saveGame())return;startDaily(key)}},!!(G&&G.quit),!!(G&&G.quit));
 }
 function startDaily(key){
- const d=dailyDef(key),old=G?(G.opts.daily?G.opts.prev:G.opts):{n:4,humans:[true,false,false,false],map:'random',shape:'random',fast:false};
+ const d=dailyDef(key),old=baseOpts();
  const o={...d.opts,fast:!!(G&&G.opts.fast),prev:JSON.parse(JSON.stringify(old)),daily:{key,tw:d.tw,live:dayNo(key)===todayNo()}};
  seeded(d.seed,()=>newGame(o));
  G.id=Math.random().toString(36).slice(2);shuffle(G.deck);render();
@@ -1634,18 +1649,145 @@ function shareDaily(){
  const cp=()=>{try{navigator.clipboard.writeText(t).then(()=>toast('Result copied'),fb)}catch(e){fb()}};
  if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({text:t}).catch(e=>{if(e.name!=='AbortError')cp()});else cp();
 }
-$('twist').onclick=()=>{if(!G.tw||!liveGame()){openDaily();return}const d=dailyDef(G.opts.daily.key);sheet(`${X}<h2>${d.t.n}</h2><p>${d.t.d}${tw('flare')&&!G.flare?` <b>${G.flareBy===G.lastHuman?'You':esc(nm(G.flareBy))} already ended it.</b>`:''}${G.flare?` <b>${G.flare} to go.</b>`:''}${tw('collapse')?` <b>${G.fall?`${G.fall} resource${G.fall>1?'s':''} can still lose a sector.`:'The star is stable now.'}</b><br>Collapsed (now safe): ${R.filter(r=>G.tiles.some(t=>t.burnt&&t.t===r)).map(r=>RN[r]).join(', ')||'none yet'}. At risk: ${R.filter(r=>!G.tiles.some(t=>t.burnt&&t.t===r)).map(r=>RN[r]).join(', ')||'none'}.`:''}</p><p>Round ${Math.ceil(G.turn/G.n)} now. First to ${G.goal||10} points wins.</p>${goalList(d)}`,()=>{})};
+$('twist').onclick=()=>{if(liveGame()&&G.opts.camp){openMission(G.opts.camp.m);return}if(!G.tw||!liveGame()||!G.opts.daily){openDaily();return}const d=dailyDef(G.opts.daily.key);sheet(`${X}<h2>${d.t.n}</h2><p>${d.t.d}${tw('flare')&&!G.flare?` <b>${G.flareBy===G.lastHuman?'You':esc(nm(G.flareBy))} already ended it.</b>`:''}${G.flare?` <b>${G.flare} to go.</b>`:''}${tw('collapse')?` <b>${G.fall?`${G.fall} resource${G.fall>1?'s':''} can still lose a sector.`:'The star is stable now.'}</b><br>Collapsed (now safe): ${R.filter(r=>G.tiles.some(t=>t.burnt&&t.t===r)).map(r=>RN[r]).join(', ')||'none yet'}. At risk: ${R.filter(r=>!G.tiles.some(t=>t.burnt&&t.t===r)).map(r=>RN[r]).join(', ')||'none'}.`:''}</p><p>Round ${Math.ceil(G.turn/G.n)} now. First to ${G.goal||10} points wins.</p>${goalList(d)}`,()=>{})};
+/* ---------- campaign ---------- */
+function baseOpts(){let o=G&&G.opts;while(o&&(o.daily||o.camp))o=o.prev;return o||{n:4,humans:[true,false,false,false],map:'random',shape:'random',fast:false}}
+const CREW={builder:['Juno','Pax'],trader:['Orin','Lio'],tycoon:['Mags','Dane'],raider:['Voss','Nyx']};
+const CHAP=[['First Light','Learn the lanes with a full supply crate behind you.'],['Shifting Winds','The crates get lighter, and every sector has its own rules.'],['Strange Skies','Storms, dust and visitors nobody expected.'],['The Outer Dark','Past the last station, out where the maps run dry.'],['The Long Night','Voss has called in every favour. Finish this.']];
+const K=(clay,timber,wheat,wool,stone)=>({clay,timber,wheat,wool,stone});
+/* n title, s story, f rival styles, o options, g your supply crate, e extra crate for every rival, b bonus goal, par round for the second star */
+const CAMP=[
+ {n:'Shakedown Flight',s:'A new ship, a small cluster and two friendly rivals. Command has filled your hold so you can get moving.',f:['builder','trader'],o:{shape:'classic',goal:6},g:K(3,3,2,2,1),b:'lane',par:10},
+ {n:'Short Hop',s:'A tight little cluster. Good junctions will not stay open for long.',f:['trader','tycoon'],o:{shape:'compact',goal:7},g:K(3,3,2,2,0),b:'trade3',par:13},
+ {n:'First Colony',s:'Mags thinks nobody can out-build a Tycoon. Show her a colony or two.',f:['tycoon','builder'],o:{shape:'classic',goal:8},g:K(2,2,3,1,3),b:'col3',par:12},
+ {n:'Full Table',s:'Three rivals now. Space is tighter, but so is the competition.',f:['builder','trader','tycoon'],o:{shape:'wide',goal:8},g:K(3,3,2,2,2),b:'lane',par:11},
+ {n:'The Raider',s:'Meet Voss. He likes Escorts, other people\'s cards and hidden relics.',f:['raider','builder'],o:{shape:'hourglass'},g:K(2,2,2,2,2),b:'army',par:17},
+ {n:'Graduation Day',s:'Your first full race to 10 against a full table. After this, you are on the roster.',f:['raider','trader','builder'],o:{shape:'classic'},g:K(3,3,2,2,2),b:'lead3',par:14},
+ {n:'Trade Winds',s:'The stations are booming and the bank is greedy. Settle a dock early.',f:['trader','builder'],o:{shape:'wide',tw:'trade'},g:K(1,0,1,0,0),b:'port2',par:18},
+ {n:'Express Route',s:'The guild pays extra for long lanes this season.',f:['builder','tycoon','trader'],o:{shape:'diamond',tw:'lanes'},g:K(2,2,1,1,1),b:'lane',par:12},
+ {n:'Double Star',s:'Two suns, double tides. When the dice match, everything pays twice.',f:['tycoon','trader','builder'],o:{shape:'classic',tw:'double'},g:K(2,2,1,1,1),b:'col3',par:14},
+ {n:'Hot Cargo',s:'Prices swing every round. Sell what is wanted, when it is wanted.',f:['trader','tycoon','raider'],o:{shape:'large',tw:'hot'},g:K(1,1,1,1,1),b:'bank5',par:14},
+ {n:'Rush Hour',s:'A sprint to 7. No time for a slow start.',f:['raider','builder','trader'],o:{shape:'hourglass',tw:'rush'},g:K(2,2,2,2,0),b:'notech',par:9},
+ {n:'Escort Duty',s:'Voss wants the biggest fleet in the sector. So does everyone else.',f:['raider','tycoon','builder'],o:{shape:'diamond',tw:'fleet'},g:K(1,1,1,1,1),b:'army',par:14},
+ {n:'Into the Dust',s:'The charts are blank. Build a lane, clear the dust, hope for the best.',f:['builder','trader'],o:{shape:'classic',dust:true},g:K(1,0,1,0,0),b:'clear4',par:19},
+ {n:'First Storm',s:'The sun is waking up. Watch the forecast and be ready.',f:['tycoon','builder','trader'],o:{shape:'wide',storms:true},g:K(1,1,1,1,1),b:'col3',par:14},
+ {n:'First Contact',s:'Three strange ships have docked across the cluster. Somebody should say hello first.',f:['trader','raider','builder'],o:{shape:'large',envoys:true},g:K(1,1,1,1,0),b:'pact',par:15},
+ {n:'Quiet Season',s:'Voss is on leave and supply drops are falling. The race is fast.',f:['tycoon','builder','trader'],o:{shape:'diamond',tw:'truce'},g:K(1,1,1,1,0),b:'lane',par:11},
+ {n:'Storm Season',s:'Now the storms come every second round.',f:['raider','tycoon','trader'],o:{shape:'hourglass',tw:'storm'},g:K(1,1,0,0,1),b:'trade3',par:14},
+ {n:'Strange Skies',s:'Storms above, visitors below, and Voss is back from leave.',f:['raider','builder','tycoon'],o:{shape:'large',storms:true,envoys:true},g:K(1,1,0,0,0),b:'lead3',par:14},
+ {n:'Leaving Port',s:'Past the last station there is only open space and other people\'s haulers.',f:['builder','trader'],o:{rim:true},g:K(1,1,0,1,1),b:'lane',par:23},
+ {n:'Uncharted',s:'No two charts of this region agree. Pick a heading.',f:['trader','tycoon'],o:{rim:true,rimMap:'random'},g:K(1,1,0,0,1),b:'lane',par:20},
+ {n:'Deep Survey',s:'Send scouts into the dark and settle whatever they find.',f:['builder','tycoon'],o:{rim:true,survey:true},g:K(0,1,0,1,0),b:'beacon2',par:17},
+ {n:'Crowded Frontier',s:'Word got out. Three rival crews are racing you to the outer clusters.',f:['raider','builder','trader'],o:{rim:true},b:'lane',par:20},
+ {n:'Envoys at the Edge',s:'The visitors have moved to the frontier, and they are choosing sides.',f:['tycoon','raider','trader'],o:{rim:true,envoys:true},b:'pact',par:20},
+ {n:'The Dark Between',s:'Every sector is hidden in dust, and the solar wind is rising.',f:['raider','tycoon','builder'],o:{rim:true,dust:true,storms:true},b:'col3',par:19},
+ {n:'Collapsing Star',s:'Rolled 7s are tearing sectors apart. Spread out and do not get attached.',f:['raider','tycoon','trader'],o:{shape:'wide',tw:'collapse'},b:'lane',par:17},
+ {n:'Flare Watch',s:'The flare has burned out every 6 and 8. Someone has to launch those Escorts.',f:['raider','raider','tycoon'],o:{shape:'classic',tw:'flare'},e:K(1,1,1,1,0),b:'flare',par:22},
+ {n:'Head Start',s:'Your rivals left port early. Their holds are already filling.',f:['tycoon','trader','raider'],o:{shape:'large',envoys:true},e:K(1,1,0,0,0),b:'lead3',par:14},
+ {n:'Blackout Run',s:'A deep survey through storm season, with everyone hunting the same dark clusters.',f:['raider','builder','tycoon'],o:{rim:true,survey:true,storms:true},e:K(0,1,0,1,0),b:'beacon2',par:16},
+ {n:'Two Raiders',s:'Voss brought a friend. Nyx is worse.',f:['raider','raider','tycoon'],o:{shape:'diamond',tw:'fleet'},e:K(1,1,1,1,0),b:'relic',par:16},
+ {n:'The Long Night',s:'The outer rim, the storms, the envoys and every rival who matters. First to 14 takes the cluster.',f:['raider','tycoon','raider'],o:{rim:true,rimMap:'random',storms:true,envoys:true,goal:14},e:K(2,2,1,1,0),b:'lead3',par:21}
+];
+const CK='starcrest-camp-v1',getC=()=>{try{const c=JSON.parse(localStorage.getItem(CK));return c&&c.m?c:{m:{}}}catch(e){return{m:{}}}},putC=c=>{try{localStorage.setItem(CK,JSON.stringify(c))}catch(e){}};
+const campWon=m=>!!((getC().m[m]||{}).g||[])[0],campOpen=m=>m===0||campWon(m)||campWon(m-1)||!!(getC().m[m-1]||{}).skip;
+const campStars=()=>Object.values(getC().m).reduce((a,x)=>a+nStars(x.g),0);
+const campAt=()=>{let k=0;CAMP.forEach((_,m)=>{if(campOpen(m)&&!campWon(m)&&!(getC().m[m]||{}).skip)k=k||m+1});return k?k-1:Math.max(0,CAMP.findIndex((_,m)=>!campWon(m)))};
+const crate=g=>R.filter(x=>g[x]).map(x=>`${g[x]} ${ic(x)}`).join(' ');
+function campOpts(m){
+ const c=CAMP[m],seen={},gifts={};if(c.g)gifts[0]=c.g;if(c.e)c.f.forEach((_,i)=>gifts[i+1]=c.e);
+ return{n:c.f.length+1,humans:[true,false,false,false],styles:['balanced',...c.f],names:[null,...c.f.map(f=>CREW[f][seen[f]=(seen[f]??-1)+1])],map:'random',shape:'random',...c.o,...(TW[c.o.tw]&&TW[c.o.tw].dust?{dust:true}:{}),gifts,camp:{m}};
+}
+function startCamp(m){
+ const old=baseOpts(),o={...campOpts(m),fast:!!(G&&G.opts.fast),prev:JSON.parse(JSON.stringify(old))};
+ seeded(m*15485863+11,()=>newGame(o));
+ G.id=Math.random().toString(36).slice(2);shuffle(G.deck);render();
+ toast(`Mission ${m+1}: first to ${G.goal||10} points`);
+}
+function campCard(){
+ const m=campAt(),n=campStars(),all=CAMP.every((_,k)=>campWon(k));
+ return `<button class="dcard" data-a="camp" style="border-color:#6ee9ff"><svg class="mini" viewBox="0 0 76 64" aria-hidden="true"><path d="M8 54 L26 36 L44 44 L66 14" fill="none" stroke="#6ee9ff" stroke-width="3" stroke-dasharray="5 4"/><circle cx="8" cy="54" r="6" fill="#1fd65a"/><circle cx="26" cy="36" r="6" fill="#ffc61a"/><circle cx="44" cy="44" r="6" fill="#ff4fc8"/><path transform="translate(54 2) scale(.95)" fill="#ffd23f" d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z"/></svg><span><em style="color:#6ee9ff">CAMPAIGN</em><b>${all?'Complete!':`Mission ${m+1}: ${CAMP[m].n}`}</b><small>${n} of ${CAMP.length*3} stars</small></span></button>`;
+}
+function openCamp(ch){
+ const at=campAt();ch=ch??Math.floor(at/6);const c=getC(),st=k=>nStars((c.m[k]||{}).g),ids=[0,1,2,3,4,5].map(k=>ch*6+k);
+ sheet(`${X}<h2>Campaign</h2><div class="dnav"><button data-a="ch" data-r="${ch-1}" aria-label="Previous chapter" ${ch?'':'disabled'}>‹</button><div><b>${ch+1}. ${CHAP[ch][0]}</b><small>${ids.reduce((a,k)=>a+st(k),0)} of 18 stars</small></div><button data-a="ch" data-r="${ch+1}" aria-label="Next chapter" ${CHAP[ch+1]?'':'disabled'}>›</button></div><p style="text-align:center;margin:8px 0">${CHAP[ch][1]}</p>
+<div class="col">${ids.map(k=>{const o=campOpen(k),n=st(k);return `<button class="pbtn cmis${k===at?' at':''}" data-a="mis" data-r="${k}" ${o?'':'disabled'}><b>${k+1}. ${CAMP[k].n}</b><span class="cst" aria-label="${o?n+' of 3 stars':'Locked'}">${o?[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<n?'on':''}">${STAR}</svg>`).join(''):'Locked'}</span></button>`}).join('')}</div>`,
+ (a,x)=>{if(a==='ch')openCamp(+x);if(a==='mis')openMission(+x)},!!(G&&G.quit),!!(G&&G.quit));
+}
+function openMission(m){
+ const c=CAMP[m],o=campOpts(m),r=getC().m[m],t=TW[c.o.tw],on=liveGame()&&G.opts.camp&&G.opts.camp.m===m,busy=liveGame()&&!on&&G.phase!=='setup';
+ const goal=c.o.goal||(t&&t.goal)||(c.o.rim?12:10),li=[];
+ li.push(`First to <b>${goal} points</b>${c.o.survey?' in <b>Deep Survey</b>':c.o.rim?' in the <b>Outer Rim</b>':''}.`);
+ if(t)li.push(`<b>${t.n}:</b> ${t.d}`);
+ if(c.o.dust&&!(t&&t.dust))li.push('<b>Space dust</b> hides every sector until someone builds beside it.');
+ if(c.o.storms)li.push('<b>Solar Storms</b> hit every third round.');
+ if(c.o.envoys)li.push('<b>Alien Envoys</b> are waiting on the board.');
+ if(c.g)li.push(`<b>Your supply crate:</b> ${crate(c.g)}`);
+ if(c.e)li.push(`<b>Each rival's crate:</b> ${crate(c.e)}`);
+ const skip=r&&!campWon(m)&&!r.skip&&r.plays>=3&&CAMP[m+1];
+ sheet(`${X}<h2>${m+1}. ${c.n}</h2><p>${c.s}</p><p style="margin-top:8px"><b>Rivals:</b> ${c.f.map((f,i)=>`${o.names[i+1]} (${STY[f].n})`).join(', ')}</p><ul class="help" style="margin:8px 0;padding-left:20px">${li.map(x=>`<li>${x}</li>`).join('')}</ul>${goalList({t:{par:c.par},bonus:c.b},r&&r.g)}
+<p class="hint" style="margin-top:10px">${r&&r.best?`Fastest win: round ${r.best}. `:''}The board is always the same. Turn order, dice, tech cards and events change every time.${busy?' Your current game will be saved first.':''}</p>
+<div class="ng-go"><button class="pri" data-a="${on?'close':'play'}">${on?'Continue':r?'Play again':'Launch'}</button>${on?'<button class="sec" style="width:100%;margin-top:8px" data-a="play">Start over</button>':''}${skip?'<button class="sec" style="width:100%;margin-top:8px" data-a="skip">Skip for now</button>':''}<button class="sec" style="width:100%;margin-top:8px" data-a="camp">All missions</button></div>`,
+ a=>{if(a==='play'){if(busy&&!saveGame())return;startCamp(m)}if(a==='camp')openCamp(Math.floor(m/6));if(a==='skip'){const d=getC();d.m[m].skip=1;putC(d);openMission(m+1)}},!!(G&&G.quit),!!(G&&G.quit));
+}
+/* scores a finished mission once and returns the results panel */
+function campDone(){
+ const y=G.opts.camp;if(!y||G.winner==null)return'';
+ const c=CAMP[y.m],me=achMe(),won=me!=null&&G.winner===me,rd=Math.ceil(G.turn/G.n);
+ if(!G.dres){
+  G.dres={g:[won,won&&rd<=c.par,won&&!!BONUS[c.b][1](me)],rd};
+  const a=getC(),r=a.m[y.m]||{g:[false,false,false],plays:0};r.plays++;
+  if(nStars(G.dres.g)>nStars(r.g))r.g=G.dres.g;if(won)r.best=Math.min(r.best||1e9,rd);
+  a.m[y.m]=r;putC(a);
+ }
+ const end=won&&y.m%6===5;
+ return `<h3 style="text-align:center">Mission ${y.m+1}: ${c.n}</h3>${starRow(nStars(G.dres.g))}<p style="text-align:center">${won?(end?(y.m===CAMP.length-1?'The long night is over. The cluster is yours.':`Chapter ${(y.m+1)/6} complete: ${CHAP[(y.m+1)/6-1][0]}.`):`Won in round ${rd}.`):'Not this time. Same board, new dice: try again?'}</p>${goalList({t:{par:c.par},bonus:c.b},G.dres.g)}`;
+}
+/* ---------- after-game recap (menu setting) ---------- */
+function recapParts(){
+ const me=achMe(),w=G.winner,st=j=>(G.st||[])[j]||{},you=j=>nm(j)==='You',N=j=>esc(nm(j)),rds=Math.ceil(G.turn/G.n),fact=[],tip=[];
+ const o=[...Array(G.n).keys()].filter(j=>j!==w).sort((a,b)=>vpAll(b)-vpAll(a)),gap=vpAll(w)-vpAll(o[0]),lv=G.lv||2,fv=G.fv||2,rel=j=>P(j).dev.filter(d=>d.t==='vp').length,cols=j=>G.verts.filter(b=>b.o===j&&b.k===2).length;
+ const aw=(G.longest===w?lv:0)+(G.army===w?fv:0),has=you(w)?'You had':N(w)+' had';
+ if(aw)fact.push(`${G.longest===w&&G.army===w?'Longest lane and Biggest fleet':G.longest===w?'Longest lane':'Biggest fleet'} gave ${you(w)?'you':N(w)} ${aw} of the ${vpAll(w)} winning points.`);
+ if(rel(w))fact.push(`${has} ${rel(w)} hidden relic${rel(w)>1?'s':''}, so the score on show was only ${vpPub(w)}.`);
+ if(P(w).pact)fact.push(`${has} a pact with the ${ENV[P(w).pact].n}.`);
+ const inc=G.players.map((_,j)=>st(j).inc||0),top=Math.max(...inc);if(top&&inc[w]===top&&(me==null||me===w))fact.push(`${you(w)?'You':N(w)} collected the most from the dice: ${top} cards.`);
+ if(gap===1)fact.push(`It was close: ${N(o[0])==='You'?'you were':N(o[0])+' was'} just 1 point behind.`);
+ if(me!=null){
+  const s=st(me),won=me===w,L=G.log.filter(l=>l.i===me),cnt=re=>L.filter(l=>re.test(l.m)).reduce((a,l)=>a+(l.n||1),0),lanes=G.edges.filter(x=>x===me).length+(G.ships||[]).filter(x=>x===me).length;
+  if(!won)fact.push(`You collected ${inc[me]} cards from the dice. ${top===inc[me]?'Nobody collected more.':`The most was ${top}, by ${N(inc.indexOf(top))}.`}`);
+  const need=Math.max(5,G.longest!=null?P(G.longest).rl+1:5);
+  if(G.longest!==me&&lanes>=need)tip.push(`You had ${lanes} lanes, but your longest unbroken path was ${P(me).rl}. A path of ${need} would have ${won?'added':'earned you'} ${lv} points.`);
+  if(G.army!==me&&P(me).knights>=1){const nd=Math.max(3,G.army!=null?P(G.army).knights+1:3)-P(me).knights;if(nd<=2)tip.push(`You were ${nd} Escort${nd>1?'s':''} short of Biggest fleet, worth ${fv} points.`)}
+  if((s.disc||0)>=4)tip.push(`Rolled 7s cost you ${s.disc} cards. Try to end your turn with ${handCap(me)} or fewer.`);
+  const bk={};L.forEach(l=>{const x=/traded 4 (\w+) to the bank/.exec(l.m);if(x)bk[x[1]]=(bk[x[1]]||0)+(l.n||1)});const br=Object.keys(bk).sort((a,b)=>bk[b]-bk[a])[0];
+  if(br&&bk[br]>=3)tip.push(`You paid the bank ${bk[br]*4} ${br} at 4:1. A matching station would have cost half that.`);
+  if(!cols(me)&&rds>=10)tip.push('You never founded a colony. An early one doubles its harvest for the rest of the game.');
+  else if(s.c1&&s.c1>rds*.65&&rds>=10)tip.push(`Your first colony came in round ${s.c1} of ${rds}. An earlier one pays off for longer.`);
+  if((s.blk||0)>=5)tip.push(`The raider blocked ${s.blk} of your cards. An Escort moves it away.`);
+  if((s.lost||0)>=5)tip.push(`Rivals stole ${s.lost} cards from you. Spending before they move helps.`);
+  if(!won&&!cnt(/bought a tech card/)&&rel(w))tip.push('You bought no tech cards. They hide points and can win you Biggest fleet.');
+  if(!tip.length)tip.push(won?'A clean win. Nothing big to fix.':'You made no big mistakes. The dice and position went the other way.');
+ }
+ return{fact:fact.slice(0,3),tip:tip.slice(0,2)};
+}
+function recap(){
+ if(!RECAP||G.winner==null)return'';let p;try{p=recapParts()}catch(e){return''}
+ const ul=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+ return `<div class="recap">${p.fact.length?`<h3>What decided it</h3>${ul(p.fact)}`:''}${p.tip.length?`<h3>For next time</h3>${ul(p.tip)}`:''}</div>`;
+}
 function copyLog(){
- const t=['Starcrest game log',`${new Date().toLocaleString()} · ${G.rim?`${G.survey?'Deep Survey expansion':(G.opts.rimMap==='random'?'Uncharted':'Standard')+' Rim (Outer Rim expansion)'}, ${G.tiles.filter(t=>t.t!=='void').length} sectors, first to ${G.goal}`:`${SHAPES[G.shape]?SHAPES[G.shape].n:'Uncharted'} cluster, ${H.length} sectors`}${G.tw?`, Map of the Day: ${TW[G.tw].n}`:''}${G.opts.dust&&!G.survey?', space dust':''}${G.opts.storms?', Solar Storms':''}${G.opts.envoys?', Alien Envoys':''}`,'',
+ const t=['Starcrest game log',`${new Date().toLocaleString()} · ${G.rim?`${G.survey?'Deep Survey expansion':(G.opts.rimMap==='random'?'Uncharted':'Standard')+' Rim (Outer Rim expansion)'}, ${G.tiles.filter(t=>t.t!=='void').length} sectors, first to ${G.goal}`:`${SHAPES[G.shape]?SHAPES[G.shape].n:'Uncharted'} cluster, ${H.length} sectors`}${G.tw?`, Map of the Day: ${TW[G.tw].n}`:''}${G.opts.dust&&!G.survey?', space dust':''}${G.opts.storms?', Solar Storms':''}${G.opts.envoys?', Alien Envoys':''}${G.opts.camp?`, Campaign mission ${G.opts.camp.m+1}: ${CAMP[G.opts.camp.m].n}`:''}`,'',
   'Final scores:',...[...Array(G.n).keys()].sort((a,b)=>vpAll(b)-vpAll(a)).map(j=>`  ${nm(j)}${isBot(j)?' ('+sty(j).n+')':''}: ${vpAll(j)} points (${ptsText(j)})`),'',
   'Log:',...G.log.map(l=>'  '+l.m)].join('\n');
  const fallback=()=>{sheet(`${X}<h2>Game log</h2><p>Select all, then copy.</p><textarea id="logtxt" readonly style="width:100%;height:50vh;font:14px/1.4 monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px">${esc(t)}</textarea><button class="sec" style="width:100%;margin-top:8px" data-a="back">Back to results</button>`,a=>{if(a==='back')showWin()});const ta=$('logtxt');ta.focus();ta.select()};
  try{navigator.clipboard.writeText(t).then(()=>toast('Game log copied'),fallback)}catch(e){fallback()}
 }
 function openNew(){
- const o=JSON.parse(JSON.stringify(G?(G.opts.daily?G.opts.prev:G.opts):{n:4,humans:[true,false,false,false],map:'random',shape:'random',fast:false}));
+ const o=JSON.parse(JSON.stringify(baseOpts()));
  o.styles=o.styles||[];o.humans=[0,1,2,3].map(k=>!!o.humans[k]);
  const seg=(a,items,cur)=>`<div class="seg">${items.map(([v,t])=>`<button data-a="${a}" data-r="${v}" class="${String(cur)===String(v)?'on':''}" aria-pressed="${String(cur)===String(v)}">${t}</button>`).join('')}</div>`;
+ let open='';
+ const fold=(k,t,v,body)=>`<div class="fold${open===k?' open':''}"><button data-a="fold" data-r="${k}" aria-expanded="${open===k}"><b>${t}</b><span>${v}</span><i>›</i></button>${open===k?`<div>${body}</div>`:''}</div>`;
  const mapMode=()=>o.map==='starter'?'starter':(SHAPES[o.shape]?'pick':'random');
  const draw=()=>{
   const sy=$('sheet').scrollTop;
@@ -1653,28 +1795,22 @@ function openNew(){
   const mapName=o.survey?'Deep Survey':o.rim?(o.rimMap==='random'?'Uncharted Rim':'Standard Rim'):mm==='starter'?'Starter board':mm==='pick'?SHAPES[o.shape].n+' board':'Random board';
   sheet(`${X}<h2>New game</h2>
 <div class="ng">
-<h3>1. Game</h3>
-<div class="modes">${[[0,'Base game','First to 10 points.'],[1,'Outer Rim','Haulers, nebulae and outer clusters. First to 12.'],[2,'Deep Survey','Explore hidden space with scouts, carry colonists to new clusters. First to 12.']].map(([v,t,d])=>{const on=(o.survey?2:o.rim?1:0)===v;return `<button data-a="rim" data-r="${v}" class="mode${on?' on':''}" aria-pressed="${on}"><b>${t}</b><small>${d}</small></button>`}).join('')}</div>
-<h3>2. Players</h3>
-${seg('n',[[3,'3 players'],[4,'4 players']],o.n)}
-<div class="seats">${[...Array(o.n).keys()].map(i=>{const st=STY[o.styles[i]]?o.styles[i]:'random';return `<div class="seat" style="--c:${PCOL[i]}"><div class="seat-top"><i class="dot"></i><b>${PNAME[i]}</b>${seg('who'+i,[['h','Person'],['c','Computer']],o.humans[i]?'h':'c')}</div>${o.humans[i]?'':`<label class="sty"><span>Style</span><select data-seat="${i}">${[['random','Surprise me'],...Object.keys(STY).filter(k=>k!=='balanced').map(k=>[k,STY[k].n])].map(([k,n])=>`<option value="${k}"${st===k?' selected':''}>${n}</option>`).join('')}</select></label><small class="styd">${st==='random'?'A random style, revealed as you play.':STY[st].d[0].toUpperCase()+STY[st].d.slice(1)+'.'}</small>`}</div>`}).join('')}</div>
-<p class="hint">More than one person? Pass the phone between turns.</p>
-<h3>3. Map</h3>
-${o.survey?'<p class="hint">Your home cluster sits at the bottom. Everything above is hidden until a scout reaches it. No haulers here: scouts do all the flying.</p>':o.rim?seg('rimMap',[['std','Standard'],['random','Uncharted']],o.rimMap==='random'?'random':'std')+`<p class="hint">${o.rimMap==='random'?'Random size, number of clusters and layout.':`A home cluster and ${o.n===3?3:4} outer clusters, laid out fresh each game.`}</p>`
- :seg('mm',[['random','Random'],['pick','Choose'],...(o.dust?[]:[['starter','Starter']])],mm)+(mm==='pick'?`<div class="shapes">${Object.keys(SHAPES).map(k=>`<button data-a="shape" data-r="${k}" class="${o.shape===k?'on':''}"><b>${SHAPES[k].n}</b><small>${(o.dust?dustRows(o.n,k):SHAPES[k].rows).reduce((a,b)=>a+b)} sectors</small></button>`).join('')}</div>`:`<p class="hint">${mm==='starter'?'The same balanced board every time. Good for learning.':'A new shape, size and layout every game.'}</p>`)}
-${o.survey?'':`<h3>4. Space dust</h3>
-${seg('dust',[[0,'Off'],[1,'On']],o.dust?1:0)}<p class="hint">${o.dust?'Every sector starts hidden, on a bigger board. Building next to one clears the dust and shows what it is.':'All sectors are visible from the start.'}</p>`}
-<h3>${o.survey?4:5}. Extras</h3>
-${seg('storms',[[0,'No storms'],[1,'Solar Storms']],o.storms?1:0)}<p class="hint">${o.storms?'Every third round a storm changes the rules for one round. You always get a round of warning.':'Add solar storms that briefly change the rules, always announced a round ahead.'}</p>
-<div style="height:8px"></div>${seg('envoys',[[0,'No envoys'],[1,'Alien Envoys']],o.envoys?1:0)}<p class="hint">${o.envoys?'Three envoys wait on the board. The first player to reach each one gets its help for the whole game. One pact each.':'Add three alien visitors to race for, each with its own lasting perk.'}</p>
-<h3>${o.survey?5:6}. Computer speed</h3>
-${seg('fast',[[0,'Relaxed'],[1,'Quick']],o.fast?1:0)}
+<div class="games">${[[0,'Base game','The classic race on one cluster. First to 10.'],[1,'Outer Rim','Fly haulers to outer clusters. First to 12.'],[2,'Deep Survey','Scout hidden space and settle it. First to 12.']].map(([v,t,d])=>{const on=(o.survey?2:o.rim?1:0)===v;return `<button data-a="rim" data-r="${v}" class="mode${on?' on':''}" aria-pressed="${on}"><b>${t}</b><small>${d}</small></button>`}).join('')}</div>
+<h3>Add-ons <small>optional</small></h3>
+<div class="adds">${[...(o.survey?[]:[['dust','Space dust','Sectors stay hidden until someone builds beside them.']]),['storms','Solar Storms','Every third round a storm changes the rules, with a warning.'],['envoys','Alien Envoys','Race to reach three aliens. Each gives a lasting perk.']].map(([k,t,d])=>`<button data-a="${k}" data-r="${o[k]?0:1}" class="add${o[k]?' on':''}" role="switch" aria-checked="${!!o[k]}"><span><b>${t}</b><small>${d}</small></span><i class="sw"></i></button>`).join('')}</div>
+<h3>Setup</h3>
+${fold('who','Players',`${nh===0?'All computers':nh===1?(nb?`You vs ${nb} computer${nb>1?'s':''}`:'Just you'):`${nh} people${nb?`, ${nb} computer${nb>1?'s':''}`:''}`}`,`${seg('n',[[3,'3 players'],[4,'4 players']],o.n)}
+<div class="seats">${[...Array(o.n).keys()].map(i=>{const st=STY[o.styles[i]]?o.styles[i]:'random',cur=o.humans[i]?'h':st;return `<label class="seat row" style="--c:${PCOL[i]}"><i class="dot"></i><b>${PNAME[i]}</b><select data-seat="${i}"><option value="h"${cur==='h'?' selected':''}>Person</option><optgroup label="Computer">${[['random','Computer: any style'],...Object.keys(STY).filter(k=>k!=='balanced').map(k=>[k,'Computer: '+STY[k].n])].map(([k,n])=>`<option value="${k}"${cur===k?' selected':''}>${n}</option>`).join('')}</optgroup></select></label>`}).join('')}</div>
+<p class="hint">More than one person? Pass the phone between turns.</p>`)}
+${o.survey?'':fold('map','Map',mapName,o.rim?seg('rimMap',[['std','Standard'],['random','Uncharted']],o.rimMap==='random'?'random':'std')+`<p class="hint">${o.rimMap==='random'?'Random size, number of clusters and layout.':`A home cluster and ${o.n===3?3:4} outer clusters, laid out fresh each game.`}</p>`
+ :seg('mm',[['random','Random'],['pick','Choose'],...(o.dust?[]:[['starter','Starter']])],mm)+(mm==='pick'?`<div class="shapes">${Object.keys(SHAPES).map(k=>`<button data-a="shape" data-r="${k}" class="${o.shape===k?'on':''}"><b>${SHAPES[k].n}</b><small>${(o.dust?dustRows(o.n,k):SHAPES[k].rows).reduce((a,b)=>a+b)} sectors</small></button>`).join('')}</div>`:`<p class="hint">${mm==='starter'?'The same balanced board every time. Good for learning.':'A new shape, size and layout every game.'}</p>`))}
+${fold('speed','Computer speed',o.fast?'Quick':'Relaxed',seg('fast',[[0,'Relaxed'],[1,'Quick']],o.fast?1:0))}
 </div>
-<div class="ng-go"><small>${o.n} players · ${nh===0?'all computers':nh===1?(nb?`you vs ${nb} computer${nb>1?'s':''}`:'just you'):`${nh} people${nb?` + ${nb} computer${nb>1?'s':''}`:''}`} · ${mapName}${o.dust&&!o.survey?' · space dust':''}${o.storms?' · storms':''}${o.envoys?' · envoys':''}</small><button class="pri" data-a="go">Start game</button></div>`,
+<div class="ng-go"><button class="pri" data-a="go">Start game</button></div>`,
   (a,r)=>{
    if(a==='rim'){o.rim=r!=='0';o.survey=r==='2'}
    if(a==='n')o.n=+r;
-   if(a.startsWith('who')){const k=+a.slice(3);o.humans[k]=r==='h'}
+   if(a==='fold')open=open===r?'':r;
    if(a==='rimMap')o.rimMap=r;
    if(a==='mm'){if(r==='starter')o.map='starter';else{o.map='random';o.shape=r==='pick'?(SHAPES[o.shape]?o.shape:'classic'):'random'}}
    if(a==='shape'){o.shape=r;o.map='random'}
@@ -1685,7 +1821,7 @@ ${seg('fast',[[0,'Relaxed'],[1,'Quick']],o.fast?1:0)}
    draw();
   });
   $('sheet').scrollTop=sy;
-  $('sheet').querySelectorAll('select[data-seat]').forEach(el=>el.onchange=()=>{o.styles[+el.dataset.seat]=el.value;draw()});
+  $('sheet').querySelectorAll('select[data-seat]').forEach(el=>el.onchange=()=>{const k=+el.dataset.seat;o.humans[k]=el.value==='h';if(!o.humans[k])o.styles[k]=el.value;draw()});
  };
  draw();
 }

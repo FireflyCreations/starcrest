@@ -35,3 +35,9 @@ After the first visit it works offline. It updates itself the next time you open
 - **The game:** `VERSION` in `sw.js`. Pushing to `main` updates the website, installed web apps and the Android app. No new APK needed.
 - **The Android app:** only when something in `android/` changes. Run `android/release.sh "What changed"`. It raises the version, builds, and pushes. The app checks `android/latest.json` when it opens (at most hourly) and installs newer versions.
 - The build needs `starcrest.keystore` and `starcrest.pass` in `android/`. They are deliberately not in this repo. Keep a private copy: updates only install when signed with the same key.
+
+## Add-ons and campaign
+
+- **Solar Storms** and **Alien Envoys** are switches under New game, off by default. With them off, the game plays exactly as before.
+- **Campaign**: 30 missions in 5 chapters, 3 stars each. Difficulty comes only from announced settings (goals, rivals, supply crates, add-ons); computer players always follow the same rules.
+- **After-game recap** can be turned off in the game menu.
